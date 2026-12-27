@@ -90,4 +90,19 @@ void main() {
     expect(button.height, greaterThanOrEqualTo(48));
     expect(tester.getRect(findText('몸무게 변화')).center.dy, closeTo(button.center.dy, 1));
   });
+
+  testWidgets('#5 근육량·체지방 칸도 예시가 보이고, 잘 모르겠음을 고르면 숨긴다', (tester) async {
+    demo.logout();
+    await openApp(tester);
+    demoNavigatorKey.currentState!.pushNamed(Routes.body);
+    await tester.pumpAndSettle();
+    expect(findText('예: 25'), findsOneWidget);
+    expect(findText('예: 15'), findsOneWidget);
+    demo.update(() => demo.bodyFatUnit = '%');
+    await tester.pumpAndSettle();
+    expect(findText('예: 25'), findsNWidgets(2));
+    demo.update(() => demo.muscleUnknown = demo.bodyFatUnknown = true);
+    await tester.pumpAndSettle();
+    expect(findText('예: 25'), findsNothing);
+  });
 }

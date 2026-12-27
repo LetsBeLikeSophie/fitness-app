@@ -53,6 +53,7 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
       const SizedBox(height: AppSpace.m),
       _OptionalField(
         label: '근육량 (kg, 선택)',
+        hint: '예: 25',
         value: demo.muscle,
         unknown: demo.muscleUnknown,
         error: errors['muscle'],
@@ -66,6 +67,7 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
         Seg(options: const ['kg', '%'], value: demo.bodyFatUnit, onChanged: (v) => demo.update(() => demo.bodyFatUnit = v)),
       _OptionalField(
         label: demo.bodyFatUnit == '%' ? '체지방률 (%, 선택)' : '체지방량 (kg, 선택)',
+        hint: demo.bodyFatUnit == '%' ? '예: 25' : '예: 15',
         value: demo.bodyFat,
         unknown: demo.bodyFatUnknown,
         error: errors['bodyFat'],
@@ -79,8 +81,11 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
 }
 
 class _OptionalField extends StatelessWidget {
-  const _OptionalField({required this.label, required this.value, required this.unknown, required this.onChanged, required this.onUnknown, this.error});
+  const _OptionalField({required this.label, required this.hint, required this.value, required this.unknown, required this.onChanged, required this.onUnknown, this.error});
   final String label;
+
+  /// 키·나이 칸과 같은 모양으로 보이는 흐린 예시. '잘 모르겠음'이면 숨긴다 (디자인 리뷰 12/27 #5)
+  final String hint;
   final String? error;
   final String value;
   final bool unknown;
@@ -92,6 +97,8 @@ class _OptionalField extends StatelessWidget {
     final field = NumField(
         key: ValueKey('$label$unknown'),
         label: label,
+        hint: unknown ? null : hint,
+        showHint: true,
         value: unknown ? '' : value,
         enabled: !unknown,
         error: unknown ? null : error,
