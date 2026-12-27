@@ -183,15 +183,30 @@ class DemoState extends ChangeNotifier {
   bool restModeExpired = false;
 
   void setRestMode(bool on) => update(() {
+        if (restMode && !on) _skipRestedDays(today);
         restMode = on;
         restModeFrom = on ? today : null;
         restModeExpired = false;
       });
 
+  /// 쉰 날만큼 식단·루틴 기간의 시작을 뒤로 민다. 기간을 시작한 뒤에 쉰 날만 뺀다 (결정 d1227-2)
+  void _skipRestedDays(DateTime end) {
+    final rest = restModeFrom, plan = planPeriodFrom;
+    if (rest == null || plan == null) return;
+    final days = _daysBetween(rest.isAfter(plan) ? rest : plan, end);
+    if (days > 0) planPeriodFrom = DateTime(plan.year, plan.month, plan.day + days);
+  }
+
+  static int _daysBetween(DateTime a, DateTime b) =>
+      DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+
   void _expireRestMode() {
     if (!restMode) return;
     final from = restModeFrom ??= today;
-    if (today.isBefore(DateTime(from.year, from.month, from.day + AppConfig.restModeMaxDays))) return;
+    final end = DateTime(from.year, from.month, from.day + AppConfig.restModeMaxDays);
+    if (today.isBefore(end)) return;
+    // 며칠 뒤에 앱을 열어도 쉬기 모드가 켜져 있던 날까지만 뺀다
+    _skipRestedDays(end);
     restMode = false;
     restModeFrom = null;
     restModeExpired = true;
@@ -524,9 +539,9 @@ class DemoState extends ChangeNotifier {
   /// 고른 기간이 다 지났는지. 지나도 식단·루틴은 그대로 보여 주고 띠로 알리기만 한다 (결정 d1226-1)
   bool get planPeriodEnded {
     final from = planPeriodFrom;
-    if (from == null || !planMade || isGuest || role == 'trainer') return false;
-    final days = DateTime.utc(today.year, today.month, today.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
-    return days >= (planPeriod == '한 달' ? 30 : 7);
+    // 쉬는 중에는 재촉하지 않는다. 쉰 날은 쉬기를 끝낼 때 기간에서 뺀다 (결정 d1227-2)
+    if (from == null || restMode || !planMade || isGuest || role == 'trainer') return false;
+    return _daysBetween(from, today) >= (planPeriod == '한 달' ? 30 : 7);
   }
 
   /// 첫 주에서 시작하기 전 요일인지. 쉰 날이 아니라 앱을 쓰기 전이다 (리뷰 12/20 #5)

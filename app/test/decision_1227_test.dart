@@ -36,4 +36,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(findTextContaining('72kg'), findsOneWidget);
   });
+
+  test('d1227-2 쉬는 중에는 기간이 끝났다고 알리지 않고, 쉰 날만큼 뒤에 알린다', () {
+    demo.planPeriod = '일주일';
+    demo.planPeriodFrom = DateTime(2026, 12, 1);
+    demo.dateOverride = DateTime(2026, 12, 3);
+    demo.setRestMode(true);
+    demo.dateOverride = DateTime(2026, 12, 8);
+    expect(demo.planPeriodEnded, isFalse, reason: '쉬는 중');
+    demo.setRestMode(false);
+    expect((demo.planPeriodFrom, demo.planPeriodEnded), (DateTime(2026, 12, 6), false));
+    demo.dateOverride = DateTime(2026, 12, 13);
+    expect(demo.planPeriodEnded, isTrue, reason: '5일 쉬었으니 5일 뒤');
+  });
+
+  test('d1227-2 같은 날 켰다 끄거나, 쉬는 중에 새로 만든 앞의 날은 빼지 않는다', () {
+    demo.dateOverride = DateTime(2026, 12, 3);
+    demo.planPeriodFrom = DateTime(2026, 12, 1);
+    demo.setRestMode(true);
+    demo.setRestMode(false);
+    expect(demo.planPeriodFrom, DateTime(2026, 12, 1));
+    demo.setRestMode(true);
+    demo.planPeriodFrom = DateTime(2026, 12, 5);
+    demo.dateOverride = DateTime(2026, 12, 6);
+    demo.setRestMode(false);
+    expect(demo.planPeriodFrom, DateTime(2026, 12, 6));
+  });
+
+  test('d1227-2 7일이 지나 저절로 꺼져도 쉰 7일만 뺀다', () async {
+    demo.dateOverride = DateTime(2026, 12, 3);
+    demo.planPeriodFrom = DateTime(2026, 12, 1);
+    demo.setRestMode(true);
+    await demo.save();
+    demo.dateOverride = DateTime(2026, 12, 14);
+    await demo.load();
+    expect((demo.restMode, demo.planPeriodFrom), (false, DateTime(2026, 12, 8)));
+    await demo.save();
+    await demo.load();
+    expect(demo.planPeriodFrom, DateTime(2026, 12, 8), reason: '다시 열어도 또 밀리지 않는다');
+  });
 }
