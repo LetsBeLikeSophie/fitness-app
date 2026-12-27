@@ -13,7 +13,7 @@ class FoodBodyScreen extends StatelessWidget {
   /// 식품 알레르기 표시 대상 중 자주 있는 것
   static const allergyOptions = ['우유', '달걀', '땅콩', '견과류', '대두', '밀가루', '메밀', '갑각류(새우·게)', '조개류', '생선', '복숭아', '토마토'];
   static const _otherFoodLabel = '그 밖에 못 먹는 음식 (선택)';
-  static const painOptions = ['목', '어깨', '허리', '손목', '무릎', '발목'];
+  static const painOptions = ['목', '어깨', '팔꿈치', '허리', '손목', '무릎', '발목'];
 
   @override
   Widget build(BuildContext context) {
