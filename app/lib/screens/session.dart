@@ -448,6 +448,7 @@ class _SetRow extends StatelessWidget {
 }
 
 /// 숫자 칸. 다른 세트에서 값이 채워지면(무게 복사) 이 칸도 따라 바뀐다. 입력 중인 칸은 건드리지 않는다.
+/// 누르면 숫자와 단위가 사라지고 커서만 남는다. 아무것도 안 적고 나가면 원래 숫자가 돌아온다 (사용자 요청 2026-12-28)
 class _NumCell extends StatefulWidget {
   const _NumCell({required this.value, required this.suffix, required this.onChanged, this.suggested = false});
   final String value;
@@ -462,6 +463,22 @@ class _NumCell extends StatefulWidget {
 class _NumCellState extends State<_NumCell> {
   late final controller = TextEditingController(text: widget.value);
   final focus = FocusNode();
+
+  /// 지금 기록된 값. 누르기만 하고 나가면 이 값으로 되돌린다
+  late String saved = widget.value;
+
+  @override
+  void initState() {
+    super.initState();
+    focus.addListener(() => setState(() {
+          if (focus.hasFocus) {
+            saved = controller.text;
+            controller.clear();
+          } else {
+            controller.text = saved;
+          }
+        }));
+  }
 
   @override
   void didUpdateWidget(_NumCell old) {
@@ -484,10 +501,15 @@ class _NumCellState extends State<_NumCell> {
         textAlign: TextAlign.center,
         style: widget.suggested ? const TextStyle(color: AppColors.textSub) : null,
         decoration: InputDecoration(
-            suffixText: widget.suffix,
-            hintText: widget.suffix,
+            suffixText: focus.hasFocus ? null : widget.suffix,
+            hintText: focus.hasFocus ? null : widget.suffix,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.xs, vertical: AppSpace.mPlus)),
-        onChanged: widget.onChanged,
+        // 빈칸인 채로 완료 체크나 다른 곳을 누르면 바로 원래 숫자가 보이게
+        onTapOutside: (_) => focus.unfocus(),
+        onChanged: (v) {
+          saved = v;
+          widget.onChanged(v);
+        },
       );
 }
