@@ -221,13 +221,18 @@ class PlanOutdatedBanner extends StatelessWidget {
 class PlanPeriodBanner extends StatelessWidget {
   /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
   // ignore: prefer_const_constructors_in_immutables
-  PlanPeriodBanner({super.key, required this.onRegenerate});
+  PlanPeriodBanner({super.key, required this.onRegenerate, this.strong = true});
   final VoidCallback onRegenerate;
+
+  /// 화면에 '운동 시작' 같은 진한 버튼이 이미 있으면 false. 권하는 버튼은 연하게, 다른 버튼은 조용하게 (디자인 리뷰 12/27 #1)
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
     if (!demo.planPeriodEnded || demo.planOutdated) return const SizedBox.shrink();
     final month = demo.planPeriod == '한 달';
+    final main = strong ? ButtonKind.primary : ButtonKind.soft;
+    final other = strong ? ButtonKind.soft : ButtonKind.quiet;
     final cost = demo.ptFree
         ? 'PT 회원은 무료라 횟수를 쓰지 않아요.'
         : demo.quotaExhausted
@@ -240,13 +245,13 @@ class PlanPeriodBanner extends StatelessWidget {
         Muted('$cost 지금 식단·루틴을 한 번 더 해도 돼요.', bottom: 0),
         ButtonPair(
           // 무료 횟수를 다 썼으면 눌러도 만들 수 없으니 '한 번 더 하기'를 진하게 권한다 (리뷰 12/27 #4)
-          left: AppButton('한 번 더 하기', kind: demo.quotaExhausted ? ButtonKind.primary : ButtonKind.soft, onPressed: () {
+          left: AppButton('한 번 더 하기', kind: demo.quotaExhausted ? main : other, onPressed: () {
             final from = demo.planPeriodFrom;
             demo.update(() => demo.planPeriodFrom = demo.today);
             toast(context, '지금 식단·루틴으로 ${month ? '한 달' : '일주일'} 더 해요',
                 actionLabel: '되돌리기', onAction: () => demo.update(() => demo.planPeriodFrom = from));
           }),
-          right: AppButton('새로 만들기', kind: demo.quotaExhausted ? ButtonKind.soft : ButtonKind.primary, onPressed: onRegenerate),
+          right: AppButton('새로 만들기', kind: demo.quotaExhausted ? other : main, onPressed: onRegenerate),
         ),
       ]),
     );
