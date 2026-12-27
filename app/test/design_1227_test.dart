@@ -1,4 +1,5 @@
 import 'package:fitness_app/main.dart';
+import 'package:fitness_app/routes.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/theme/app_theme.dart';
 import 'package:fitness_app/widgets/common.dart';
@@ -60,5 +61,20 @@ void main() {
       expect(text.top - button.top, greaterThanOrEqualTo(6));
       expect(button.bottom - text.bottom, greaterThanOrEqualTo(6));
     }
+  });
+
+  testWidgets('#3 몸 정보 오류 글은 아래 칸보다 자기 칸에 가깝다', (tester) async {
+    demo.logout();
+    await openApp(tester);
+    demoNavigatorKey.currentState!.pushNamed(Routes.body);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(findText('다음'));
+    await tester.tap(findText('다음'));
+    await tester.pumpAndSettle();
+    final error = findTextContaining('키는 ');
+    await tester.ensureVisible(error);
+    await tester.pumpAndSettle();
+    final gap = tester.getRect(find.widgetWithText(TextFormField, '나이 (만)')).top - tester.getRect(error).bottom;
+    expect(gap, greaterThanOrEqualTo(AppSpace.m + AppSpace.sPlus));
   });
 }

@@ -115,7 +115,13 @@ class LineRow extends StatelessWidget {
 /// 입력 칸 아래 오류 글. 큰 글씨에서 단어 중간에 줄이 바뀌지 않게 `errorText:` 대신 `error:`에 넣는다 (디자인 리뷰 12/23 #3)
 /// `error:`에는 테마의 errorStyle이 적용되지 않아 크기와 색을 직접 넣는다
 Widget? fieldError(String? text, {TextStyle style = AppText.small}) =>
-    text == null ? null : WordText(text, style: style.copyWith(color: AppColors.warningText));
+    text == null
+        ? null
+        // 바로 아래 칸의 오류로 보이지 않게 띄운다 (디자인 리뷰 12/27 #3)
+        : Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.sPlus),
+            child: WordText(text, style: style.copyWith(color: AppColors.warningText)),
+          );
 
 /// 숫자 입력칸
 class NumField extends StatelessWidget {
