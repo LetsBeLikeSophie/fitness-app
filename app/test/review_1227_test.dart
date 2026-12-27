@@ -1,6 +1,8 @@
+import 'package:fitness_app/config.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/routes.dart';
 import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/widgets/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -163,5 +165,15 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('#4 무료 횟수를 다 썼으면 기간 끝 띠에서 한 번 더 하기가 진한 버튼이다', (tester) async {
+    demo.planPeriodFrom = DateTime(demo.today.year, demo.today.month, demo.today.day - 7);
+    await openApp(tester, tab: 1);
+    ButtonKind kind(String label) => tester.widgetList<AppButton>(find.byType(AppButton)).singleWhere((b) => b.label == label).kind;
+    expect((kind('한 번 더 하기'), kind('새로 만들기')), (ButtonKind.soft, ButtonKind.primary));
+    demo.update(() => demo.aiUsed = AppConfig.freeMonthlyAiLimit);
+    await tester.pumpAndSettle();
+    expect((kind('한 번 더 하기'), kind('새로 만들기')), (ButtonKind.primary, ButtonKind.soft));
   });
 }
