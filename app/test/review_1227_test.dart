@@ -146,4 +146,22 @@ void main() {
     demo.startNewDay();
     expect((demo.restMode, demo.restModeExpired), (false, true));
   });
+
+  testWidgets('#3 몸무게만 조금 고치면 새로 만들지 묻지 않고, 많이 바뀌거나 다른 것도 바뀌면 묻는다', (tester) async {
+    for (final (label, value, asks) in [('몸무게 (kg)', '71.8', false), ('몸무게 (kg)', '60', true), ('키 (cm)', '176', true)]) {
+      demo.switchRole('user');
+      demo.weight = '72';
+      demo.height = '175';
+      await openApp(tester);
+      demoNavigatorKey.currentState!.pushNamed(Routes.body, arguments: 'edit');
+      await tester.pumpAndSettle();
+      await type(tester, label, value);
+      await tap(tester, '저장하기');
+      expect(findText('바뀐 조건으로 새로 만들까요?'), asks ? findsOneWidget : findsNothing, reason: '$label $value');
+      if (asks) await tap(tester, '나중에');
+      expect(findTextContaining('저장했어요'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    }
+  });
 }

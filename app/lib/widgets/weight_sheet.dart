@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config.dart';
 import '../screens/onboarding.dart';
 import '../state/demo_state.dart';
 import 'common.dart';
@@ -77,7 +78,7 @@ class _WeightFormState extends State<_WeightForm> {
     });
     final after = demo.tdee.target;
     // 루틴을 새로 만들 만큼 바뀌지 않았으면 결과 창 없이 바로 닫고 알림 띠로 알린다. 누를 단계를 줄인다 (사용자 요청 2026-12-10)
-    if ((after - before).abs() < 50) {
+    if ((after - before).abs() < AppConfig.replanKcalGap) {
       final messenger = ScaffoldMessenger.of(widget.parentContext);
       Navigator.pop(context);
       toastOn(messenger, weightSavedToast(editing: editing, before: before, after: after, what: what));

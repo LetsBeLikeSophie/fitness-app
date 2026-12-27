@@ -27,6 +27,9 @@ class AppConfig {
   /// 쉬기 모드 최대 기간 (사용자 결정 2026-11-19)
   static const restModeMaxDays = 7;
 
+  /// 몸무게가 바뀌어 목표 칼로리가 이만큼(kcal) 이상 달라졌을 때만 식단·루틴을 새로 만들지 묻는다 (리뷰 12/27 #3)
+  static const replanKcalGap = 50;
+
   /// 무료 횟수가 다시 채워지는 날: 매월 1일 (확정, 기획서 12번 B8)
   static DateTime nextQuotaReset(DateTime now) => DateTime(now.year, now.month + 1, 1);
 

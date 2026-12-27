@@ -690,6 +690,15 @@ class DemoState extends ChangeNotifier {
         'painAreas': [...painAreas],
       };
 
+  /// [before](bodySnapshot) 뒤로 몸무게만 바뀌었는지 (리뷰 12/27 #3)
+  bool onlyWeightChanged(Map<String, Object> before) {
+    final now = bodySnapshot();
+    final old = [...before['text']! as List<String>];
+    if (old[3] == weight) return false;
+    old[3] = weight;
+    return '${{...before, 'text': old}}' == '$now';
+  }
+
   /// [bodyOnly]면 몸 정보 화면의 칸만 되돌리고, 운동 조건·못 먹는 음식은 그대로 둔다 (리뷰 12/27 #1)
   void restoreBody(Map<String, Object> s, {bool bodyOnly = false}) => update(() {
         final t = s['text']! as List<String>;

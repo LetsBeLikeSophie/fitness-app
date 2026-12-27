@@ -72,7 +72,10 @@ class _SetupPageState extends State<SetupPage> {
     final now = demo.bodySnapshot();
     bool changed(String k) => '${before?[k]}' != '${now[k]}';
     final safety = _safetyKeys.any(changed);
-    final other = now.keys.any((k) => !_safetyKeys.contains(k) && changed(k));
+    // 몸무게만 조금 바뀌어 목표 칼로리가 거의 같으면 홈의 몸무게 기록처럼 묻지 않는다 (리뷰 12/27 #3)
+    final smallWeightChange =
+        editing && demo.onlyWeightChanged(before!) && (target - targetBefore).abs() < AppConfig.replanKcalGap;
+    final other = !smallWeightChange && now.keys.any((k) => !_safetyKeys.contains(k) && changed(k));
     String regen = '';
     // 창의 [새로 만들기]도 띠·내 정보와 같은 길(기간 선택 → 만드는 중)로 보낸다 (리뷰 11/13 #2)
     var goGenerate = false;
