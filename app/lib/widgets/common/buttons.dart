@@ -46,16 +46,20 @@ class AppButton extends StatelessWidget {
           ButtonKind.danger => FilledButton.styleFrom(backgroundColor: AppColors.warningText, foregroundColor: Colors.white),
         },
         // 큰 글씨에서 단어 중간에 끊기지 않게 (디자인 리뷰 11/07 #3)
-        child: !selected
-            ? WordText(label, textAlign: TextAlign.center)
-            : Semantics(
-                selected: true,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.check, size: scaledIcon(context, 18)),
-                  const SizedBox(width: AppSpace.xsPlus),
-                  Flexible(child: WordText(label, textAlign: TextAlign.center)),
-                ]),
-              ),
+        // 두 줄이 되어도 글자가 버튼 위아래 끝에 닿지 않게 (디자인 리뷰 12/27 #2)
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.xsPlus),
+          child: !selected
+              ? WordText(label, textAlign: TextAlign.center)
+              : Semantics(
+                  selected: true,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.check, size: scaledIcon(context, 18)),
+                    const SizedBox(width: AppSpace.xsPlus),
+                    Flexible(child: WordText(label, textAlign: TextAlign.center)),
+                  ]),
+                ),
+        ),
       ),
     );
   }

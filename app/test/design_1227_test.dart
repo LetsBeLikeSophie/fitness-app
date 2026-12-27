@@ -1,5 +1,6 @@
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/theme/app_theme.dart';
 import 'package:fitness_app/widgets/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,5 +44,21 @@ void main() {
     demo.update(() => demo.workoutDone = true);
     await tester.pumpAndSettle();
     expect(kind(tester, '새로 만들기'), ButtonKind.primary);
+  });
+
+  testWidgets('#2 큰 글씨에서 버튼 글이 두 줄이어도 위아래 여백이 남고, 보통 글씨의 높이는 그대로다', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final (scale, selected) in [(1.0, false), (2.0, false), (2.0, true)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: Center(child: SizedBox(width: 144, child: AppButton('한 번 더 하기', selected: selected, onPressed: () {})))),
+      ));
+      await tester.pumpAndSettle();
+      final button = tester.getRect(find.byType(FilledButton)), text = tester.getRect(findText('한 번 더 하기'));
+      if (scale == 1.0) expect(button.height, 50);
+      expect(text.top - button.top, greaterThanOrEqualTo(6));
+      expect(button.bottom - text.bottom, greaterThanOrEqualTo(6));
+    }
   });
 }
