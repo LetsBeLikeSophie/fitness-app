@@ -85,7 +85,7 @@ class Exercise {
 }
 
 class WorkoutDay {
-  const WorkoutDay(this.title, this.items, {this.atHome = false, this.removed = 0});
+  const WorkoutDay(this.title, this.items, {this.atHome = false, this.removed = 0, this.substitutes = const {}});
   final String title;
   final List<Exercise> items;
 
@@ -94,6 +94,12 @@ class WorkoutDay {
 
   /// 조건(장소·장비·소음·통증)에 맞지 않아 뺀 종목 수
   final int removed;
+
+  /// 아픈 부위 때문에 뺀 자리에 대신 넣은 운동 이름 (사용자 결정 2026-12-28)
+  final Set<String> substitutes;
+
+  /// 이날 실제로 남아 있는 대신 넣은 운동 수
+  int get swapped => items.where((x) => substitutes.contains(x.name)).length;
   bool get isRest => items.isEmpty;
 }
 

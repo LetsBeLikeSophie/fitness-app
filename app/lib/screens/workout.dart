@@ -143,6 +143,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
         }),
       if (day.removed > 0)
         Muted('내 조건(${demo.place == '헬스장' ? '아픈 부위' : '장소·장비·소음·아픈 부위'})에 맞지 않는 운동 ${day.removed}개를 뺐어요.'),
+      if (day.swapped > 0) Muted('아픈 부위에 무리가 가는 운동 대신 다른 운동 ${day.swapped}개를 넣었어요.'),
       if (demo.beforeStart(weekday))
         AppCard(child: WordText('시작하기 전이에요. 첫 운동일은 ${dayLabels[demo.planStartedOn!.weekday - 1]}요일이에요.'))
       else if (day.isRest)
@@ -191,7 +192,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
           padding: const EdgeInsets.only(top: AppSpace.s),
           child: Muted(demo.painAreas.every(cautionOnlyAreas.contains)
               ? '${demo.painAreas.join(', ')} 통증을 고르셨어요. 운동은 빼지 않고, 무리가 갈 수 있는 운동에 주의 표시를 해 둬요.'
-              : '${demo.painAreas.join(', ')} 통증을 고르셨어요. 무리가 가는 운동은 AI가 루틴에서 빼고, 주의 표시를 해 둬요.'),
+              : '${demo.painAreas.join(', ')} 통증을 고르셨어요. 무리가 가는 운동은 루틴에서 빼고 다른 운동으로 채워요.'),
         ),
       if (isToday && !day.isRest)
         demo.workoutDone

@@ -53,12 +53,14 @@ void main() {
     }
   });
 
-  test('무릎 통증: 무릎에 무리가 가는 종목을 빼고 몇 개 뺐는지 알려 준다', () {
+  test('무릎 통증: 무릎에 무리가 가는 종목을 빼고 다른 종목으로 채운 수를 알려 준다', () {
     final week = demoWeek(place: '헬스장', homeGear: const [], noise: '예', minutes: '45분', painAreas: ['무릎'], daysPerWeek: '5일');
     for (final n in names(week)) {
       expect(exerciseByName(n)!.avoidFor, isNot(contains('무릎')), reason: n);
     }
-    expect(week.firstWhere((d) => d.title == '하체').removed, greaterThan(0));
+    final legs = week.firstWhere((d) => d.title == '하체');
+    expect(legs.swapped, greaterThan(0));
+    expect(legs.removed, 0);
   });
 
   test('15분이면 하루 3종목까지만', () {

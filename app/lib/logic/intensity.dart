@@ -81,7 +81,7 @@ WorkoutDay applyIntensity(WorkoutDay day, {required String intensity, required S
     fitted.add(x);
     used += cost;
   }
-  return WorkoutDay(day.title, fitted, atHome: day.atHome, removed: day.removed);
+  return WorkoutDay(day.title, fitted, atHome: day.atHome, removed: day.removed, substitutes: day.substitutes);
 }
 
 /// 종목 종류(큰 운동·작은 운동·버티기)에 맞는 목표 개수와 세트 수

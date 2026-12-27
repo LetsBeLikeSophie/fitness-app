@@ -1,5 +1,6 @@
 import '../data/exercise_lookup.dart';
 import '../data/exercise_models.dart';
+import '../data/exercises.dart';
 import '../data/mock_data.dart';
 import 'intensity.dart';
 
@@ -62,7 +63,7 @@ WorkoutDay enforceConditions(
         if (exerciseAllowed(info, atHome: day.atHome, homeGear: homeGear, quiet: quiet, painAreas: painAreas, beginner: beginner)) x,
   ];
   final trimmed = kept.take(maxExercisesFor(minutes)).toList();
-  return WorkoutDay(day.title, trimmed, atHome: day.atHome, removed: day.items.length - kept.length);
+  return WorkoutDay(day.title, trimmed, atHome: day.atHome, removed: day.items.length - kept.length, substitutes: day.substitutes);
 }
 
 /// 일주일 중 운동하는 요일 (0=월 … 6=일). 쉬는 날이 몰리지 않게 띄운다.
@@ -140,7 +141,51 @@ List<WorkoutDay> demoWeek({
   ];
 }
 
-/// 한 운동일: 강도에 맞는 동작으로 바꾸기 → 안전망 → 개수·세트와 시간 맞추기
+/// 아픈 부위 때문에 빠질 운동 자리를 안 아픈 운동으로 채운다 (사용자 결정 2026-12-28).
+/// 같은 부위 → 그날 하는 다른 부위 → 코어 → 나머지 순서로 찾고, 찾지 못하면 그대로 두어 안전망이 뺀다.
+WorkoutDay _fillForPain(WorkoutDay day, List<String> painAreas, bool Function(ExerciseInfo) allowed) {
+  bool hurts(ExerciseInfo e) => e.avoidFor.any((a) => painAreas.contains(a) && !cautionOnlyAreas.contains(a));
+  final infos = [for (final x in day.items) exerciseByName(x.name)];
+  if (!infos.any((e) => e != null && hurts(e))) return day;
+  final used = {for (final e in infos) ?e?.id};
+  final dayParts = {for (final e in infos) ?e?.part};
+  final substitutes = <String>{};
+
+  // 숫자가 작을수록 먼저 고른다
+  int score(ExerciseInfo e, ExerciseInfo from) =>
+      (e.part == from.part ? 0 : dayParts.contains(e.part) ? 100 : e.part == '코어' ? 200 : 300) +
+      // 팔꿈치처럼 알리기만 하는 부위도 되도록 피한다
+      (e.avoidFor.any(painAreas.contains) ? 40 : 0) +
+      // 헬스장에서는 헬스장 기구를 먼저
+      (!day.atHome && e.place != 'gym' ? 20 : 0) +
+      (e.kind == from.kind ? 0 : 2) +
+      (e.equipment == from.equipment ? 0 : 1);
+
+  final items = <Exercise>[];
+  for (var i = 0; i < day.items.length; i++) {
+    final from = infos[i];
+    if (from == null || !hurts(from)) {
+      items.add(day.items[i]);
+      continue;
+    }
+    // 아픈 사람에게 점프처럼 거친 동작이나 상급 운동을 대신 넣지 않는다
+    ExerciseInfo? best;
+    for (final e in exercises) {
+      if (used.contains(e.id) || e.impact == 'high' || e.noise == 'loud' || e.level == 3 || !allowed(e)) continue;
+      if (best == null || score(e, from) < score(best, from)) best = e;
+    }
+    if (best == null) {
+      items.add(day.items[i]);
+      continue;
+    }
+    used.add(best.id);
+    substitutes.add(best.name);
+    items.add(Exercise(best.name, day.items[i].amount, day.items[i].sets));
+  }
+  return WorkoutDay(day.title, items, atHome: day.atHome, substitutes: substitutes);
+}
+
+/// 한 운동일: 강도에 맞는 동작으로 바꾸기 → 아픈 부위 자리 채우기 → 안전망 → 개수·세트와 시간 맞추기
 WorkoutDay _build(
   WorkoutDay day, {
   required String intensity,
@@ -155,6 +200,6 @@ WorkoutDay _build(
   final varied = WorkoutDay(
       day.title, [for (final x in day.items) Exercise(variantFor(x.name, intensity, allowed), x.amount, x.sets)],
       atHome: day.atHome);
-  final safe = enforceConditions(varied, homeGear: homeGear, quiet: quiet, painAreas: painAreas, minutes: minutes, beginner: beginner);
+  final safe = enforceConditions(_fillForPain(varied, painAreas, allowed), homeGear: homeGear, quiet: quiet, painAreas: painAreas, minutes: minutes, beginner: beginner);
   return applyIntensity(safe, intensity: intensity, minutes: minutes);
 }

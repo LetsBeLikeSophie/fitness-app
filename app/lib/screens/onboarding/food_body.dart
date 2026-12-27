@@ -50,7 +50,7 @@ class FoodBodyScreen extends StatelessWidget {
         ),
       ),
       const SizedBox(height: AppSpace.l),
-      const FieldLabel('아픈 부위', sub: '고른 부위에 무리가 가는 운동은 루틴에서 빼요. 팔꿈치는 빼지 않고 운동할 때 알려 드려요.'),
+      const FieldLabel('아픈 부위', sub: '고른 부위에 무리가 가는 운동은 빼고 다른 운동으로 채워요. 팔꿈치는 빼지 않고 운동할 때 알려 드려요.'),
       chips(painOptions, demo.painAreas, noneLabel: '없음'),
       if (demo.painAreas.isNotEmpty)
         const Padding(
