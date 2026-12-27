@@ -1,5 +1,7 @@
+import 'package:fitness_app/data/mock_stats.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/routes.dart';
+import 'package:fitness_app/screens/records_charts.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/theme/app_theme.dart';
 import 'package:fitness_app/widgets/common.dart';
@@ -76,5 +78,16 @@ void main() {
     await tester.pumpAndSettle();
     final gap = tester.getRect(find.widgetWithText(TextFormField, '나이 (만)')).top - tester.getRect(error).bottom;
     expect(gap, greaterThanOrEqualTo(AppSpace.m + AppSpace.sPlus));
+  });
+
+  testWidgets('#4 몸무게 변화 제목과 숨기기가 같은 높이이고 오른쪽 끝에 붙는다', (tester) async {
+    demo.weightLogs = exampleWeightLogs(demo.today);
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: const Scaffold(body: SingleChildScrollView(child: WeightTrendCard()))));
+    await tester.pumpAndSettle();
+    final button = tester.getRect(find.byType(TextButton).first);
+    final label = tester.getRect(find.text('숨기기'));
+    expect(label.right, button.right);
+    expect(button.height, greaterThanOrEqualTo(48));
+    expect(tester.getRect(findText('몸무게 변화')).center.dy, closeTo(button.center.dy, 1));
   });
 }

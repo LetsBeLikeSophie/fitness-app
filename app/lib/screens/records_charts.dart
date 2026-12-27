@@ -45,8 +45,10 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
     final at = selected != null && selected! < logs.length ? selected : null;
     // 숫자가 부담스러운 회원은 한 줄로 접어 둔다 (결정 d1225-1)
     Widget title(String action, bool hide) => Row(children: [
-          const Expanded(child: StatTitle('몸무게 변화')),
+          // 제목과 버튼 글자의 높이를 맞추고, 버튼 글자를 카드 오른쪽 끝선에 맞춘다 (디자인 리뷰 12/27 #4)
+          const Expanded(child: WordText('몸무게 변화', style: AppText.bodyStrong)),
           TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerRight),
             onPressed: () => demo.update(() => demo.hideWeightChart = hide),
             child: Text(action, semanticsLabel: '몸무게 변화 $action'),
           ),
