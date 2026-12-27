@@ -66,7 +66,7 @@ void main() {
     await tester.scrollUntilVisible(findText('샐러드 기록'), 200, scrollable: page);
     await tester.tap(findText('샐러드 기록'));
     await tester.pumpAndSettle();
-    expect(findText('식단 사진'), findsOneWidget);
+    expect(findText('올린 사진은 앱을 다시 열면 보이지 않아요'), findsOneWidget);
     await tester.tap(findText('지우기'));
     await tester.pumpAndSettle();
     expect(demo.mealPosts.contains(post), isFalse);

@@ -101,6 +101,8 @@
 		<string>kakaolink</string>
 		<string>kakaoplus</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>식단 기록에 넣을 사진을 고르기 위해 사진첩을 열어요.</string>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
 </dict>

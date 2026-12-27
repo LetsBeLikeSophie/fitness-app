@@ -1,6 +1,8 @@
 /// 화면 확인용 더미 데이터. Supabase를 붙이면 실제 데이터로 바뀐다.
 library;
 
+import 'dart:typed_data';
+
 class Food {
   const Food(this.name, this.grams, this.altName, this.altGrams, {this.cheaper = false});
   final String name;
@@ -189,7 +191,7 @@ const homeDumbbellSessions = [
 
 class MealPost {
   const MealPost(this.date, this.note, this.reply,
-      {this.isToday = false, this.hasPhoto = true, this.kcal, this.kcalEdited = false, this.replied = true, this.seen = true, this.recordOnly = false});
+      {this.isToday = false, this.hasPhoto = true, this.kcal, this.kcalEdited = false, this.replied = true, this.seen = true, this.recordOnly = false, this.photo});
   final String date;
   final String note;
   final String reply;
@@ -198,25 +200,28 @@ class MealPost {
   /// 글만 올린 식단이면 false (결정 d1101-2)
   final bool hasPhoto;
 
+  /// 올린 사진. 앱 메모리에만 두어 앱을 다시 열면 없다 (사용자 요청 2026-12-27)
+  final Uint8List? photo;
+
   /// AI가 추정한 칼로리. 같은 끼니의 '먹었어요'보다 먼저 쓴다 (결정 d1107-2)
   final int? kcal;
 
   /// 회원이 칼로리를 고친 글 (결정 d1111-2)
   MealPost withKcal(int value) =>
-      MealPost(date, note, reply, isToday: isToday, hasPhoto: hasPhoto, kcal: value, kcalEdited: true, replied: replied, seen: seen);
+      MealPost(date, note, reply, isToday: isToday, hasPhoto: hasPhoto, photo: photo, kcal: value, kcalEdited: true, replied: replied, seen: seen);
 
   /// AI 답변을 받은 글. 칼로리는 답변을 받은 뒤에만 채운다 (리뷰 11/13 #1)
   /// 화면을 나가 있는 동안 받은 답변은 아직 안 본 것으로 둔다 (결정 d1116-1)
   MealPost withReply(int value, {bool seen = true}) =>
-      MealPost(date, note, reply, isToday: isToday, hasPhoto: hasPhoto, kcal: value, replied: true, seen: seen);
+      MealPost(date, note, reply, isToday: isToday, hasPhoto: hasPhoto, photo: photo, kcal: value, replied: true, seen: seen);
 
   /// 날짜가 바뀌어 지난 글이 된 글. '오늘 점심' → '12월 18일 점심' (리뷰 12/19 #2)
   MealPost asPast(String day) => MealPost(date.replaceFirst('오늘', day), note, reply,
-      hasPhoto: hasPhoto, kcal: kcal, kcalEdited: kcalEdited, replied: replied, seen: seen, recordOnly: recordOnly);
+      hasPhoto: hasPhoto, photo: photo, kcal: kcal, kcalEdited: kcalEdited, replied: replied, seen: seen, recordOnly: recordOnly);
 
   /// 회원이 답변 화면을 열어 본 글
   MealPost withSeen() =>
-      MealPost(date, note, reply, isToday: isToday, hasPhoto: hasPhoto, kcal: kcal, kcalEdited: kcalEdited, replied: replied);
+      MealPost(date, note, reply, isToday: isToday, hasPhoto: hasPhoto, photo: photo, kcal: kcal, kcalEdited: kcalEdited, replied: replied);
 
   /// AI 답변을 받았는지. 실패한 글은 다시 열어도 답변이 온 것처럼 보이지 않게 한다
   final bool replied;

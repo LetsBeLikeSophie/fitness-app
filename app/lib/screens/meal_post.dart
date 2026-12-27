@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../config.dart';
 import '../data/mock_data.dart';
 import '../routes.dart';
+import '../services/photo_picker.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
@@ -26,11 +29,24 @@ class MealPostScreen extends StatefulWidget {
 }
 
 class _MealPostScreenState extends State<MealPostScreen> {
-  bool photoPicked = false;
+  Uint8List? photo;
+  bool get photoPicked => photo != null;
   String note = '';
 
   /// 어느 끼니인지. 늘 '점심'으로 저장되지 않게 고른다 (리뷰 11/01 #4)
   String slot = mealSlotFor(DateTime.now());
+
+  /// 사진첩을 연다. 고르지 않고 닫으면 전에 고른 사진을 그대로 둔다 (사용자 요청 2026-12-27)
+  Future<void> _pick() async {
+    try {
+      final picked = await pickMealPhoto();
+      if (picked == null || !mounted) return;
+      if (photoPicked) toast(context, '사진을 바꿨어요');
+      setState(() => photo = picked);
+    } on PhotoPickError catch (e) {
+      if (mounted) toast(context, e.message);
+    }
+  }
 
   Future<void> _post() async {
     // 무료 PT 회원은 하루 사진 수로 막는다 (사용자 결정 2026-11-19)
@@ -46,7 +62,7 @@ class _MealPostScreenState extends State<MealPostScreen> {
     // 무료 횟수를 다 썼으면 막지 않고 AI 답변 없이 기록만 남긴다. 기록 습관·연속 기록이 끊기지 않게 (결정 d1201-1)
     if (demo.quotaExhausted) {
       demo.update(() => demo.mealPosts.insert(
-          0, MealPost('오늘 $slot', note.isEmpty ? '(설명 없음)' : note, '', isToday: true, hasPhoto: photoPicked, replied: false, recordOnly: true)));
+          0, MealPost('오늘 $slot', note.isEmpty ? '(설명 없음)' : note, '', isToday: true, hasPhoto: photoPicked, photo: photo, replied: false, recordOnly: true)));
       final messenger = ScaffoldMessenger.of(context);
       final nav = Navigator.of(context);
       nav.pop();
@@ -58,7 +74,7 @@ class _MealPostScreenState extends State<MealPostScreen> {
       return;
     }
     demo.update(() => demo.mealPosts.insert(
-        0, MealPost('오늘 $slot', note.isEmpty ? '(설명 없음)' : note, sampleMealReply, isToday: true, hasPhoto: photoPicked, replied: false)));
+        0, MealPost('오늘 $slot', note.isEmpty ? '(설명 없음)' : note, sampleMealReply, isToday: true, hasPhoto: photoPicked, photo: photo, replied: false)));
     Navigator.pushReplacementNamed(context, Routes.mealReply, arguments: const MealReplyArgs(0, fresh: true));
   }
 
@@ -89,19 +105,14 @@ class _MealPostScreenState extends State<MealPostScreen> {
       // 다시 눌러도 사진이 말없이 빠지지 않게: 누르면 바꾸기, 빼기는 따로 (리뷰 11/01 #2)
       MealPhotoBox(
         label: limit ? '오늘은 더 올릴 수 없어요' : (photoPicked ? '사진이 선택됐어요 · 눌러서 바꾸기' : '눌러서 사진 선택'),
-        picked: photoPicked,
+        photo: photo,
         // 한도가 차면 사진·설명 칸도 흐리게 해서 쓰고 나서야 못 올리는 일이 없게 (리뷰 11/22 #5)
-        onTap: limit
-            ? null
-            : () {
-                if (photoPicked) toast(context, '사진을 바꿨어요');
-                setState(() => photoPicked = true);
-              },
+        onTap: limit ? null : _pick,
       ),
       if (photoPicked)
         Align(
           alignment: Alignment.centerRight,
-          child: TextButton(onPressed: () => setState(() => photoPicked = false), child: const Text('사진 빼기')),
+          child: TextButton(onPressed: () => setState(() => photo = null), child: const Text('사진 빼기')),
         ),
       TextFormField(
         enabled: !limit,
@@ -133,12 +144,16 @@ class _MealPostScreenState extends State<MealPostScreen> {
 }
 
 class MealPhotoBox extends StatelessWidget {
-  const MealPhotoBox({super.key, required this.label, this.onTap, this.picked = false});
+  const MealPhotoBox({super.key, required this.label, this.onTap, this.photo});
   final String label;
   final VoidCallback? onTap;
 
-  /// 사진을 고른 뒤에는 체크 표시를 남긴다
-  final bool picked;
+  /// 고른 사진. 있으면 자리 표시 대신 사진을 보여 준다 (사용자 요청 2026-12-27)
+  final Uint8List? photo;
+
+  /// 올린 글의 사진 자리. 앱을 다시 열어 사진이 없으면 까닭을 알린다
+  factory MealPhotoBox.of(MealPost post) => MealPhotoBox(
+      label: post.photo == null && post.isToday ? '올린 사진은 앱을 다시 열면 보이지 않아요' : '식단 사진', photo: post.photo);
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +165,7 @@ class MealPhotoBox extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.card),
         // Container 대신 Ink로 그려야 누를 때 물결이 색 위로 보인다 (디자인 리뷰 11/01 #1)
-        child: Ink(
+        child: photo != null ? _photo(context, photo!, tappable) : Ink(
           height: 150,
           decoration: BoxDecoration(
             color: tappable ? AppColors.primarySoft : AppColors.surface,
@@ -160,20 +175,38 @@ class MealPhotoBox extends StatelessWidget {
           child: Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(
-                picked
-                    ? Icons.check_circle
-                    : tappable
-                        ? Icons.photo_camera_outlined
-                        : Icons.image_outlined,
+                tappable ? Icons.photo_camera_outlined : Icons.image_outlined,
                 // 큰 글씨에서 아래 글보다 작아 보이지 않게 (디자인 리뷰 12/03 #4)
                 size: scaledIcon(context, 24, max: 40),
                 color: tappable ? AppColors.primaryDark : AppColors.textSub),
             const SizedBox(height: AppSpace.xs),
-            Text(label, style: tappable ? AppText.captionLink : AppText.captionSub),
+            WordText(label, textAlign: TextAlign.center, style: tappable ? AppText.captionLink : AppText.captionSub),
           ]),
           ),
         ),
       ),
     );
   }
+
+  Widget _photo(BuildContext context, Uint8List bytes, bool tappable) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: Image.memory(
+            bytes,
+            height: 220,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            semanticLabel: '식단 사진',
+            errorBuilder: (_, _, _) => const ColoredBox(
+              color: AppColors.surface,
+              child: Center(child: WordText('이 사진은 보여 줄 수 없어요', style: AppText.captionSub)),
+            ),
+          ),
+        ),
+        if (tappable)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.s),
+            child: WordText(label, textAlign: TextAlign.center, style: AppText.captionLink),
+          ),
+      ]);
 }

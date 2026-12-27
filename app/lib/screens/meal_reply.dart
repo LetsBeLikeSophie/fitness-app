@@ -166,7 +166,7 @@ class _MealReplyScreenState extends State<MealReplyScreen> {
       });
     }
     return AppPage(title: 'AI 답변', children: [
-      if (post.hasPhoto) const MealPhotoBox(label: '식단 사진'),
+      if (post.hasPhoto) MealPhotoBox.of(post),
       Text(post.date, style: AppText.bodyStrong),
       Muted(post.note),
       if (waiting)

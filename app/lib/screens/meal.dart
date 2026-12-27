@@ -117,7 +117,7 @@ void _openRecordOnly(BuildContext context, MealPost post) {
     builder: (sheetContext) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SheetTitle(post.date),
       const Muted('AI 답변 없이 기록만 했어요'),
-      if (post.hasPhoto) const MealPhotoBox(label: '식단 사진'),
+      if (post.hasPhoto) MealPhotoBox.of(post),
       if (_hasNote(post.note)) Text(post.note),
       // 먹은 양으로 오늘 칼로리를 센다. 오늘 끼니만 고칠 수 있다 (결정 d1212-1)
       if (post.isToday && _planKcal(post) != null)
@@ -145,7 +145,7 @@ void _openRecordOnly(BuildContext context, MealPost post) {
           final i = demo.mealPosts.indexOf(post);
           if (i < 0) return;
           demo.update(() => demo.mealPosts[i] =
-              MealPost(post.date, post.note, sampleMealReply, isToday: true, hasPhoto: post.hasPhoto, replied: false));
+              MealPost(post.date, post.note, sampleMealReply, isToday: true, hasPhoto: post.hasPhoto, photo: post.photo, replied: false));
           Navigator.pushNamed(context, Routes.mealReply, arguments: MealReplyArgs(i, fresh: true));
         }),
       ],
