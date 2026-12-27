@@ -103,7 +103,7 @@ void main() {
     await tap(tester, '다음');
     expect(findText('성별을 골라 주세요'), findsOneWidget);
     expect(findText('나이를 숫자로 적어 주세요'), findsOneWidget);
-    expect(findText('1 / 3단계'), findsOneWidget);
+    expect(findText('몸 정보'), findsOneWidget, reason: '다음 화면으로 넘어가지 않는다');
     await tester.pump(const Duration(seconds: 10)); // 안내 띠가 버튼을 가리지 않게
     await tester.pumpAndSettle();
     await tap(tester, '여');

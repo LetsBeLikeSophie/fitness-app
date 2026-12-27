@@ -40,7 +40,7 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
       if (demo.isGuest) const Muted('입력한 정보는 이 폰에만 저장돼요. 로그인하기 전엔 어디에도 보내지 않아요'),
       const FieldLabel('성별'),
       Seg(options: const ['남', '여'], value: demo.sex, onChanged: (v) => demo.update(() => demo.sex = v)),
-      if (errors['sex'] != null) Padding(padding: const EdgeInsets.only(bottom: AppSpace.m), child: fieldError(errors['sex'])),
+      if (errors['sex'] != null) Padding(padding: const EdgeInsets.only(bottom: AppSpace.m), child: fieldError(errors['sex'])) else const SizedBox(height: AppSpace.sPlus),
       // 폰에서 라벨이 잘리지 않게 한 줄에 한 칸씩 (리뷰 10/29 #2)
       NumField(label: '키 (cm)', hint: '예: 165', showHint: true, value: demo.height, error: errors['height'], onChanged: (v) => demo.update(() => demo.height = v)),
       const SizedBox(height: AppSpace.m),
@@ -63,8 +63,11 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
       // 설명 → 단위 → 칸을 한 질문으로 묶는다 (디자인 리뷰 12/02-2 #3)
       const FieldLabel('체지방', sub: '인바디 결과지에 적힌 단위대로 골라 주세요. 알면 더 정확한 공식으로 계산해요.'),
       // 인바디 결과지에 따라 kg이나 %로 적는다 (결정 d1029-bodyfat-unit)
-      if (!demo.bodyFatUnknown)
+      if (!demo.bodyFatUnknown) ...[
         Seg(options: const ['kg', '%'], value: demo.bodyFatUnit, onChanged: (v) => demo.update(() => demo.bodyFatUnit = v)),
+        // 테두리 위에 놓인 칸 이름이 큰 글씨에서 위 버튼에 닿지 않게. 성별 아래도 같다 (디자인 리뷰 12/27 #5)
+        const SizedBox(height: AppSpace.sPlus),
+      ],
       _OptionalField(
         label: demo.bodyFatUnit == '%' ? '체지방률 (%, 선택)' : '체지방량 (kg, 선택)',
         hint: demo.bodyFatUnit == '%' ? '예: 25' : '예: 15',
