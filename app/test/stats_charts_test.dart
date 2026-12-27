@@ -123,7 +123,7 @@ void main() {
     demo.weight = '71';
     await openStats(tester);
     Future<void> pickFirst() async {
-      await tester.tapAt(tester.getRect(find.byType(TrendLine)).centerLeft + const Offset(40, 0));
+      await tester.tapAt(tester.getRect(find.byType(TrendLine).first).centerLeft + const Offset(40, 0));
       await tester.pumpAndSettle();
       await tester.tap(findText('이 기록 고치기'));
       await tester.pumpAndSettle();
@@ -151,7 +151,7 @@ void main() {
     demo.weightLogs = [WeightLog(DateTime(2026, 11, 23), 72), WeightLog(DateTime(2026, 11, 30), 92)];
     demo.weight = '92';
     await openStats(tester);
-    await tester.tapAt(tester.getRect(find.byType(TrendLine)).centerRight - const Offset(10, 0));
+    await tester.tapAt(tester.getRect(find.byType(TrendLine).first).centerRight - const Offset(10, 0));
     await tester.pumpAndSettle();
     await tester.tap(findText('이 기록 고치기'));
     await tester.pumpAndSettle();
@@ -164,6 +164,7 @@ void main() {
     WorkoutRecord plank(int day, List<int> sec) =>
         WorkoutRecord(DateTime(2026, 12, day), [ExerciseRecord('플랭크', [for (final s in sec) (kg: null, reps: s)], unit: '초')]);
     keep([plank(1, [30, 30, 30]), plank(4, [40, 35])]);
+    demo.hideWeightChart = true; // 몸무게 예시 그래프는 빼고 본다
     await openStats(tester);
     expect(find.byType(TrendLine), findsNothing);
     expect(findText('75초'), findsOneWidget);
@@ -200,12 +201,34 @@ void main() {
     }
   });
 
-  testWidgets('기록이 없으면 그래프 대신 안내가 보인다', (tester) async {
+  testWidgets('기록이 없으면 예시라고 적은 그래프가 보이고, 예시 점은 고칠 수 없다 (사용자 요청 2026-12-27)', (tester) async {
     await openStats(tester);
-    expect(find.byType(TrendLine), findsNothing);
-    expect(findTextContaining('몸무게를 두 번 이상 기록하면'), findsOneWidget);
-    expect(findTextContaining('점을 누르면'), findsNothing);
-    expect(findTextContaining('같은 운동을 두 번 이상'), findsOneWidget);
+    expect(find.byType(TrendLine), findsNWidgets(2));
+    for (final t in ['몸무게 변화', '종목별 변화', '부위별로 끝낸 세트']) {
+      expect(findText('$t · 예시'), findsOneWidget);
+    }
+    expect(findTextContaining('내 그래프로 바뀌어요'), findsNWidgets(2));
+    await tester.tapAt(tester.getRect(find.byType(TrendLine).first).centerLeft + const Offset(40, 0));
+    await tester.pumpAndSettle();
+    expect(findText('74.6kg'), findsOneWidget);
+    expect(findText('이 기록 고치기'), findsNothing);
+    expect(demo.weightLogs, isEmpty, reason: '예시는 내 기록에 섞이지 않는다');
+    expect(demo.workoutHistory, isEmpty);
+  });
+
+  testWidgets('내 기록이 생긴 카드부터 예시가 사라진다', (tester) async {
+    demo.weightLogs = [WeightLog(DateTime(2026, 11, 30), 65), WeightLog(DateTime(2026, 12, 7), 64)];
+    await openStats(tester);
+    expect(findText('몸무게 변화'), findsOneWidget);
+    expect(findText('64kg'), findsOneWidget);
+    expect(findText('종목별 변화 · 예시'), findsOneWidget);
+  });
+
+  testWidgets('운동 기록은 있지만 두 주보다 오래됐으면 부위별 예시를 보이지 않는다', (tester) async {
+    keep([WorkoutRecord(DateTime(2026, 11, 10), [const ExerciseRecord('벤치프레스', [(kg: 40, reps: 10)])])]);
+    await openStats(tester);
+    expect(findText('부위별로 끝낸 세트'), findsOneWidget);
+    expect(findTextContaining('지난주와 비교해'), findsOneWidget);
   });
 
   testWidgets('종목을 고르면 그래프가 바뀌고, 점을 누르면 그날 값이 보인다', (tester) async {

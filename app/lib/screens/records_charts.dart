@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/mock_stats.dart';
 import '../logic/workout_stats.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
@@ -17,6 +18,9 @@ String _change(DateTime first, double diff, String more, String less) {
   final day = formatMonthDay(first);
   return diff.abs() < .05 ? '$day과 같아요' : '$day보다 ${formatKg(diff.abs())}kg ${diff > 0 ? more : less}';
 }
+
+/// 기록이 모자라 예시 그래프를 보여 줄 때 제목. 내 기록으로 오해하지 않게 늘 붙인다 (사용자 요청 2026-12-27)
+String _exampleTitle(String title, bool example) => example ? '$title · 예시' : title;
 
 /// 통계 카드의 제목 (디자인 리뷰 12/25 #5)
 class StatTitle extends StatelessWidget {
@@ -41,12 +45,14 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
 
   @override
   Widget build(BuildContext context) {
-    final logs = _last(demo.shownWeightLogs);
+    // 두 번 적기 전에는 어떤 그래프인지 알 수 있게 예시를 보여 준다 (사용자 요청 2026-12-27)
+    final example = demo.shownWeightLogs.length < 2;
+    final logs = _last(example ? exampleWeightLogs(demo.today) : demo.shownWeightLogs);
     final at = selected != null && selected! < logs.length ? selected : null;
     // 숫자가 부담스러운 회원은 한 줄로 접어 둔다 (결정 d1225-1)
     Widget title(String action, bool hide) => Row(children: [
           // 제목과 버튼 글자의 높이를 맞추고, 버튼 글자를 카드 오른쪽 끝선에 맞춘다 (디자인 리뷰 12/27 #4)
-          const Expanded(child: WordText('몸무게 변화', style: AppText.bodyStrong)),
+          Expanded(child: WordText(_exampleTitle('몸무게 변화', example && !demo.hideWeightChart), style: AppText.bodyStrong)),
           TextButton(
             style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerRight),
             onPressed: () => demo.update(() => demo.hideWeightChart = hide),
@@ -56,31 +62,28 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
     if (demo.hideWeightChart) return AppCard(child: title('보기', false));
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (logs.length < 2) const StatTitle('몸무게 변화') else title('숨기기', true),
-        if (logs.length < 2)
-          const Muted('몸무게를 두 번 이상 기록하면 그래프로 보여드려요. 홈에서 일주일에 한 번 적을 수 있어요.', bottom: 0)
-        else ...[
-          BigNumber('${formatKg(logs[at ?? logs.length - 1].kg)}kg'),
-          Muted(at == null ? _change(logs.first.day, logs.last.kg - logs.first.kg, '늘었어요', '줄었어요') : '${logs[at].date} 기록'),
-          TrendLine(
-            days: [for (final w in logs) w.day],
-            values: [for (final w in logs) w.kg],
-            format: formatKg,
-            selected: at,
-            onSelect: (i) => setState(() => selected = i),
+        title('숨기기', true),
+        if (example) const Muted('몸무게를 두 번 이상 기록하면 내 그래프로 바뀌어요. 홈에서 일주일에 한 번 적을 수 있어요.'),
+        BigNumber('${formatKg(logs[at ?? logs.length - 1].kg)}kg'),
+        Muted(at == null ? _change(logs.first.day, logs.last.kg - logs.first.kg, '늘었어요', '줄었어요') : '${logs[at].date} 기록'),
+        TrendLine(
+          days: [for (final w in logs) w.day],
+          values: [for (final w in logs) w.kg],
+          format: formatKg,
+          selected: at,
+          onSelect: (i) => setState(() => selected = i),
+        ),
+        if (at == null || demo.isGuest || example)
+          const Muted('점을 누르면 그날 기록이 보여요.', top: AppSpace.xs, bottom: 0)
+        else
+          // 잘못 적은 지난 기록을 고치거나 지운다 (리뷰 12/25 #2)
+          TextButton(
+            onPressed: () async {
+              await showWeightSheet(context, log: logs[at]);
+              if (mounted) setState(() => selected = null);
+            },
+            child: const Text('이 기록 고치기'),
           ),
-          if (at == null || demo.isGuest)
-            const Muted('점을 누르면 그날 기록이 보여요.', top: AppSpace.xs, bottom: 0)
-          else
-            // 잘못 적은 지난 기록을 고치거나 지운다 (리뷰 12/25 #2)
-            TextButton(
-              onPressed: () async {
-                await showWeightSheet(context, log: logs[at]);
-                if (mounted) setState(() => selected = null);
-              },
-              child: const Text('이 기록 고치기'),
-            ),
-        ],
       ]),
     );
   }
@@ -105,17 +108,12 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final names = trackedExercises(demo.shownHistory).take(_recent).toList();
-    if (names.isEmpty) {
-      return const AppCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          StatTitle('종목별 변화'),
-          Muted('같은 운동을 두 번 이상 기록하면 그래프로 보여드려요. [운동 시작]을 눌러 세트를 체크한 운동만 들어가요.', bottom: 0),
-        ]),
-      );
-    }
+    // 비교할 내 기록이 생기기 전에는 예시를 보여 준다 (사용자 요청 2026-12-27)
+    final example = trackedExercises(demo.shownHistory).isEmpty;
+    final history = example ? exampleHistory(demo.today) : demo.shownHistory;
+    final names = trackedExercises(history).take(_recent).toList();
     final name = names.contains(picked) ? picked! : names.first;
-    final all = exercisePoints(demo.shownHistory, name);
+    final all = exercisePoints(history, name);
     final weighted = [for (final p in all) if (p.maxKg != null) p];
     // 맨몸 운동처럼 무게가 없으면 개수만 비교한다
     final showKg = weighted.length >= 2;
@@ -128,7 +126,8 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
     String legend(ExercisePoint p) => '${formatShortDay(p.day)}${p.maxKg == null ? '' : ' (${formatKg(p.maxKg!)}kg)'}';
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const StatTitle('종목별 변화'),
+        StatTitle(_exampleTitle('종목별 변화', example)),
+        if (example) const Muted('같은 운동을 두 번 이상 기록하면 내 그래프로 바뀌어요. [운동 시작]을 눌러 세트를 체크한 운동만 들어가요.'),
         ChipWrap([
           for (final n in names)
             SelectChip(n, selected: n == name, onSelected: (_) => setState(() {
@@ -177,10 +176,13 @@ class PartSetsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final parts = setsByPart(demo.shownHistory, demo.today);
+    // 기록이 하나도 없을 때만 예시. 전에 한 기록이 있으면 안내만 보여 준다 (사용자 요청 2026-12-27)
+    final example = demo.shownHistory.isEmpty;
+    final parts = setsByPart(example ? exampleHistory(demo.today) : demo.shownHistory, demo.today);
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const StatTitle('부위별로 끝낸 세트'),
+        StatTitle(_exampleTitle('부위별로 끝낸 세트', example)),
+        if (example) const Muted('[운동 시작]을 눌러 세트를 체크하면 내 기록으로 바뀌어요.'),
         if (parts.isEmpty)
           const Muted('[운동 시작]을 눌러 세트를 체크하면 지난주와 비교해 보여드려요.', bottom: 0)
         else

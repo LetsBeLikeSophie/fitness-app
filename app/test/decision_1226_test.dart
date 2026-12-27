@@ -1,6 +1,7 @@
 import 'package:fitness_app/data/mock_stats.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/routes.dart';
+import 'package:fitness_app/screens/records_charts.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/widgets/charts.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,7 @@ void main() {
   testWidgets('d1225-1 몸무게 그래프를 숨기면 한 줄만 남고, 다시 볼 수 있다', (tester) async {
     demo.weightLogs = exampleWeightLogs(demo.today);
     await openApp(tester);
+    final weightLine = find.descendant(of: find.byType(WeightTrendCard), matching: find.byType(TrendLine));
     demoNavigatorKey.currentState!.pushNamed(Routes.records);
     await tester.pumpAndSettle();
     await tester.tap(findText('통계'));
@@ -42,15 +44,15 @@ void main() {
     final hide = find.bySemanticsLabel('몸무게 변화 숨기기'), show = find.bySemanticsLabel('몸무게 변화 보기');
     await tester.dragUntilVisible(hide, find.byType(Scrollable).last, const Offset(0, -200));
     await tester.pumpAndSettle();
-    expect(find.byType(TrendLine), findsOneWidget);
+    expect(weightLine, findsOneWidget);
     await tester.tap(hide);
     await tester.pumpAndSettle();
-    expect(find.byType(TrendLine), findsNothing);
+    expect(weightLine, findsNothing);
     expect(findText('72kg'), findsNothing);
     expect(findText('몸무게 변화'), findsOneWidget);
     await tester.tap(show);
     await tester.pumpAndSettle();
-    expect(find.byType(TrendLine), findsOneWidget);
+    expect(weightLine, findsOneWidget);
   });
 
   test('d1225-1 숨긴 것은 앱을 다시 켜도 그대로이고, 로그아웃하면 처음으로 돌아간다', () async {
