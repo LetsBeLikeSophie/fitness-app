@@ -57,6 +57,12 @@ void openPlanMaker(BuildContext context) {
     Navigator.pushNamed(context, Routes.body);
     return;
   }
+  // 계산한 뒤에 나이·몸무게 등이 잘못된 값으로 바뀌었으면 만들지 않고 다시 확인받는다 (리뷰 12/27 #1)
+  if (demo.bodyErrors.isNotEmpty) {
+    toast(context, '몸 정보를 다시 확인해 주세요');
+    Navigator.pushNamed(context, Routes.body);
+    return;
+  }
   // 로그인만 하고 동의를 안 했으면 동의 화면부터 (리뷰 10/29 #1)
   if (demo.loggedIn && !demo.consented) {
     demo.update(() => demo.continueToGenerate = true);

@@ -461,6 +461,18 @@ class DemoState extends ChangeNotifier {
         _ => '안녕하세요, 예시 회원님',
       };
 
+  /// 몸 정보에서 고쳐야 할 칸과 안내 문구. 몸 정보 화면과 '루틴 만들기'가 같이 쓴다 (리뷰 12/27 #1)
+  Map<String, String> get bodyErrors => {
+        if (sex.isEmpty) 'sex': '성별을 골라 주세요',
+        ...validateBody(
+            height: height,
+            age: age,
+            weight: weight,
+            muscle: muscleUnknown ? '' : muscle,
+            bodyFat: bodyFatUnknown ? '' : bodyFat,
+            bodyFatPercent: bodyFatUnit == '%'),
+      };
+
   TdeeResult get tdee => calcTdee(
         sex: sex.isEmpty ? exampleBody.sex : sex,
         heightCm: double.tryParse(height) ?? 175,
@@ -656,7 +668,8 @@ class DemoState extends ChangeNotifier {
         'painAreas': [...painAreas],
       };
 
-  void restoreBody(Map<String, Object> s) => update(() {
+  /// [bodyOnly]면 몸 정보 화면의 칸만 되돌리고, 운동 조건·못 먹는 음식은 그대로 둔다 (리뷰 12/27 #1)
+  void restoreBody(Map<String, Object> s, {bool bodyOnly = false}) => update(() {
         final t = s['text']! as List<String>;
         sex = t[0];
         height = t[1];
@@ -666,6 +679,10 @@ class DemoState extends ChangeNotifier {
         bodyFat = t[5];
         bodyFatUnit = t[6];
         goal = t[7];
+        final f = s['flags']! as List<bool>;
+        muscleUnknown = f[0];
+        bodyFatUnknown = f[1];
+        if (bodyOnly) return;
         currentIntensity = t[8];
         desiredIntensity = t[9];
         place = t[10];
@@ -673,9 +690,6 @@ class DemoState extends ChangeNotifier {
         minutes = t[12];
         daysPerWeek = t[13];
         allergyNote = t[14];
-        final f = s['flags']! as List<bool>;
-        muscleUnknown = f[0];
-        bodyFatUnknown = f[1];
         homeGear = [...s['homeGear']! as List<String>];
         allergies = [...s['allergies']! as List<String>];
         painAreas = [...s['painAreas']! as List<String>];

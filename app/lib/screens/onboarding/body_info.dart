@@ -17,22 +17,12 @@ class BodyInfoScreen extends StatefulWidget {
 
 class _BodyInfoScreenState extends State<BodyInfoScreen> {
   /// [다음]을 한 번 누른 뒤부터 칸 아래에 안내를 보여 준다
-  bool tried = false;
+  /// 이미 계산한 값이 잘못돼 다시 온 것이면 처음부터 보여 준다 (리뷰 12/27 #1)
+  bool tried = demo.calorieCalculated && demo.bodyErrors.isNotEmpty;
   final openedWeight = demo.weight;
 
-  Map<String, String> _check() => {
-    if (demo.sex.isEmpty) 'sex': '성별을 골라 주세요',
-    ...validateBody(
-      height: demo.height,
-      age: demo.age,
-      weight: demo.weight,
-      muscle: demo.muscleUnknown ? '' : demo.muscle,
-      bodyFat: demo.bodyFatUnknown ? '' : demo.bodyFat,
-      bodyFatPercent: demo.bodyFatUnit == '%'),
-  };
-
   bool _valid() {
-    final errors = _check();
+    final errors = demo.bodyErrors;
     if (errors.isNotEmpty) {
       setState(() => tried = true);
       toast(context, errors['age'] == underAgeError ? '$underAgeError.' : '입력한 값을 확인해 주세요.');
@@ -44,8 +34,8 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final errors = tried ? _check() : const <String, String>{};
-    return SetupPage(title: '몸 정보', step: 1, canSave: _valid, onNext: () => Navigator.pushNamed(context, Routes.condition), children: [
+    final errors = tried ? demo.bodyErrors : const <String, String>{};
+    return SetupPage(title: '몸 정보', step: 1, canSave: _valid, isValid: () => demo.bodyErrors.isEmpty, onNext: () => Navigator.pushNamed(context, Routes.condition), children: [
       // 로그인 전에 넣은 정보가 어디에 있는지 알린다 (결정 d1029-local-notice)
       if (demo.isGuest) const Muted('입력한 정보는 이 폰에만 저장돼요. 로그인하기 전엔 어디에도 보내지 않아요'),
       const FieldLabel('성별'),

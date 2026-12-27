@@ -18,6 +18,7 @@ class SetupPage extends StatefulWidget {
     required this.onNext,
     this.nextLabel = '다음',
     this.canSave,
+    this.isValid,
   });
   final String title;
 
@@ -29,6 +30,10 @@ class SetupPage extends StatefulWidget {
 
   /// 저장하거나 다음으로 가기 전 입력 확인
   final bool Function()? canSave;
+
+  /// 안내 없이 지금 값이 맞는지만 본다. 이미 칼로리를 계산한 사람이 틀린 값으로 뒤로 가면
+  /// 마지막으로 맞았던 값으로 되돌린다 (리뷰 12/27 #1)
+  final bool Function()? isValid;
 
   @override
   State<SetupPage> createState() => _SetupPageState();
@@ -48,6 +53,8 @@ class _SetupPageState extends State<SetupPage> {
     if (editing && before == null) {
       before = demo.bodySnapshot();
       targetBefore = demo.tdee.target;
+    } else if (!editing && before == null && demo.calorieCalculated && widget.isValid?.call() == true) {
+      before = demo.bodySnapshot();
     }
   }
 
@@ -105,6 +112,7 @@ class _SetupPageState extends State<SetupPage> {
 
   void _next() {
     if (widget.canSave?.call() == false) return;
+    if (widget.isValid != null) before = demo.bodySnapshot();
     widget.onNext();
   }
 
@@ -112,7 +120,12 @@ class _SetupPageState extends State<SetupPage> {
   Widget build(BuildContext context) {
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop && editing && !saved && before != null) demo.restoreBody(before!);
+        if (!didPop || before == null) return;
+        if (editing) {
+          if (!saved) demo.restoreBody(before!);
+        } else if (demo.calorieCalculated && widget.isValid?.call() == false) {
+          demo.restoreBody(before!, bodyOnly: true);
+        }
       },
       child: AppPage(title: widget.title, children: [
         // 얼마나 남았는지 막대와 글자로 (결정 dd1105-steps). 고치러 왔을 때는 필요 없다 (결정 dd1105-edit)
