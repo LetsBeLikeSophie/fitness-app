@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// 아픈 부위 때문에 빠진 자리를 안 아픈 운동으로 채운다 (사용자 결정 2026-12-28)
 void main() {
-  const areas = ['목', '어깨', '허리', '손목', '무릎', '발목'];
+  const areas = ['목', '어깨', '팔꿈치', '허리', '손목', '무릎', '발목'];
   List<List<String>> pains() => [
         for (final a in areas) [a],
         for (final a in areas)

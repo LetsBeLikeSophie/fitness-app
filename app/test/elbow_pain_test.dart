@@ -1,5 +1,4 @@
 import 'package:fitness_app/data/exercises.dart';
-import 'package:fitness_app/logic/routine.dart';
 import 'package:fitness_app/screens/onboarding/food_body.dart';
 import 'package:fitness_app/screens/session.dart';
 import 'package:fitness_app/state/demo_state.dart';
@@ -10,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'finders.dart';
 
-/// 아픈 부위 '팔꿈치' (사용자 요청 2026-12-28). 운동은 빼지 않고 토스트로만 알린다
+/// 아픈 부위 '팔꿈치' (사용자 요청 2026-12-28). 운동을 바꾸고, 어느 부위든 시작할 때 토스트로 알린다
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -19,18 +18,7 @@ void main() {
   });
   tearDown(demo.logout);
 
-  test('팔꿈치를 골라도 루틴에서 빠지는 운동이 없다', () {
-    List<List<String>> week(List<String> pain) => [
-          for (final d in demoWeek(place: '둘 다', homeGear: homeGearOptions, noise: '예', minutes: '45분', painAreas: pain, daysPerWeek: '6일'))
-            [for (final x in d.items) x.name],
-        ];
-    expect(week(['팔꿈치']), week([]));
-    // 다른 부위는 그대로 뺀다
-    expect(week(['팔꿈치', '어깨']), week(['어깨']));
-    expect(week(['어깨']), isNot(week([])));
-  });
-
-  const told = '운동 중 팔꿈치 통증이 있으면 무게를 낮추거나 다른 운동부터 진행해 주세요';
+  String told(String who) => '운동 중 $who 통증이 있으면 무게나 강도를 낮추거나 다른 운동부터 진행해 주세요';
   Future<void> openSession(WidgetTester tester, List<String> pain, List<String> names) async {
     tester.view.physicalSize = const Size(1200, 6000);
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
@@ -42,33 +30,40 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  testWidgets('팔꿈치를 쓰는 운동이 처음 나올 때 토스트로 한 번만 알린다', (tester) async {
-    await openSession(tester, ['팔꿈치'], ['레그 프레스', '벤치프레스', '덤벨 컬']);
-    expect(findText(told), findsNothing);
-    await tester.tap(findText('다음 운동'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.descendant(of: find.byType(SnackBar), matching: findText(told)), findsOneWidget);
-    expect(findTextContaining('피하는 게 좋아요'), findsNothing);
-    // 실제처럼 1초씩 흘려 토스트가 저절로 사라지는지 본다
-    var seconds = 0;
-    while (findText(told).evaluate().isNotEmpty && seconds < 12) {
+  testWidgets('어느 부위든 운동을 시작할 때 토스트가 한 번 뜨고 저절로 사라진다', (tester) async {
+    for (final area in FoodBodyScreen.painOptions) {
+      await openSession(tester, [area], ['힙 어브덕션 머신', '데드버그']);
+      expect(find.descendant(of: find.byType(SnackBar), matching: findText(told(area))), findsOneWidget, reason: area);
+      // 실제처럼 1초씩 흘린다
+      var seconds = 0;
+      while (find.byType(SnackBar).evaluate().isNotEmpty && seconds < 12) {
+        await tester.pump(const Duration(seconds: 1));
+        seconds++;
+      }
+      expect(find.byType(SnackBar), findsNothing, reason: area);
+      await tester.tap(findText('다음 운동'));
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      seconds++;
+      expect(find.byType(SnackBar), findsNothing, reason: '$area 다음 운동에서는 되풀이하지 않는다');
+      await tester.pumpWidget(const SizedBox());
     }
-    expect(findText(told), findsNothing);
-    await tester.tap(findText('다음 운동'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(findText('덤벨 컬'), findsWidgets);
-    expect(findText(told), findsNothing);
+  });
+
+  testWidgets('두 곳은 이름을 함께, 세 곳부터는 짧게, 아픈 데가 없으면 뜨지 않는다', (tester) async {
+    await openSession(tester, ['어깨', '허리'], ['데드버그']);
+    expect(findText(told('어깨, 허리')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await openSession(tester, ['어깨', '허리', '무릎'], ['데드버그']);
+    expect(findText(told('아픈 부위에')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await openSession(tester, [], ['데드버그']);
+    expect(find.byType(SnackBar), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('다른 부위는 전처럼 경고 상자, 팔꿈치를 안 고르면 토스트가 없다', (tester) async {
-    await openSession(tester, ['어깨'], ['벤치프레스']);
-    expect(findTextContaining('어깨 통증이 있으면 이 운동은 피하는 게 좋아요'), findsOneWidget);
-    expect(findText(told), findsNothing);
+  testWidgets('직접 넣은 운동이 아픈 부위와 겹치면 경고 상자도 보인다', (tester) async {
+    await openSession(tester, ['팔꿈치'], ['덤벨 컬']);
+    expect(findTextContaining('팔꿈치 통증이 있으면 이 운동은 피하는 게 좋아요'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

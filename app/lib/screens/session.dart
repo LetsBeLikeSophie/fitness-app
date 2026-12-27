@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-import '../data/exercise_models.dart';
 import '../data/exercises.dart';
 import '../logic/intensity.dart';
 import '../logic/routine.dart';
@@ -29,26 +28,6 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
   int index = 0;
   Timer? ticker;
 
-  /// 팔꿈치 안내를 마지막으로 살펴본 운동 순서와, 이미 알렸는지. 운동마다 되풀이하지 않고 한 번만 알린다
-  int _painCheckedAt = -1;
-  bool _painTold = false;
-
-  List<String> _painOf(ExerciseInfo info, {required bool cautionOnly}) =>
-      info.avoidFor.where((a) => demo.painAreas.contains(a) && cautionOnlyAreas.contains(a) == cautionOnly).toList();
-
-  /// 아픈 팔꿈치를 쓰는 운동이 처음 나오면 토스트로 알린다 (사용자 결정 2026-12-28)
-  void _tellPain(ExerciseInfo? info) {
-    if (_painCheckedAt == index) return;
-    _painCheckedAt = index;
-    if (_painTold || info == null) return;
-    final areas = _painOf(info, cautionOnly: true);
-    if (areas.isEmpty) return;
-    _painTold = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) toast(context, painCautionPhrase(areas));
-    });
-  }
-
   /// 막 끝낸 운동. 화면이 닫히는 동안 '진행 중인 운동이 없어요'가 비치지 않게 (리뷰 12/20 #1)
   WorkoutSession? _finished;
   WorkoutSession get session => _finished ?? demo.session!;
@@ -66,6 +45,12 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     super.initState();
     // 운동 진행 화면에 있는 동안만 화면이 꺼지지 않게 (결정 d1028-screen-awake)
     WakelockPlus.enable().catchError((_) {});
+    // 아픈 부위를 골랐으면 운동을 시작할 때 토스트로 한 번 알린다 (사용자 결정 2026-12-28)
+    if (demo.painAreas.isNotEmpty && demo.session != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) toast(context, painToast(demo.painAreas));
+      });
+    }
     // 위쪽 경과 시간을 1초마다 새로 그린다
     ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) super.setState(() {});
@@ -293,7 +278,6 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     }
     final ex = current;
     final info = exerciseByName(ex.name);
-    _tellPain(info);
     final last = index == session.items.length - 1;
     // 체크와 무게까지 지워지니 되돌릴 수 있게 한다 (디자인 리뷰 11/04 #2)
     void deleteSet() {
@@ -348,9 +332,8 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           ),
         ]),
         // 아픈 부위와 겹치면 운동 상세와 같은 경고 상자를 그림 바로 아래에 (리뷰 10/28 #3)
-        // 팔꿈치는 상자 대신 토스트로 알린다 (사용자 결정 2026-12-28)
-        if (info != null && _painOf(info, cautionOnly: false).isNotEmpty)
-          WarningBox(painPhrase(_painOf(info, cautionOnly: false))),
+        if (info != null && info.avoidFor.any(demo.painAreas.contains))
+          WarningBox(painPhrase(info.avoidFor.where(demo.painAreas.contains).toList())),
         if (info != null)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.m),

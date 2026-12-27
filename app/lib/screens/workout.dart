@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../data/exercise_models.dart';
 import '../data/mock_data.dart';
 import '../logic/intensity.dart';
 import '../logic/routine.dart';
@@ -190,9 +189,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
       if (demo.painAreas.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: AppSpace.s),
-          child: Muted(demo.painAreas.every(cautionOnlyAreas.contains)
-              ? '${demo.painAreas.join(', ')} 통증을 고르셨어요. 운동은 빼지 않고, 무리가 갈 수 있는 운동에 주의 표시를 해 둬요.'
-              : '${demo.painAreas.join(', ')} 통증을 고르셨어요. 무리가 가는 운동은 루틴에서 빼고 다른 운동으로 채워요.'),
+          child: Muted('${demo.painAreas.join(', ')} 통증을 고르셨어요. 무리가 가는 운동은 루틴에서 빼고 다른 운동으로 채워요.'),
         ),
       if (isToday && !day.isRest)
         demo.workoutDone

@@ -3,7 +3,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../data/exercise_models.dart';
 import '../../state/demo_state.dart';
 import '../../theme/app_theme.dart';
 import '../exercise_figure.dart';
@@ -63,18 +62,11 @@ class PainTag extends StatelessWidget {
 }
 
 /// 아픈 부위와 겹치는 운동의 경고 문구 (운동 상세와 운동 진행에서 같이 쓴다)
-/// 팔꿈치처럼 알리기만 하는 부위는 피하라는 말 대신 조절하라고 한다 (사용자 결정 2026-12-28)
-String painPhrase(List<String> areas) {
-  final avoid = areas.where((a) => !cautionOnlyAreas.contains(a));
-  final caution = areas.where(cautionOnlyAreas.contains);
-  return [
-    if (avoid.isNotEmpty) '${avoid.join(', ')} 통증이 있으면 이 운동은 피하는 게 좋아요.',
-    if (caution.isNotEmpty) painCautionPhrase(caution),
-  ].join('\n');
-}
+String painPhrase(List<String> areas) => '${areas.join(', ')} 통증이 있으면 이 운동은 피하는 게 좋아요.';
 
-/// 운동은 그대로 두고 조절하라고 알리는 문구 (토스트, 운동 상세)
-String painCautionPhrase(Iterable<String> areas) => '운동 중 ${areas.join(', ')} 통증이 있으면 무게를 낮추거나 다른 운동부터 진행해 주세요';
+/// 운동을 시작할 때 띄우는 토스트. 부위가 많으면 길어지니 두 곳까지만 이름을 적는다 (사용자 결정 2026-12-28)
+String painToast(List<String> areas) =>
+    '운동 중 ${areas.length <= 2 ? areas.join(', ') : '아픈 부위에'} 통증이 있으면 무게나 강도를 낮추거나 다른 운동부터 진행해 주세요';
 
 /// '만드는 중' 로딩 표시: 빙글빙글 + 굵은 문구 + 회색 보조 문구 (디자인 리뷰 10/30 #5)
 class LoadingView extends StatelessWidget {
