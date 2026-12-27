@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config.dart';
+import '../data/food_calories.dart';
 import '../data/mock_data.dart';
 import '../data/mock_stats.dart';
 import '../logic/format.dart';
@@ -43,6 +44,9 @@ class WeightLog {
     return kg == null || day == null ? null : WeightLog(day, kg);
   }
 }
+
+/// 식단표와 다르게 먹어 음식을 직접 넣은 끼니의 양 이름 (사용자 요청 2026-12-28)
+const customAmount = '직접 입력';
 
 /// 식단표 칼로리에 고른 먹은 양을 곱한 값 (디자인 리뷰 12/17 #4)
 int amountKcal(int planKcal, String amount) => (planKcal * (AppConfig.mealAmountFactors[amount] ?? 1.0)).round();
@@ -637,6 +641,27 @@ class DemoState extends ChangeNotifier {
   final Map<String, String> eatenAmounts = {};
   String eatenAmount(String slot) => eatenAmounts[slot] ?? '다 먹음';
 
+  /// '직접 입력'으로 적은 끼니별 음식 (사용자 요청 2026-12-28)
+  final Map<String, List<EatenFood>> eatenFoods = {};
+
+  /// '먹었어요'를 누른 끼니의 칼로리. 직접 넣었으면 그 음식의 합, 아니면 식단표 칼로리에 양을 곱한 값
+  int eatenKcal(String slot, int planKcal) {
+    final foods = eatenAmount(slot) == customAmount ? eatenFoods[slot] : null;
+    return foods == null || foods.isEmpty ? amountKcal(planKcal, eatenAmount(slot)) : eatenFoodsKcal(foods);
+  }
+
+  void setEaten(String slot, String amount, {List<EatenFood>? foods}) => update(() {
+        eatenMeals.add(slot);
+        eatenAmounts[slot] = amount;
+        foods == null ? eatenFoods.remove(slot) : eatenFoods[slot] = [...foods];
+      });
+
+  void clearEaten(String slot) => update(() {
+        eatenMeals.remove(slot);
+        eatenAmounts.remove(slot);
+        eatenFoods.remove(slot);
+      });
+
   /// 올렸거나 '먹었어요'를 눌렀으면 오늘 식단을 기록한 것으로 본다
   bool get mealPostedToday => mealPosts.any((p) => p.isToday) || eatenMeals.isNotEmpty;
   /// 오늘 먹은 칼로리: '먹었어요'를 누른 끼니는 식단표 칼로리, 같은 끼니에 올린 식단이 있으면 AI 추정값.
@@ -648,7 +673,7 @@ class DemoState extends ChangeNotifier {
       if (posted != null) {
         sum += posted;
       } else if (eatenMeals.contains(m.title)) {
-        sum += amountKcal(m.kcal, eatenAmount(m.title));
+        sum += eatenKcal(m.title, m.kcal);
       }
     }
     return sum;
@@ -782,6 +807,7 @@ class DemoState extends ChangeNotifier {
       ..addAll(initialMealPosts);
     eatenMeals.clear();
     eatenAmounts.clear();
+    eatenFoods.clear();
     replyPending.clear();
     planOutdated = false;
     planMade = false;
@@ -956,6 +982,7 @@ class DemoState extends ChangeNotifier {
     addedExercises.clear();
     eatenMeals.clear();
     eatenAmounts.clear();
+    eatenFoods.clear();
     for (var i = 0; i < mealPosts.length; i++) {
       if (mealPosts[i].isToday) mealPosts[i] = mealPosts[i].asPast('${stateDay.month}월 ${stateDay.day}일');
     }
@@ -996,7 +1023,7 @@ class DemoState extends ChangeNotifier {
     // 되돌리면 체크·추가한 운동과 먹은 끼니도 누르기 전 그대로 (리뷰 12/23 #4)
     final before = (
       checked: {...checked}, checkedAdded: {...checkedAdded}, added: [...addedExercises],
-      meals: {...eatenMeals}, amounts: {...eatenAmounts}, posts: [...mealPosts], aiUsed: aiUsed,
+      meals: {...eatenMeals}, amounts: {...eatenAmounts}, foods: {...eatenFoods}, posts: [...mealPosts], aiUsed: aiUsed,
     );
     update(() => extraWorkoutDays.add(day));
     final usedAfter = aiUsed;
@@ -1013,6 +1040,7 @@ class DemoState extends ChangeNotifier {
         addedExercises.addAll(before.added);
         eatenMeals.addAll(before.meals);
         eatenAmounts.addAll(before.amounts);
+        eatenFoods.addAll(before.foods);
         mealPosts..clear()..addAll(before.posts);
         aiUsed = before.aiUsed;
       }
@@ -1041,7 +1069,7 @@ class DemoState extends ChangeNotifier {
   Future<void> saveWorkout() async {
     final p = await SharedPreferences.getInstance();
     if (isGuest) {
-      for (final k in const ['workoutDay', 'workoutDone', 'checked', 'checkedAdded', 'addedExercises', 'session', 'finishedSession', 'eatenMeals', 'mealPostsToday']) {
+      for (final k in const ['workoutDay', 'workoutDone', 'checked', 'checkedAdded', 'addedExercises', 'session', 'finishedSession', 'eatenMeals', 'eatenFoods', 'mealPostsToday']) {
         await p.remove(k);
       }
       return;
@@ -1053,6 +1081,7 @@ class DemoState extends ChangeNotifier {
     await p.setStringList('addedExercises', addedExercises);
     // 오늘 '먹었어요'를 누른 끼니와 양. 새로고침해도 오늘 칼로리·목표 체크가 풀리지 않게 (리뷰 12/05 #1)
     await p.setStringList('eatenMeals', [for (final m in eatenMeals) '$m|${eatenAmount(m)}']);
+    await p.setString('eatenFoods', jsonEncode({for (final e in eatenFoods.entries) e.key: [for (final f in e.value) f.toJson()]}));
     // 오늘 올린 식단 글(기록만 한 글 포함). 새로고침해도 목록·끼니 체크·연속 기록이 풀리지 않게 (리뷰 12/10 #4)
     await p.setString('mealPostsToday', jsonEncode([for (final m in mealPosts) if (m.isToday) m.toJson()]));
     if (session == null) {
@@ -1181,6 +1210,12 @@ class DemoState extends ChangeNotifier {
         eatenMeals.add(e.substring(0, at));
         eatenAmounts[e.substring(0, at)] = e.substring(at + 1);
       }
+      try {
+        final saved = jsonDecode(p.getString('eatenFoods') ?? '{}') as Map<String, dynamic>;
+        eatenFoods.addAll({
+          for (final e in saved.entries) e.key: [for (final f in e.value as List) EatenFood.fromJson(f as Map<String, dynamic>)],
+        });
+      } catch (_) {}
       try {
         final today = [for (final j in jsonDecode(p.getString('mealPostsToday') ?? '[]') as List) MealPost.fromJson(j as Map<String, dynamic>)];
         if (today.isNotEmpty) {

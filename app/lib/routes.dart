@@ -7,6 +7,7 @@ import 'screens/exercise.dart';
 import 'screens/logbook.dart';
 import 'screens/main_shell.dart';
 import 'screens/meal.dart';
+import 'screens/meal_entry.dart';
 import 'screens/onboarding.dart';
 import 'screens/profile.dart';
 import 'screens/pt_booking.dart';
@@ -26,6 +27,7 @@ class Routes {
   static const generate = '/generate'; // S06
   static const main = '/main'; // S07, S08, S11, S12/S13/S18, S15 (하단 탭)
   static const mealPost = '/meal/post'; // S09
+  static const mealEntry = '/meal/entry'; // S08 '먹었어요' 직접 입력
   static const mealReply = '/meal/reply'; // S10
   static const logDetail = '/log/detail'; // S14
   static const ptCode = '/pt-code'; // S16
@@ -49,6 +51,7 @@ class Routes {
     consent: '시작하기 전에',
     generate: '루틴 만들기',
     mealPost: '식단 올리기',
+    mealEntry: '먹은 음식 직접 입력',
     mealReply: 'AI 답변',
     logDetail: '운동일지 보기',
     ptCode: 'PT 코드 입력',
@@ -72,6 +75,7 @@ class Routes {
     consent: (_) => watch(() => ConsentScreen()),
     generate: (_) => watch(() => GenerateScreen()),
     main: (_) => watch(() => MainShell()),
+    mealEntry: (_) => watch(() => MealEntryScreen()),
     mealPost: (_) => watch(() => MealPostScreen()),
     mealReply: (_) => watch(() => MealReplyScreen()),
     logDetail: (_) => watch(() => LogDetailScreen()),

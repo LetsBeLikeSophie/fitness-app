@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../data/food_calories.dart';
 import '../data/mock_data.dart';
 import '../logic/meal_cost.dart';
 import '../routes.dart';
@@ -159,10 +160,12 @@ void _openRecordOnly(BuildContext context, MealPost post) {
         // 같은 끼니의 다른 오늘 글이 없으면 고른 먹은 양도 함께 지운다. 지난 글은 오늘 값을 건드리지 않는다 (디자인 리뷰 12/17 #1)
         final slot = _slotOf(post);
         String? amount;
+        List<EatenFood>? foods;
         demo.update(() {
           demo.mealPosts.removeAt(index);
           if (post.isToday && !demo.postedToday(slot) && demo.eatenMeals.contains(slot)) {
             amount = demo.eatenAmount(slot);
+            foods = demo.eatenFoods.remove(slot);
             demo.eatenMeals.remove(slot);
             demo.eatenAmounts.remove(slot);
           }
@@ -172,7 +175,10 @@ void _openRecordOnly(BuildContext context, MealPost post) {
             onAction: () => demo.update(() {
                   demo.mealPosts.insert(index.clamp(0, demo.mealPosts.length), post);
                   // 그사이 양을 다시 골랐으면 새로 고른 값을 둔다
-                  if (amount != null && demo.eatenMeals.add(slot)) demo.eatenAmounts[slot] = amount!;
+                  if (amount != null && demo.eatenMeals.add(slot)) {
+                    demo.eatenAmounts[slot] = amount!;
+                    if (foods != null) demo.eatenFoods[slot] = foods!;
+                  }
                 }));
       })),
     ]),
@@ -270,10 +276,13 @@ String _checkLabel(String slot) {
     // 양을 골랐으면 식단표 칼로리로 센 값을 같이 보여 준다 (결정 d1212-1)
     if (!demo.eatenMeals.contains(slot)) return '올림 · 기록만';
     final plan = demo.todayMeals.where((m) => m.title == slot).firstOrNull?.kcal ?? 0;
-    final kcal = formatNumber(amountKcal(plan, demo.eatenAmount(slot)));
+    final kcal = formatNumber(demo.eatenKcal(slot, plan));
     return '기록만 · ${demo.eatenAmount(slot)} · 약 $kcal kcal';
   }
   final kcal = demo.postedKcal(slot);
+  if (kcal == null && demo.eatenMeals.contains(slot) && demo.eatenAmount(slot) == customAmount) {
+    return '먹었어요 · 직접 입력 · 약 ${formatNumber(demo.eatenKcal(slot, 0))} kcal';
+  }
   if (kcal == null) return demo.eatenMeals.contains(slot) ? '먹었어요 · ${demo.eatenAmount(slot)}' : '먹었어요';
   return demo.postedKcalEdited(slot) ? '올림 · ${formatNumber(kcal)} kcal (고친 값)' : '올림 · 약 ${formatNumber(kcal)} kcal';
 }

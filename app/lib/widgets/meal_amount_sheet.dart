@@ -4,14 +4,17 @@ library;
 import 'package:flutter/material.dart';
 
 import '../config.dart';
+import '../routes.dart';
 import '../state/demo_state.dart';
 import 'common.dart';
 
 /// '먹었어요'를 누르면 먹은 양을 고른다. 이미 고른 끼니는 양을 바꾸거나 되돌릴 수 있다 (결정 d1112-2)
 /// AI 답변 없이 기록만 한 끼니도 이 창으로 양을 골라 식단표 칼로리로 센다 (결정 d1212-1)
-Future<void> pickMealAmount(BuildContext context, String slot, int planKcal) {
+/// 식단표와 다르게 먹었으면 '직접 입력'으로 먹은 음식을 고른다 (사용자 요청 2026-12-28)
+Future<void> pickMealAmount(BuildContext context, String slot, int planKcal) async {
   final eaten = demo.eatenMeals.contains(slot);
-  return showAppSheet<void>(
+  final custom = eaten && demo.eatenAmount(slot) == customAmount;
+  final own = await showAppSheet<bool>(
     context,
     builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       SheetTitle('$slot, 얼마나 먹었어요?'),
@@ -21,20 +24,17 @@ Future<void> pickMealAmount(BuildContext context, String slot, int planKcal) {
         AppButton('$amount · 약 ${formatNumber(amountKcal(planKcal, amount))} kcal',
             kind: eaten && demo.eatenAmount(slot) == amount ? ButtonKind.primary : ButtonKind.soft,
             selected: eaten && demo.eatenAmount(slot) == amount, onPressed: () {
-          demo.update(() {
-            demo.eatenMeals.add(slot);
-            demo.eatenAmounts[slot] = amount;
-          });
+          demo.setEaten(slot, amount);
           Navigator.pop(sheet);
         }),
+      AppButton(custom ? '직접 입력 · 약 ${formatNumber(demo.eatenKcal(slot, planKcal))} kcal' : '다른 걸 먹었어요 · 직접 입력',
+          kind: custom ? ButtonKind.primary : ButtonKind.soft, selected: custom, onPressed: () => Navigator.pop(sheet, true)),
       if (eaten)
         AppButton('안 먹은 걸로 되돌리기', kind: ButtonKind.quiet, onPressed: () {
-          demo.update(() {
-            demo.eatenMeals.remove(slot);
-            demo.eatenAmounts.remove(slot);
-          });
+          demo.clearEaten(slot);
           Navigator.pop(sheet);
         }),
     ]),
   );
+  if (own == true && context.mounted) await Navigator.pushNamed(context, Routes.mealEntry, arguments: slot);
 }
