@@ -95,24 +95,20 @@ class HomeTab extends StatelessWidget {
       // 쉬기 모드가 기간이 다 돼 꺼졌으면 말없이 끄지 않고 알린다 (리뷰 12/27 #2)
       if (demo.restModeExpired) ...[
         const SizedBox(height: AppSpace.s),
-        AppCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const WordText('쉬기 모드가 끝났어요', style: AppText.bodyStrong),
-            const Muted('최대 ${AppConfig.restModeMaxDays}일이 지나 꺼졌어요. 더 쉬어야 하면 내 정보에서 다시 켤 수 있어요.', bottom: 0),
-            AppButton('확인', kind: ButtonKind.soft, onPressed: () => demo.update(() => demo.restModeExpired = false)),
-          ]),
+        NoticeCard(
+          title: '쉬기 모드가 끝났어요',
+          body: '최대 ${AppConfig.restModeMaxDays}일이 지나 꺼졌어요. 더 쉬어야 하면 내 정보에서 다시 켤 수 있어요.',
+          action: AppButton('확인', kind: ButtonKind.soft, onPressed: () => demo.update(() => demo.restModeExpired = false)),
         ),
       ],
       // 쉬는 동안에는 목표로 재촉하지 않는다 (결정 d1106-4)
       if (demo.restMode) ...[
         // 위 구분선에 붙지 않게 (디자인 리뷰 11/07 #6)
         const SizedBox(height: AppSpace.s),
-        AppCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('쉬는 중이에요', style: AppText.bodyStrong),
-            const Muted('연속 기록은 그대로 유지돼요.', bottom: 0),
-            AppButton('쉬기 모드 끄기', kind: ButtonKind.soft, onPressed: () => demo.setRestMode(false)),
-          ]),
+        NoticeCard(
+          title: '쉬는 중이에요',
+          body: '연속 기록은 그대로 유지돼요.',
+          action: AppButton('쉬기 모드 끄기', kind: ButtonKind.soft, onPressed: () => demo.setRestMode(false)),
         ),
       ] else ...[
         const H2('오늘의 작은 목표', top: AppSpace.m, icon: Icons.flag_outlined),
