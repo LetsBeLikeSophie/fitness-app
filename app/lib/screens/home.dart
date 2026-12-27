@@ -303,7 +303,10 @@ class _WeightGoal extends StatelessWidget {
     final logs = demo.weightLogs;
     final done = demo.weightLoggedThisWeek && logs.isNotEmpty;
     String? note;
-    if (done) {
+    if (done && demo.hideWeightChart) {
+      // 통계에서 몸무게를 숨겼으면 홈에서도 숫자 없이. 숫자는 눌러서 고칠 때만 보인다 (결정 d1227-1)
+      note = '완료';
+    } else if (done) {
       note = '${formatKg(logs.last.kg)}kg';
       if (logs.length >= 2) {
         final diff = logs.last.kg - logs[logs.length - 2].kg;
