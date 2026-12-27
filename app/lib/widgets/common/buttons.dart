@@ -151,6 +151,59 @@ class Seg extends StatelessWidget {
   }
 }
 
+/// 크롬 탭처럼 고른 탭이 아래 내용과 이어져 보이는 탭 줄. 하나만 고른다 (사용자 요청 2026-12-27)
+class PageTabs extends StatelessWidget {
+  const PageTabs({super.key, required this.options, required this.value, required this.onChanged});
+  final List<String> options;
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    const line = BorderSide(color: AppColors.primary, width: 1.5);
+    const radius = BorderRadius.vertical(top: Radius.circular(AppRadius.small));
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.xsPlus, bottom: AppSpace.s),
+      child: IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final o in options)
+            Expanded(
+              // 긴 이름의 탭을 더 넓게 해서 큰 글씨에서 덜 쪼개지게
+              flex: o.length + 5,
+              child: Semantics(
+                button: true,
+                selected: o == value,
+                inMutuallyExclusiveGroup: true,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: radius,
+                    onTap: () => onChanged(o),
+                    child: Ink(
+                      decoration: o == value
+                          ? const BoxDecoration(
+                              color: AppColors.background, borderRadius: radius, border: Border(top: line, left: line, right: line))
+                          : const BoxDecoration(color: AppColors.surface, border: Border(bottom: line)),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxs, vertical: AppSpace.s),
+                            child: WordText(o, textAlign: TextAlign.center, style: o == value ? AppText.bodyStrongAccent : AppText.bodySub),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
 class _SegButton extends StatelessWidget {
   const _SegButton({required this.label, required this.selected, required this.onTap});
   final String label;

@@ -41,7 +41,7 @@ void main() {
     expect(findText('지우기'), findsOneWidget);
   });
 
-  testWidgets('#2 내 조건 맞춤 때문에 비면 끄는 길을 먼저 보여 주고, 고른 부위는 그대로 둔다', (tester) async {
+  testWidgets('#2 내 조건 맞춤 탭이 비면 전체 탭으로 가는 길을 먼저 보여 주고, 고른 부위는 그대로 둔다', (tester) async {
     final place = demo.place, gear = [...demo.homeGear];
     addTearDown(() {
       demo.place = place;
@@ -57,8 +57,8 @@ void main() {
     await tester.tap(chip);
     await tester.pumpAndSettle();
     expect(findText('조건에 맞는 운동이 없어요'), findsOneWidget);
-    expect(findTextContaining("'내 조건 맞춤'을 끄면"), findsOneWidget);
-    final off = findText('내 조건 맞춤 끄기');
+    expect(findTextContaining("'전체' 탭에는"), findsOneWidget);
+    final off = findText('전체에서 보기');
     await tester.ensureVisible(off);
     await tester.tap(off);
     await tester.pumpAndSettle();

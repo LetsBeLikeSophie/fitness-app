@@ -34,6 +34,9 @@ bool _matches(ExerciseInfo e, {required String query, required String part, requ
     (equipment == '전체' || e.equipment == equipment) &&
     (_squash(query).isEmpty || _squash(e.name).contains(_squash(query)));
 
+/// 운동 고르기 탭. 크롬 탭처럼 하나만 골라 그 목록만 본다 (사용자 요청 2026-12-27)
+const _fitTab = '내 조건 맞춤', _favoriteTab = '즐겨찾기', _allTab = '전체';
+
 /// S21 운동 추가하기. 고른 종목 이름 목록을 돌려준다.
 /// arguments: 한 번에 고를 수 있는 개수 (선생님 일지는 1개)
 class ExercisePickerScreen extends StatefulWidget {
@@ -47,27 +50,26 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   String query = '';
   String part = '전체';
   String equipment = '전체';
-  /// 처음부터 내 조건에 맞는 운동만, 끄면 전체 (결정 d1027-fit-default). 선생님은 회원 일지용으로 고르니 전체로 시작
-  bool fitOnly = demo.role != 'trainer';
+  /// 처음에는 내 조건에 맞는 운동 탭 (결정 d1027-fit-default). 선생님은 회원 일지용으로 고르니 전체로 시작
+  String tab = demo.role == 'trainer' ? _allTab : _fitTab;
   final List<String> selected = [];
-
-  /// 찜한 운동만 모아 보기 (결정 dd1104-favorite)
-  bool favoriteOnly = false;
 
   int get maxPick => (ModalRoute.of(context)?.settings.arguments as int?) ?? AppConfig.maxExercisePick;
 
   List<ExerciseInfo> get filtered => [
         for (final e in exercises)
           if (_matches(e, query: query, part: part, equipment: equipment) &&
-              (!favoriteOnly || demo.favorites.contains(e.id)) &&
-              (!fitOnly || fitsMyCondition(e)))
+              switch (tab) {
+                _fitTab => fitsMyCondition(e),
+                // 찜한 운동은 내 조건과 맞지 않아도 모두 보인다 (결정 dd1104-favorite)
+                _favoriteTab => demo.favorites.contains(e.id),
+                _ => true,
+              })
             e,
       ];
 
-  /// '내 조건 맞춤'을 끄면 더 보이는 운동 수
-  int get _hiddenByFit => exercises
-      .where((e) => _matches(e, query: query, part: part, equipment: equipment) && (!favoriteOnly || demo.favorites.contains(e.id)))
-      .length;
+  /// 지금 검색·필터 그대로 '전체' 탭에서 보이는 운동 수
+  int get _inAll => exercises.where((e) => _matches(e, query: query, part: part, equipment: equipment)).length;
 
   void _toggle(ExerciseInfo e) {
     setState(() {
@@ -98,13 +100,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       child: Scaffold(
       appBar: AppBar(title: const Text('운동 추가하기')),
       body: TabBody(top: AppSpace.s, children: [
-        // 큰 글씨에서 칩이 자리를 다 차지해 제목이 세로로 쌓이지 않게 줄을 나눈다 (디자인 리뷰 11/09 #1)
         const FieldLabel('운동 고르기'),
-        ChipWrap([
-          SelectChip('내 조건 맞춤', selected: fitOnly, onSelected: (v) => setState(() => fitOnly = v)),
-          SelectChip('즐겨찾기', selected: favoriteOnly, onSelected: (v) => setState(() => favoriteOnly = v)),
-        ]),
-        if (fitOnly)
+        PageTabs(options: const [_fitTab, _favoriteTab, _allTab], value: tab, onChanged: (v) => setState(() => tab = v)),
+        if (tab == _fitTab)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.xs),
             child: WordText('${demo.conditionText}${demo.painAreas.isEmpty ? '' : ' · ${demo.painAreas.join(', ')} 주의'} 기준이에요.',
@@ -124,15 +122,14 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
           Muted('운동 ${list.length}개', bottom: AppSpace.xs),
         ]),
         if (list.isEmpty)
-          _EmptyExercises(favoriteOnly && demo.favorites.isEmpty ? '즐겨찾기한 운동이 없어요. 하트를 눌러 모아 보세요' : '조건에 맞는 운동이 없어요',
-              // 원인이 '내 조건 맞춤'이면 고른 부위는 그대로 두고 그것만 끄는 길을 먼저 (리뷰 12/12 #1)
-              hiddenByFit: fitOnly ? _hiddenByFit : 0,
-              onFitOff: () => setState(() => fitOnly = false),
+          _EmptyExercises(tab == _favoriteTab && demo.favorites.isEmpty ? '즐겨찾기한 운동이 없어요. 하트를 눌러 모아 보세요' : '조건에 맞는 운동이 없어요',
+              // 다른 탭에는 있으면 고른 부위는 그대로 두고 '전체' 탭으로 가는 길을 먼저 (리뷰 12/12 #1)
+              inAll: tab == _allTab ? 0 : _inAll,
+              onShowAll: () => setState(() => tab = _allTab),
               onReset: () => setState(() {
                     query = '';
                     part = '전체';
                     equipment = '전체';
-                    favoriteOnly = false;
                   })),
         for (final e in list)
           Material(
@@ -156,7 +153,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       WordText(e.name, style: AppText.bodyStrong),
                       Muted('${e.part} · ${e.equipment}${e.level == 3 ? ' · 상급' : ''}', bottom: 0),
-                      // '내 조건 맞춤'을 꺼도 아픈 부위와 겹치면 표시한다 (리뷰 10/27 #2)
+                      // 다른 탭에서도 아픈 부위와 겹치면 표시한다 (리뷰 10/27 #2)
                       if (myPainFor(e).isNotEmpty) PainTag(myPainFor(e)),
                     ]),
                   ),
@@ -409,12 +406,12 @@ class _ExerciseFiltersState extends State<_ExerciseFilters> {
 
 /// 조건에 맞는 운동이 없을 때 (두 화면이 같은 모양)
 class _EmptyExercises extends StatelessWidget {
-  const _EmptyExercises(this.text, {required this.onReset, this.hiddenByFit = 0, this.onFitOff});
+  const _EmptyExercises(this.text, {required this.onReset, this.inAll = 0, this.onShowAll});
   final String text;
 
-  /// '내 조건 맞춤'을 끄면 보이는 운동 수. 0이면 안내하지 않는다
-  final int hiddenByFit;
-  final VoidCallback? onFitOff;
+  /// '전체' 탭에서 보이는 운동 수. 0이면 안내하지 않는다
+  final int inAll;
+  final VoidCallback? onShowAll;
 
   /// 칩을 하나씩 되돌리지 않게 한 번에 지운다 (리뷰 11/11 #6)
   final VoidCallback onReset;
@@ -425,9 +422,9 @@ class _EmptyExercises extends StatelessWidget {
         padding: const EdgeInsets.only(top: 30),
         child: Column(children: [
           Muted(text, align: TextAlign.center),
-          if (hiddenByFit > 0 && onFitOff != null) ...[
-            Muted("'내 조건 맞춤'을 끄면 $hiddenByFit개를 더 볼 수 있어요", align: TextAlign.center, top: AppSpace.xs),
-            AppButton('내 조건 맞춤 끄기', top: AppSpace.s, onPressed: onFitOff),
+          if (inAll > 0 && onShowAll != null) ...[
+            Muted("'전체' 탭에는 $inAll개가 있어요", align: TextAlign.center, top: AppSpace.xs),
+            AppButton('전체에서 보기', top: AppSpace.s, onPressed: onShowAll),
           ],
           AppButton('검색·필터 지우기', kind: ButtonKind.soft, top: AppSpace.s, onPressed: onReset),
         ]),
