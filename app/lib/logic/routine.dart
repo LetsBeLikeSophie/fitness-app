@@ -18,7 +18,7 @@ const _gearAnswer = {
 bool isBeginner(String currentIntensity) => currentIntensity == '안 함' || currentIntensity == '하';
 
 /// 이 종목을 이 조건에서 써도 되는지 (기획서 6번 '홈트 조건 필터', 16번 안전 규칙).
-/// - 아픈 부위에 무리가 가는 종목은 장소와 상관없이 뺀다
+/// - 아픈 부위에 무리가 가는 종목은 장소와 상관없이 뺀다. 팔꿈치는 빼지 않는다([cautionOnlyAreas])
 /// - 집에서 하는 날: 헬스장 전용 종목, 가진 장비가 아닌 종목, (조용히일 때) 점프·소음 종목을 뺀다
 bool exerciseAllowed(
   ExerciseInfo e, {
@@ -28,7 +28,7 @@ bool exerciseAllowed(
   required List<String> painAreas,
   bool beginner = false,
 }) {
-  if (e.avoidFor.any(painAreas.contains)) return false;
+  if (e.avoidFor.any((a) => painAreas.contains(a) && !cautionOnlyAreas.contains(a))) return false;
   // 지금 강도가 낮으면 루틴·대체 후보에서 상급은 뺀다. 직접 고르는 목록에는 '상급' 표시만 (결정 d1027-level)
   if (beginner && e.level == 3) return false;
   if (!atHome) return true;

@@ -1,5 +1,8 @@
 import 'dart:ui';
 
+/// 아파도 운동을 빼지 않고 운동할 때 토스트로만 알리는 부위 (사용자 결정 2026-12-28)
+const cautionOnlyAreas = {'팔꿈치'};
+
 /// 운동 종목 (기획서 `exercises` 표와 같은 구성)
 class ExerciseInfo {
   const ExerciseInfo({
@@ -42,7 +45,7 @@ class ExerciseInfo {
   final String? easierId;
   final String? harderId;
 
-  /// 이 부위가 아프면 루틴에서 뺀다 (기획서 16번 안전 규칙)
+  /// 이 부위가 아프면 루틴에서 뺀다 (기획서 16번 안전 규칙). [cautionOnlyAreas]의 부위는 빼지 않고 알리기만 한다
   final List<String> avoidFor;
 
   /// 하는 방법 3단계 (트레이너 검수 대상)
