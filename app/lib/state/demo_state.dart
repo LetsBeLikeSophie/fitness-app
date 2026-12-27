@@ -176,6 +176,27 @@ class DemoState extends ChangeNotifier {
   bool workoutDone = false;
   bool restMode = false;
 
+  /// 쉬기 모드를 켠 날. 최대 기간(AppConfig.restModeMaxDays)이 지나면 저절로 끈다 (리뷰 12/27 #2)
+  DateTime? restModeFrom;
+
+  /// 기간이 다 돼 저절로 꺼졌는지. 홈에서 알리고, 확인을 누르거나 다시 켜면 지운다
+  bool restModeExpired = false;
+
+  void setRestMode(bool on) => update(() {
+        restMode = on;
+        restModeFrom = on ? today : null;
+        restModeExpired = false;
+      });
+
+  void _expireRestMode() {
+    if (!restMode) return;
+    final from = restModeFrom ??= today;
+    if (today.isBefore(DateTime(from.year, from.month, from.day + AppConfig.restModeMaxDays))) return;
+    restMode = false;
+    restModeFrom = null;
+    restModeExpired = true;
+  }
+
   /// 종목별 지난번 무게 (결정 d1028-weight-prefill). 선생님이 정한 시작 무게는 운동 관리 페이지를 반영할 때 더한다
   final Map<String, String> lastWeights = {};
 
@@ -428,8 +449,9 @@ class DemoState extends ChangeNotifier {
   }
 
   // 내 정보
+  static const defaultPushTime = TimeOfDay(hour: 7, minute: 30);
   bool pushOn = true;
-  TimeOfDay pushTime = const TimeOfDay(hour: 7, minute: 30);
+  TimeOfDay pushTime = defaultPushTime;
 
   /// 목업 전용: 실패 상황 미리 보기 (목록은 demo_bar.dart의 failModes)
   String failMode = '정상';
@@ -750,6 +772,10 @@ class DemoState extends ChangeNotifier {
     finishedSession = null;
     workoutDone = false;
     restMode = false;
+    restModeFrom = null;
+    restModeExpired = false;
+    pushOn = true;
+    pushTime = defaultPushTime;
     firstLogSeen = false;
     freezesLeft = 1;
     aiUsed = 2;
@@ -832,6 +858,16 @@ class DemoState extends ChangeNotifier {
     await p.setBool('budgetSnack', budgetSnack);
     await p.setBool('restSound', restSound);
     await p.setBool('hideWeightChart', hideWeightChart);
+    // 쉬기 모드와 매일 알림도 앱을 다시 열었을 때 그대로 (리뷰 12/27 #2)
+    await p.setBool('restMode', restMode);
+    await p.setBool('restModeExpired', restModeExpired);
+    if (restModeFrom == null) {
+      await p.remove('restModeFrom');
+    } else {
+      await p.setString('restModeFrom', restModeFrom!.toIso8601String());
+    }
+    await p.setBool('pushOn', pushOn);
+    await p.setInt('pushMinutes', pushTime.hour * 60 + pushTime.minute);
     await p.setBool('ptEnded', ptEnded);
     // 선생님이 넣은 횟수가 앱을 다시 켜도 남게. PT 끝난 날과 함께 저장해야 화면이 어긋나지 않는다 (리뷰 11/22 #2)
     await p.setStringList('ptLeft', [for (final e in ptLeft.entries) '${e.key}|${e.value}']);
@@ -888,6 +924,7 @@ class DemoState extends ChangeNotifier {
       // 완료까지 한 운동은 이미 기록했으니 또 묻지 않는다 (리뷰 12/20 #1)
       if (session != null && _day(session!.startedAt) == _day(stateDay)) session = null;
     }
+    _expireRestMode();
     finishedSession = null;
     workoutDone = false;
     checked.clear();
@@ -1062,6 +1099,12 @@ class DemoState extends ChangeNotifier {
     budgetSnack = p.getBool('budgetSnack') ?? budgetSnack;
     restSound = p.getBool('restSound') ?? restSound;
     hideWeightChart = p.getBool('hideWeightChart') ?? hideWeightChart;
+    restMode = p.getBool('restMode') ?? restMode;
+    restModeExpired = p.getBool('restModeExpired') ?? restModeExpired;
+    restModeFrom = DateTime.tryParse(p.getString('restModeFrom') ?? '');
+    _expireRestMode();
+    pushOn = p.getBool('pushOn') ?? pushOn;
+    if (p.getInt('pushMinutes') case final m?) pushTime = TimeOfDay(hour: m ~/ 60, minute: m % 60);
     ptEnded = p.getBool('ptEnded') ?? ptEnded;
     ptFinishedAt = DateTime.tryParse(p.getString('ptFinishedAt') ?? '') ?? ptFinishedAt;
     for (final e in p.getStringList('ptLeft') ?? const <String>[]) {

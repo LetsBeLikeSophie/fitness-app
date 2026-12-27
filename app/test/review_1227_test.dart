@@ -107,4 +107,43 @@ void main() {
     expect(findText('1 / 3단계'), findsOneWidget);
     expect(findTextContaining('만 19세 이상만'), findsWidgets);
   });
+
+  test('#2 쉬기 모드와 매일 알림은 앱을 다시 켜도 그대로이고, 로그아웃하면 처음으로 돌아간다', () async {
+    demo.setRestMode(true);
+    demo.pushOn = false;
+    demo.pushTime = const TimeOfDay(hour: 21, minute: 5);
+    await demo.save();
+    demo.restMode = false;
+    demo.pushOn = true;
+    demo.pushTime = DemoState.defaultPushTime;
+    await demo.load();
+    expect((demo.restMode, demo.pushOn, demo.pushTime), (true, false, const TimeOfDay(hour: 21, minute: 5)));
+    demo.logout();
+    expect((demo.restMode, demo.restModeFrom, demo.pushOn, demo.pushTime), (false, null, true, DemoState.defaultPushTime));
+  });
+
+  testWidgets('#2 쉬기 모드는 7일이 지나면 꺼지고 홈에서 알린다', (tester) async {
+    demo.dateOverride = DateTime(2026, 12, 1);
+    demo.setRestMode(true);
+    await demo.save();
+    demo.dateOverride = DateTime(2026, 12, 7);
+    await demo.load();
+    expect((demo.restMode, demo.restModeExpired), (true, false), reason: '7일째까지는 쉰다');
+    demo.dateOverride = DateTime(2026, 12, 8);
+    await demo.load();
+    expect((demo.restMode, demo.restModeExpired), (false, true));
+    await openApp(tester);
+    expect(findText('쉬기 모드가 끝났어요'), findsOneWidget);
+    expect(findText('오늘의 작은 목표'), findsOneWidget);
+    await tap(tester, '확인');
+    expect(findText('쉬기 모드가 끝났어요'), findsNothing);
+  });
+
+  test('#2 앱을 켜 둔 채 날이 바뀌어도 기간이 지났으면 꺼진다', () {
+    demo.setRestMode(true);
+    demo.restModeFrom = DateTime(demo.today.year, demo.today.month, demo.today.day - 7);
+    demo.stateDay = DateTime.now().subtract(const Duration(days: 1));
+    demo.startNewDay();
+    expect((demo.restMode, demo.restModeExpired), (false, true));
+  });
 }

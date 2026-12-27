@@ -39,7 +39,7 @@ class RestModeSwitch extends StatelessWidget {
         subtitle: '아프거나 다칠 때 켜 두세요. 연속 기록이 유지돼요 (최대 ${AppConfig.restModeMaxDays}일)',
         value: demo.restMode,
         onChanged: (v) {
-          demo.update(() => demo.restMode = v);
+          demo.setRestMode(v);
           toast(context, v ? '쉬기 모드를 켰어요. 알림이 멈추고 기록이 유지돼요' : '쉬기 모드를 껐어요');
         },
       );
