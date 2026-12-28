@@ -59,6 +59,23 @@ void main() {
     }
   });
 
+  test('채운 날의 제목은 실제 들어 있는 부위다 (리뷰 12/28 #6)', () {
+    List<WorkoutDay> make(String place, String pain) => demoWeek(
+        place: place, homeGear: const [], noise: '예', minutes: '60분', painAreas: [pain], daysPerWeek: '5일');
+    expect(make('헬스장', '어깨').map((d) => d.title), isNot(contains('어깨 · 복부')));
+    for (final place in ['헬스장', '집']) {
+      for (final pain in areas) {
+        for (final d in make(place, pain).where((d) => !d.isRest)) {
+          final parts = {for (final x in d.items) exerciseByName(x.name)!.part};
+          expect(d.title, isNotEmpty);
+          for (final p in ['가슴', '등', '어깨', '이두', '삼두', '하체']) {
+            if (d.title.split(' · ').contains(p)) expect(parts, contains(p), reason: '$place $pain ${d.title}');
+          }
+        }
+      }
+    }
+  });
+
   test('아픈 데가 없으면 바꾼 운동도 없다', () {
     for (final d in demoWeek(place: '둘 다', homeGear: const [], noise: '예', minutes: '45분', painAreas: const [], daysPerWeek: '6일')) {
       expect(d.swapped, 0);

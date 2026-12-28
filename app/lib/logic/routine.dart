@@ -202,5 +202,30 @@ WorkoutDay _build(
       day.title, [for (final x in day.items) Exercise(variantFor(x.name, intensity, allowed), x.amount, x.sets)],
       atHome: day.atHome);
   final safe = enforceConditions(_fillForPain(varied, painAreas, allowed), homeGear: homeGear, quiet: quiet, painAreas: painAreas, minutes: minutes, beginner: beginner);
-  return applyIntensity(safe, intensity: intensity, minutes: minutes);
+  return _retitle(applyIntensity(safe, intensity: intensity, minutes: minutes));
+}
+
+const _upperParts = {'가슴', '등', '어깨', '이두', '삼두'};
+
+/// 아픈 부위 자리를 다른 부위로 채운 날은 실제 들어 있는 부위로 제목을 다시 짓는다.
+/// 어깨가 아픈데 '어깨 · 복부'로 보이지 않게 (리뷰 12/28 #6)
+WorkoutDay _retitle(WorkoutDay day) {
+  if (day.swapped == 0) return day;
+  final parts = {for (final x in day.items) exerciseByName(x.name)!.part};
+  final groups = {for (final p in parts) _upperParts.contains(p) ? '상체' : p};
+  Set<String> covers(String label) => switch (label) {
+        '상체' => _upperParts,
+        '복부' => {'코어'},
+        '전신' || '전신 서킷' => groups.length > 1 || parts.contains('전신') ? parts : {},
+        _ => {label},
+      };
+  // '상체 (밴드·덤벨)'의 괄호는 부위가 아니라 빼고 본다
+  final kept = [for (final l in day.title.split(' · ')) if (covers(l.split(' (').first).any(parts.contains)) l];
+  final covered = {for (final l in kept) ...covers(l.split(' (').first)};
+  final added = {for (final x in day.items) if (day.substitutes.contains(x.name)) exerciseByName(x.name)!.part}.difference(covered);
+  var labels = [...kept, ...added];
+  // 부위가 셋 이상이면 상체·하체·코어로 묶어 짧게
+  if (labels.length > 2) labels = groups.toList();
+  return WorkoutDay(labels.join(' · '), day.items,
+      atHome: day.atHome, removed: day.removed, tooHard: day.tooHard, substitutes: day.substitutes);
 }
