@@ -491,6 +491,42 @@ void main() {
     expect(findText('김지아 회원님께 보내기'), findsOneWidget);
     expect(hasLogDraft('박서연'), isTrue);
   });
+  testWidgets('긴 코멘트도 줄바꿈까지 그대로 회원에게 가고, 목록에는 두 줄만 보인다', (tester) async {
+    final long = [
+      for (var i = 1; i <= 60; i++) '$i. 오늘 하셨던 운동은 내려갈 때 천천히, 올라올 때 엉덩이에 힘을 주는 것이 중요합니다.\n',
+      '수고하셨습니다!',
+    ].join('\n');
+    expect(long.length, greaterThan(3000));
+    await openRoute(tester, Routes.logWrite, args: '김지아');
+    await pick(tester);
+    await tester.enterText(field('횟수'), '8');
+    final box = field('코멘트');
+    await tester.scrollUntilVisible(box, 200,
+        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+    final before = tester.getSize(box).height;
+    await tester.enterText(box, long);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(box).height, greaterThan(before * 3), reason: '쓰는 만큼 칸이 늘어난다');
+    await tap(tester, findText('김지아 회원님께 보내기'));
+    expect(demo.sentLogs['김지아']!.single.comment, long);
+
+    // 회원 화면: 목록은 두 줄, 열면 전부
+    demo.switchRole('member');
+    demo.update(() {
+      demo.tab = 3;
+      demo.ptView = '운동일지';
+    });
+    demo.sentLogs[demo.memberName] = [WorkoutLog('10월 12일', '하체', const [LogItem('바벨 스쿼트', '60kg', '8개', 4)], const [], long, '참 잘했어요')];
+    await tester.pumpAndSettle();
+    final preview = find.byWidgetPredicate((w) => w is Text && w.maxLines == 2 && (w.semanticsLabel ?? '').startsWith('1종목 · 1. 오늘'));
+    expect(preview, findsOneWidget);
+    expect(tester.getSize(preview).height, lessThan(60));
+    await tester.tap(preview);
+    await tester.pumpAndSettle();
+    expect(find.text(long), findsOneWidget);
+    await tester.scrollUntilVisible(findText('참 잘했어요'), 600, scrollable: find.byType(Scrollable).last);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('리뷰 11/08 #3 초대 코드를 만들면 알리고, 지울 수 있다', (tester) async {
     demo.inviteCodes.clear();
     await openRoute(tester, Routes.logWrite, args: '김지아');

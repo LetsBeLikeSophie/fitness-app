@@ -85,8 +85,10 @@ class LogListTab extends StatelessWidget {
               Muted(
                 '${log.items.length}종목'
                 '${log.videos.isEmpty ? '' : ' · 영상 ${log.videos.length}개'}'
-                '${log.comment.isEmpty ? '' : ' · ${log.comment}'}',
+                // 긴 코멘트는 두 줄까지만 미리 보여 주고, 다 읽는 것은 일지를 열어서 (사용자 요청 2026-12-28)
+                '${log.comment.isEmpty ? '' : ' · ${log.comment.replaceAll(RegExp(r'\s+'), ' ')}'}',
                 bottom: 0,
+                maxLines: 2,
               ),
             ]),
           ),

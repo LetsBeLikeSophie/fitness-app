@@ -364,8 +364,12 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       TextFormField(
         key: ValueKey('comment-$formVersion'),
         initialValue: comment,
-        maxLines: 3,
-        decoration: const InputDecoration(labelText: '코멘트', hintText: '자세, 다음 목표 등', alignLabelWithHint: true),
+        // 카톡 일지처럼 길게 쓸 수 있게 글자 수 제한 없이, 쓰는 만큼 칸이 늘어난다 (사용자 요청 2026-12-28)
+        minLines: 6,
+        maxLines: null,
+        keyboardType: TextInputType.multiline,
+        decoration: const InputDecoration(
+            labelText: '코멘트', hintText: '자세, 다음 목표 등\n길게 써도 괜찮아요', hintMaxLines: 3, alignLabelWithHint: true),
         onChanged: (v) => setState(() => comment = v),
       ),
       const SizedBox(height: AppSpace.m),

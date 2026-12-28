@@ -82,7 +82,7 @@ class H2 extends StatelessWidget {
 }
 
 class Muted extends StatelessWidget {
-  const Muted(this.text, {super.key, this.top = 0, this.bottom = AppSpace.s, this.align});
+  const Muted(this.text, {super.key, this.top = 0, this.bottom = AppSpace.s, this.align, this.maxLines});
   final String text;
 
   /// 위 여백. 'Padding(top: …) + Muted'로 감싸지 않게 (디자인 리뷰 11/03 #6)
@@ -90,12 +90,17 @@ class Muted extends StatelessWidget {
   final double bottom;
   final TextAlign? align;
 
+  /// 넘으면 '…'으로 줄인다
+  final int? maxLines;
+
   @override
   Widget build(BuildContext context) => Padding(
         padding: EdgeInsets.only(top: top, bottom: bottom),
         child: Text(keepWords(text),
             semanticsLabel: text,
             textAlign: align,
+            maxLines: maxLines,
+            overflow: maxLines == null ? null : TextOverflow.ellipsis,
             style: AppText.caption.copyWith(color: AppColors.textSub)),
       );
 }
