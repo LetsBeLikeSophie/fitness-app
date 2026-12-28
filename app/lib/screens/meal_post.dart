@@ -161,11 +161,11 @@ class MealPhotoBox extends StatelessWidget {
     final tappable = onTap != null;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.m),
-      child: InkWell(
+      child: photo != null ? _photo(context, photo!, tappable) : InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.card),
         // Container 대신 Ink로 그려야 누를 때 물결이 색 위로 보인다 (디자인 리뷰 11/01 #1)
-        child: photo != null ? _photo(context, photo!, tappable) : Ink(
+        child: Ink(
           height: 150,
           decoration: BoxDecoration(
             color: tappable ? AppColors.primarySoft : AppColors.surface,
@@ -188,7 +188,21 @@ class MealPhotoBox extends StatelessWidget {
     );
   }
 
-  Widget _photo(BuildContext context, Uint8List bytes, bool tappable) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+  /// 물결이 사진에 가리지 않게 누르는 자리를 사진 위에 얹는다 (디자인 리뷰 12/28 #7)
+  Widget _photo(BuildContext context, Uint8List bytes, bool tappable) => MergeSemantics(
+        child: Stack(children: [
+          _photoAndLabel(bytes, tappable),
+          if (tappable)
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(AppRadius.card)),
+              ),
+            ),
+        ]),
+      );
+
+  Widget _photoAndLabel(Uint8List bytes, bool tappable) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.card),
           child: Image.memory(
@@ -197,9 +211,12 @@ class MealPhotoBox extends StatelessWidget {
             fit: BoxFit.cover,
             gaplessPlayback: true,
             semanticLabel: '식단 사진',
-            errorBuilder: (_, _, _) => const ColoredBox(
-              color: AppColors.surface,
-              child: Center(child: WordText('이 사진은 보여 줄 수 없어요', style: AppText.captionSub)),
+            errorBuilder: (_, _, _) => const SizedBox(
+              height: 220,
+              child: ColoredBox(
+                color: AppColors.surface,
+                child: Center(child: WordText('이 사진은 보여 줄 수 없어요', style: AppText.captionSub)),
+              ),
             ),
           ),
         ),
