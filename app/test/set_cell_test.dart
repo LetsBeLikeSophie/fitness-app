@@ -64,6 +64,23 @@ void main() {
     await tester.enterText(find.byType(TextField).at(1), '7');
     await tap(find.byType(TextField).at(0));
     expect((cell(1).controller!.text, ex.sets.first.reps), ('7', '7'));
+    // 적었다 지우고 나가면 누르기 전 숫자로. 위에서 채워진 아래 세트 무게도 함께 (리뷰 12/28 #4)
+    await tap(find.byType(TextField).at(0));
+    await tester.enterText(find.byType(TextField).at(0), '5');
+    await tester.pump();
+    expect([for (final s in ex.sets) s.kg], ['5', '5', '5']);
+    await tester.enterText(find.byType(TextField).at(0), '');
+    await tap(find.byType(TextField).at(1));
+    expect([for (final s in ex.sets) s.kg], ['40', '40', '40']);
+    expect(cell(0).controller!.text, '40');
+    await tester.enterText(find.byType(TextField).at(1), '9');
+    await tester.enterText(find.byType(TextField).at(1), '');
+    await tap(find.byType(TextField).at(0));
+    expect((cell(1).controller!.text, ex.sets.first.reps), ('7', '7'));
+    // 0은 그대로 받는다
+    await tester.enterText(find.byType(TextField).at(0), '0');
+    await tap(find.byType(TextField).at(1));
+    expect(ex.sets.first.kg, '0');
     await tester.pumpWidget(const SizedBox());
   });
 }

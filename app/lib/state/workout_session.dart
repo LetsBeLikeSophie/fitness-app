@@ -43,6 +43,19 @@ class SessionExercise {
     }
   }
 
+  /// 지금 세트들의 무게를 기억해 두고, 부르면 그대로 되돌리는 함수를 준다 (리뷰 12/28 #4)
+  void Function() keepKg() {
+    final before = [for (final s in sets) (s, s.kg, s.kgCopied, s.suggested)];
+    return () {
+      for (final (s, kg, copied, suggested) in before) {
+        s
+          ..kg = kg
+          ..kgCopied = copied
+          ..suggested = suggested;
+      }
+    };
+  }
+
   /// 지난번 무게를 모든 세트에 미리 채운다. 한 칸을 고치면 아래로 함께 바뀐다
   void prefillKg(String kg) {
     if (bodyweight || kg.isEmpty) return;
