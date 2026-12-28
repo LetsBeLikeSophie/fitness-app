@@ -178,7 +178,9 @@ class PartSetsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // 기록이 하나도 없을 때만 예시. 전에 한 기록이 있으면 안내만 보여 준다 (사용자 요청 2026-12-27)
     final example = demo.shownHistory.isEmpty;
-    final parts = setsByPart(example ? exampleHistory(demo.today) : demo.shownHistory, demo.today);
+    final history = example ? exampleHistory(demo.today) : demo.shownHistory;
+    // 예시는 마지막 운동한 날이 든 주를 '이번 주'로 본다. 주 초에 이번 주가 모두 0으로 보이지 않게 (디자인 리뷰 12/28 #1)
+    final parts = setsByPart(history, example ? history.last.day : demo.today);
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         StatTitle(_exampleTitle('부위별로 끝낸 세트', example)),
