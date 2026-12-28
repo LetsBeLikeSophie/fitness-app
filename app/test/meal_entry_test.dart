@@ -72,6 +72,20 @@ void main() {
     expect(demo.todayEatenKcal, 460);
   });
 
+  testWidgets('직접 넣은 뒤 다른 양이나 안 먹음을 눌러도 되돌릴 수 있다 (리뷰 12/28 #3)', (tester) async {
+    await openEntry(tester);
+    await tap(tester, findText('흰쌀밥'));
+    await tap(tester, button('약 310 kcal로 저장'));
+    for (final wrong in ['조금', '안 먹은 걸로']) {
+      await tap(tester, findTextContaining('먹었어요 · 직접 입력'));
+      await tap(tester, find.byWidgetPredicate((w) => w is AppButton && w.label.startsWith(wrong)));
+      expect(demo.eatenFoods, isEmpty);
+      await tester.tap(findText('되돌리기'));
+      await tester.pumpAndSettle();
+      expect(demo.todayEatenKcal, 310, reason: wrong);
+    }
+  });
+
   testWidgets('목록에 없는 음식은 이름과 칼로리를 직접 적는다', (tester) async {
     await openEntry(tester);
     await tester.enterText(find.byType(TextField), '엄마표 잡채');

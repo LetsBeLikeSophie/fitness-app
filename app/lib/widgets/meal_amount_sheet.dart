@@ -14,6 +14,15 @@ import 'common.dart';
 Future<void> pickMealAmount(BuildContext context, String slot, int planKcal) async {
   final eaten = demo.eatenMeals.contains(slot);
   final custom = eaten && demo.eatenAmount(slot) == customAmount;
+  final foods = custom ? demo.eatenFoods[slot] : null;
+  final messenger = ScaffoldMessenger.of(context);
+
+  /// 하나하나 직접 넣은 음식이 잘못 누른 한 번에 사라지지 않게 되돌리기를 붙인다 (리뷰 12/28 #3)
+  void offerUndo(String message) {
+    if (foods == null) return;
+    toastOn(messenger, message, actionLabel: '되돌리기', onAction: () => demo.setEaten(slot, customAmount, foods: foods));
+  }
+
   final own = await showAppSheet<bool>(
     context,
     builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -26,6 +35,7 @@ Future<void> pickMealAmount(BuildContext context, String slot, int planKcal) asy
             selected: eaten && demo.eatenAmount(slot) == amount, onPressed: () {
           demo.setEaten(slot, amount);
           Navigator.pop(sheet);
+          offerUndo('직접 넣은 음식 대신 \'$amount\'으로 바꿨어요');
         }),
       AppButton(custom ? '직접 입력 · 약 ${formatNumber(demo.eatenKcal(slot, planKcal))} kcal' : '다른 걸 먹었어요 · 직접 입력',
           kind: custom ? ButtonKind.primary : ButtonKind.soft, selected: custom, onPressed: () => Navigator.pop(sheet, true)),
@@ -33,6 +43,7 @@ Future<void> pickMealAmount(BuildContext context, String slot, int planKcal) asy
         AppButton('안 먹은 걸로 되돌리기', kind: ButtonKind.quiet, onPressed: () {
           demo.clearEaten(slot);
           Navigator.pop(sheet);
+          offerUndo('$slot 기록을 지웠어요');
         }),
     ]),
   );
