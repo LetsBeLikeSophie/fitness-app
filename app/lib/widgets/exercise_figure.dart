@@ -19,16 +19,32 @@ class ExerciseFigureView extends StatefulWidget {
 }
 
 class _ExerciseFigureViewState extends State<ExerciseFigureView> with SingleTickerProviderStateMixin {
-  late final controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+  static const _once = Duration(milliseconds: 2400);
+  late final controller = AnimationController(vsync: this, duration: _once);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _setSpeed();
     if (MediaQuery.of(context).disableAnimations) {
       controller.stop();
     } else if (!controller.isAnimating) {
       controller.repeat();
     }
+  }
+
+  ExerciseFigure? get _figure => exerciseFigures[exerciseById(widget.id)?.figureId ?? widget.id];
+
+  /// 좌우를 번갈아 하는 그림은 한 바퀴에 두 번 움직인다
+  void _setSpeed() => controller.duration = _figure?.other == null ? _once : _once * 2;
+
+  @override
+  void didUpdateWidget(ExerciseFigureView old) {
+    super.didUpdateWidget(old);
+    if (old.id == widget.id) return;
+    _setSpeed();
+    // 다른 운동으로 바뀌면 바뀐 길이로 처음부터
+    if (controller.isAnimating) controller.repeat();
   }
 
   @override
@@ -39,7 +55,7 @@ class _ExerciseFigureViewState extends State<ExerciseFigureView> with SingleTick
 
   @override
   Widget build(BuildContext context) {
-    final fig = exerciseFigures[exerciseById(widget.id)?.figureId ?? widget.id];
+    final fig = _figure;
     return Container(
       width: widget.size,
       height: widget.size,
@@ -49,7 +65,12 @@ class _ExerciseFigureViewState extends State<ExerciseFigureView> with SingleTick
           : RepaintBoundary(
               child: AnimatedBuilder(
                 animation: controller,
-                builder: (_, _) => CustomPaint(painter: _FigurePainter(fig, _pose(controller.value))),
+                builder: (_, _) {
+                  final other = fig.other;
+                  if (other == null) return CustomPaint(painter: _FigurePainter(fig, _pose(controller.value)));
+                  final t = controller.value * 2;
+                  return CustomPaint(painter: _FigurePainter(t < 1 ? fig : other, _pose(t % 1)));
+                },
               ),
             ),
     );
@@ -92,7 +113,7 @@ class _FigurePainter extends CustomPainter {
       canvas.drawCircle(a, 2.5, Paint()..color = Colors.white);
     }
     for (final limb in fig.limbs) {
-      final points = [for (var i = 0; i < limb.a.length; i++) _lerp(limb.a[i], limb.b[i])];
+      final points = limb.at(p);
       final path = Path()..moveTo(points.first.dx, points.first.dy);
       for (final pt in points.skip(1)) {
         path.lineTo(pt.dx, pt.dy);
@@ -102,6 +123,12 @@ class _FigurePainter extends CustomPainter {
       if (limb.highlight) canvas.drawPath(path, line(Colors.white, width));
     }
     canvas.drawCircle(_lerp(fig.head.$1, fig.head.$2), 7.5, Paint()..color = AppColors.figureLimb);
+    for (final limb in fig.limbs) {
+      if (limb.weight) canvas.drawCircle(limb.at(p).last, 7, line(Colors.white, 3));
+    }
+    for (final (a1, a2, b1, b2) in fig.bars) {
+      canvas.drawLine(_lerp(a1, b1), _lerp(a2, b2), line(Colors.white.withValues(alpha: .8), 4));
+    }
     for (final (a, b) in fig.props) {
       canvas.drawCircle(_lerp(a, b), 7, line(Colors.white, 3));
     }

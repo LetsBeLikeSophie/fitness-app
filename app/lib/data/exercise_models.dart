@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 /// 운동 종목 (기획서 `exercises` 표와 같은 구성)
@@ -74,6 +75,8 @@ class ExerciseFigure {
     this.cables = const [],
     this.staticLines = const [],
     this.anchors = const [],
+    this.bars = const [],
+    this.other,
   });
 
   final (Offset, Offset) head;
@@ -90,15 +93,41 @@ class ExerciseFigure {
 
   /// 케이블 고정점 (작은 점)
   final List<Offset> anchors;
+
+  /// 몸과 함께 움직이는 손잡이·패드: (A 자세 시작, 끝, B 자세 시작, 끝)
+  final List<(Offset, Offset, Offset, Offset)> bars;
+
+  /// 좌우를 번갈아 하는 운동의 반대쪽 그림. 한 번씩 번갈아 보여 준다 (스텝 잭)
+  final ExerciseFigure? other;
 }
 
 class FigLimb {
-  const FigLimb(this.a, this.b, {required this.highlight});
+  const FigLimb(this.a, this.b, {required this.highlight, this.swing = false, this.weight = false});
   final List<Offset> a;
   final List<Offset> b;
 
   /// 주로 쓰는 근육 (흰색으로 강조)
   final bool highlight;
+
+  /// 관절을 중심으로 둥글게 돌린다. 크게 도는 팔다리가 중간에 짧아 보이지 않게
+  final bool swing;
+
+  /// 끝(손)에 덤벨을 든다
+  final bool weight;
+
+  /// 자세 A(0)와 B(1) 사이 [p]에서의 관절 위치
+  List<Offset> at(double p) {
+    if (!swing) return [for (var i = 0; i < a.length; i++) Offset.lerp(a[i], b[i], p)!];
+    final points = [Offset.lerp(a.first, b.first, p)!];
+    for (var i = 1; i < a.length; i++) {
+      final from = a[i] - a[i - 1], to = b[i] - b[i - 1];
+      var turn = to.direction - from.direction;
+      if (turn > math.pi) turn -= 2 * math.pi;
+      if (turn < -math.pi) turn += 2 * math.pi;
+      points.add(points.last + Offset.fromDirection(from.direction + turn * p, from.distance + (to.distance - from.distance) * p));
+    }
+    return points;
+  }
 }
 
 class FigLine {

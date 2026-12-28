@@ -298,10 +298,11 @@ function pose(t) {
   const ease = (x) => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
   if (t < .15) return 0; if (t < .5) return ease((t - .15) / .35); if (t < .65) return 1; return 1 - ease((t - .65) / .35);
 }
-function drawFig(canvas, figId, p) {
+function drawFig(canvas, figId, p, other) {
   const ctx = canvas.getContext('2d'); const W = canvas.width;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, W);
-  const f = FIGS[figId]; if (!f) return;
+  let f = FIGS[figId]; if (!f) return;
+  if (other && f.N) f = f.N; // 좌우를 번갈아 하는 운동의 반대쪽
   ctx.scale(W / 100, W / 100); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const L = (a, b) => [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p];
   const line = (pts, color, w) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); };
@@ -309,16 +310,32 @@ function drawFig(canvas, figId, p) {
   (f.S.lines || []).forEach((l) => line([[l.x1, l.y1], [l.x2, l.y2]], l.c, l.w));
   (f.X || []).forEach(([a, b]) => line([[a[0], a[1]], L([a[2], a[3]], [b[2], b[3]])], 'rgba(255,255,255,.55)', 1.5));
   (f.S.circles || []).forEach((c) => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(c.cx, c.cy, c.r, 0, 7); ctx.fill(); });
-  f.L.forEach(([a, b, hl]) => {
-    const pts = a.map((q, i) => L(q, b[i])); const w = a.length === 2 && hl ? 11 : 8;
+  // 둥글게 도는 팔다리(o.s)는 길이를 지키며 돌린다. 앱의 FigLimb.at과 같다
+  const limb = ([a, b, hl, o]) => {
+    if (!o || !o.s) return a.map((q, i) => L(q, b[i]));
+    const out = [L(a[0], b[0])];
+    for (let i = 1; i < a.length; i++) {
+      const v = [a[i][0] - a[i - 1][0], a[i][1] - a[i - 1][1]], w = [b[i][0] - b[i - 1][0], b[i][1] - b[i - 1][1]];
+      const from = Math.atan2(v[1], v[0]); let turn = Math.atan2(w[1], w[0]) - from;
+      if (turn > Math.PI) turn -= 2 * Math.PI; if (turn < -Math.PI) turn += 2 * Math.PI;
+      const len = Math.hypot(...v) + (Math.hypot(...w) - Math.hypot(...v)) * p, q = out[i - 1];
+      out.push([q[0] + Math.cos(from + turn * p) * len, q[1] + Math.sin(from + turn * p) * len]);
+    }
+    return out;
+  };
+  f.L.forEach((l) => {
+    const [a, , hl] = l; const pts = limb(l); const w = a.length === 2 && hl ? 11 : 8;
     line(pts, '#A7DCD3', w); if (hl) line(pts, '#fff', w);
   });
   const h = L(f.h[0], f.h[1]); ctx.fillStyle = '#A7DCD3'; ctx.beginPath(); ctx.arc(h[0], h[1], 7.5, 0, 7); ctx.fill();
-  (f.P || []).forEach(([a, b]) => { const q = L(a, b); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 7); ctx.stroke(); });
+  const ring = (q) => { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 7); ctx.stroke(); };
+  f.L.forEach((l) => { if (l[3] && l[3].w) ring(limb(l).pop()); });
+  (f.M || []).forEach(([a, b]) => line([L(a[0], b[0]), L(a[1], b[1])], 'rgba(255,255,255,.8)', 4));
+  (f.P || []).forEach(([a, b]) => ring(L(a, b)));
 }
 let animStart = performance.now();
 function tick(now) {
-  if (draft && !$('edForm').hidden) drawFig($('bigFig'), draft.anim === 'none' ? '' : draft.figure_id, reduced ? 0 : pose(((now - animStart) % 2400) / 2400));
+  if (draft && !$('edForm').hidden) drawFig($('bigFig'), draft.anim === 'none' ? '' : draft.figure_id, reduced ? 0 : pose(((now - animStart) % 2400) / 2400), Math.floor((now - animStart) / 2400) % 2 === 1);
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
