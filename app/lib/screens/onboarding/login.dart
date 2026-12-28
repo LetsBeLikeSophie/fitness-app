@@ -127,6 +127,8 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
 
 /// 로그인(과 동의)을 마친 뒤: 식단·운동 루틴을 만들던 중이면 기간 선택으로, 아니면 홈으로
 void continueAfterLogin(BuildContext context) {
+  // 선생님은 회원용 화면(루틴 만들기·PT 코드)으로 이어 가지 않고 홈으로
+  if (demo.role == 'trainer') demo.continueToGenerate = demo.continueToPtCode = false;
   if (demo.continueToGenerate) {
     demo.update(() => demo.continueToGenerate = false);
     Navigator.pushReplacementNamed(context, Routes.generate);

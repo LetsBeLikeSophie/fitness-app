@@ -34,6 +34,7 @@
 - 적용된 것 (2026-10-27): `supabase/migrations/`의 exercises·gear·exercise_gear 표, `supabase/seed.sql` 데이터 (운동 71, 기구 25, 연결 81)
 - 카톡 PT 운동일지 (2026-12-08): `pt_logs`·`pt_log_items`·`pt_log_exercises` 표 (일지 1,018, 운동 기록 3,534). 회원은 코드(회원01…)만, '코드=이름' 대응표와 원본은 `private/kakao_logs/`에만. 건강 이야기 줄은 올리지 않음. 서버 전용(RLS 켜고 정책 없음). 새 카톡을 정리할 때는 `tools/kakao_logs/`의 parse → canon → page 순서로 돌리고, 확인받은 뒤 저장한다. 나중에 회원별 값을 일반값으로 보정하고 대응표를 지워 익명화할 것
 - 식재료 가격표 (2026-12-21): `food_prices` 표(재료 76, 그중 18가지는 손으로 넣은 값 `source='manual'`), Edge Function `fetch-prices`(농산물 aT·축산물품질평가원 자료, 키는 서버 비밀 값 `DATA_GO_KR_KEY`), pg_cron 예약 `food-prices-daily`(매일 새벽 5시·5시 30분). 자세히는 `docs/식비_예산_설계.md`
+- 선생님 계정 (2026-12-29): 서버의 `auth.users.raw_app_meta_data`에 `{"role":"trainer"}`가 있는 계정만 앱에서 선생님 화면이 나온다. 지금은 사용자의 카카오 계정 하나. 이메일·계정 id는 공개 저장소에 적지 않는다. 나중에 회원 정보 표를 만들면 RLS에서도 이 값(`auth.jwt() -> 'app_metadata' ->> 'role'`)으로 확인한다
 - 개인정보가 들어가는 표(profiles, meal_posts 등)는 약관·동의서 전문가 검토가 끝난 뒤에 만든다
 - 표를 바꾼 뒤에는 Supabase 보안·성능 점검(advisors)을 다시 돌린다
 

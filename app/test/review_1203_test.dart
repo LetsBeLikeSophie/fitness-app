@@ -15,6 +15,9 @@ void main() {
   Future<void> openProfile(WidgetTester tester, String role) async {
     tester.view.physicalSize = const Size(1200, 2400);
     addTearDown(tester.view.reset);
+    // 홈의 움직이는 운동 그림을 기다리지 않게
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     demo.switchRole(role);
     demo.update(() => demo.tab = 4);
     await tester.pumpWidget(const FitnessApp());

@@ -8,10 +8,8 @@ import 'package:fitness_app/widgets/weight_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthChangeEvent;
 
 import 'finders.dart';
-import 'review_1105_test.dart' show fakeSession;
 
 /// 사용자 리뷰 12/11
 void main() {
@@ -30,15 +28,6 @@ void main() {
     await tester.pumpWidget(const FitnessApp());
     await tester.pumpAndSettle();
   }
-
-  testWidgets('#1 실제 로그인이 확인되면 홈의 로그인 전 칩이 사라진다', (tester) async {
-    await openApp(tester);
-    expect(findText('로그인 전'), findsOneWidget);
-    AuthService.onAuthChange(AuthChangeEvent.signedIn, fakeSession(name: '현철'));
-    await tester.pumpAndSettle();
-    expect(findText('안녕하세요, 현철님'), findsOneWidget);
-    expect(findText('로그인 전'), findsNothing);
-  });
 
   /// 앱을 뒤로 보냈다가 다시 앞으로 가져온다. 실제 폰처럼 상태를 차례대로 거친다
   void leaveAndReturn(WidgetTester tester) {

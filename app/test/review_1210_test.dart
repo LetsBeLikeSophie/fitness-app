@@ -121,30 +121,4 @@ void main() {
     expect(findText('문의하기'), findsOneWidget);
     expect(version, greaterThan(pt));
   });
-
-  testWidgets('사용자 요청 12/10 로그인 없이 회원 화면으로 보면 예시 계정이라고 알리고, 로그인 전으로 돌아갈 수 있다', (tester) async {
-    demo.switchRole('guest');
-    demo.entered = true; // 둘러보기로 홈에 들어온 상태
-    await openApp(tester);
-    demo.update(() => demo.tab = 0);
-    await tester.pumpAndSettle();
-    await tester.tap(findText('회원 화면'));
-    await tester.pumpAndSettle();
-    expect(findText('안녕하세요, 예시 회원님'), findsOneWidget);
-    expect(findTextContaining('예시 계정으로 보는 화면이에요'), findsOneWidget);
-    // 디자인 리뷰 12/11 #1 이미 골라진 칩을 다시 눌러도 화면이 그대로
-    demo.update(() => demo.tab = 1);
-    ScaffoldMessenger.of(tester.element(findText('회원 화면'))).removeCurrentSnackBar();
-    await tester.pumpAndSettle();
-    demo.update(() => demo.tab = 0);
-    await tester.pumpAndSettle();
-    await tester.tap(findText('회원 화면'));
-    await tester.pumpAndSettle();
-    expect(findTextContaining('예시 계정으로 보는 화면이에요'), findsNothing);
-    expect(demo.role, 'user');
-    await tester.tap(findText('로그인 전'));
-    await tester.pumpAndSettle();
-    expect(demo.isGuest, isTrue);
-    expect(findTextContaining('예시 계정으로 보는 화면이에요'), findsNothing, reason: '로그인 전으로 바꿀 때는 알림 띠 없음');
-  });
 }

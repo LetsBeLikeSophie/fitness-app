@@ -17,7 +17,8 @@ Chrome에서 바로 실행돼요 (Xcode·Android Studio 없이 가능).
 cd ~/Developer/fitness-app/app && flutter run -d chrome
 ```
 
-- 위쪽 "데모 보기 모드"에서 비회원 / 일반 회원 / PT 회원 / 선생님을 바꿔 가며 볼 수 있어요
+- 선생님 화면은 서버에 선생님으로 표시한 계정으로 로그인하면 나와요
+- 개발 중에 역할을 바꿔 가며 보려면 `app/lib/config.dart`의 `showDemoBar`를 `true`로 바꿔요 (올리기 전에 `false`로)
 - 실행 중에 코드를 고치면 터미널에서 `r`을 눌러 바로 반영해요 (`q`는 종료)
 
 ## 테스트

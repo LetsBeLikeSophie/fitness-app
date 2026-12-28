@@ -12,6 +12,8 @@ void main() {
         tester.view.physicalSize = const Size(390, 860);
         tester.view.devicePixelRatio = 1;
         tester.platformDispatcher.textScaleFactorTestValue = scale;
+        // 홈의 움직이는 운동 그림을 기다리지 않게
+        tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
         addTearDown(tester.view.reset);
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         demo.logout();

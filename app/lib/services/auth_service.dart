@@ -31,9 +31,36 @@ class AuthService {
   static void listen() {
     if (!enabled) return;
     Supabase.instance.client.auth.onAuthStateChange.listen(
-      (data) => onAuthChange(data.event, data.session),
+      (data) {
+        onAuthChange(data.event, data.session);
+        if (data.event == AuthChangeEvent.initialSession && data.session != null) _reloadUser();
+      },
       onError: onAuthError,
     );
+  }
+
+  /// 폰에 저장된 계정 정보는 옛것일 수 있어, 앱을 열 때 서버에서 다시 읽어 선생님 표시를 바로 반영한다.
+  /// 인터넷이 없으면 저장된 것으로 계속 쓴다
+  static Future<void> _reloadUser() async {
+    try {
+      final user = (await Supabase.instance.client.auth.getUser()).user;
+      if (user == null || user.id != _user?.id) return;
+      _user = user;
+      demo.update(() => _applyRole(user));
+    } catch (_) {
+      debugPrint('reload user failed');
+    }
+  }
+
+  /// 선생님 계정인지. 서버만 고칠 수 있는 칸(app_metadata)에 표시해 두어 앱에서는 바꿀 수 없다 (상사 의견 12/21, 사용자 결정 2026-12-29).
+  /// 이메일은 공개된 코드에 넣지 않는다. 표시하는 방법은 CLAUDE.md의 Supabase 항목
+  static bool _isTrainer(User user) => user.appMetadata['role'] == 'trainer';
+
+  /// 이미 들어와 있는 화면을 계정에 맞춘다. PT 코드를 연결한 회원('member')은 그대로 둔다
+  static void _applyRole(User user) {
+    if (demo.isGuest || _isTrainer(user) == (demo.role == 'trainer')) return;
+    demo.role = _isTrainer(user) ? 'trainer' : 'user';
+    demo.tab = 0;
   }
 
   /// 지금 로그인한 실제 계정. 없으면 목업(Apple·데모 바) 또는 비로그인
@@ -58,13 +85,22 @@ class AuthService {
       _onSignedOut();
       return;
     }
+    // 예전 '임시 화면 전환'으로 로그인 없이 보던 폰은 둘러보기로 돌린다. 적어 둔 기록은 그대로 둔다
+    if (session == null && event == AuthChangeEvent.initialSession && !demo.isGuest) {
+      demo.update(() {
+        demo.role = 'guest';
+        demo.tab = 0;
+      });
+      demoNavigatorKey.currentState?.pushNamedAndRemoveUntil(Routes.main, (_) => false);
+      return;
+    }
     if (session != null) {
       _user = session.user;
       final entering = event == AuthChangeEvent.signedIn || event == AuthChangeEvent.initialSession;
       if (entering && demo.isGuest) {
         _enter(session.user);
       } else {
-        demo.update(() {}); // 홈 인사가 내 닉네임으로 바뀌게
+        demo.update(() => _applyRole(session.user)); // 홈 인사도 내 닉네임으로 바뀐다
       }
     }
   }
@@ -245,7 +281,7 @@ class AuthService {
     _fromLoginScreen = false;
     final provider = {'kakao': '카카오', 'google': '구글', 'apple': 'Apple'}[user.appMetadata['provider']];
     demo.update(() {
-      demo.role = 'user';
+      demo.role = _isTrainer(user) ? 'trainer' : 'user';
       demo.entered = true;
       // 이 폰에서 이미 동의한 계정이면 다시 묻지 않는다 (결정 d1111-3).
       // 다른 폰·브라우저에서 동의한 계정도 계정에 남은 기록으로 알아본다 (상사 의견 12/11)
