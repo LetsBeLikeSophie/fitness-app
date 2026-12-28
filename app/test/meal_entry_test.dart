@@ -125,6 +125,12 @@ void main() {
     expect(demo.todayEatenKcal, 0);
   });
 
+  test('흔히 쓰는 다른 이름으로도 찾는다 (리뷰 12/28 #5)', () {
+    for (final q in ['공깃밥', '공기밥', '계란말이', '국밥', '돼지', '잡채', '순대 국밥']) {
+      expect(searchFoods(q), isNotEmpty, reason: q);
+    }
+  });
+
   test('음식 목록: 이름이 겹치지 않고 종류와 칼로리가 맞는 범위에 있다', () {
     expect({for (final f in foodCalories) f.name}.length, foodCalories.length);
     for (final f in foodCalories) {
