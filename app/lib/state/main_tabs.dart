@@ -1,5 +1,5 @@
 /// 아래 탭 번호(demo.tab)별 이름·아이콘과 지금 보이는 탭.
-/// 탭 줄(main_shell.dart)과 '의견 남기기' 창이 같이 쓴다 (디자인 리뷰 12/08 #1, 12/09 #4)
+/// 탭 줄(main_shell.dart)이 쓴다 (디자인 리뷰 12/09 #4)
 library;
 
 import 'package:flutter/material.dart';

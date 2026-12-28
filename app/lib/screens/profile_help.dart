@@ -4,6 +4,7 @@ import '../config.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/feedback.dart';
 import '../widgets/legal.dart';
 import 'logbook.dart';
 
@@ -21,6 +22,16 @@ class HelpRows extends StatelessWidget {
       // 문의는 카카오톡으로 가는 이 한 줄만. PT를 받지 않는 회원도 쓰게 이름은 '문의하기' (사용자 요청 2026-12-24)
       // 문의를 받는 선생님에게는 보이지 않는다
       if (demo.role != 'trainer') const _InquiryRow(),
+      // 화면 맨 위에 있던 줄을 옮겼다 (상사 의견 12/21). 선생님도 남길 수 있다
+      if (AppConfig.feedbackRow)
+        LineRow(
+          left: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            WordText('테스트 버전 의견 남기기'),
+            Muted('불편한 점, 헷갈린 점 무엇이든', bottom: 0),
+          ]),
+          showArrow: true,
+          onTap: () => showFeedbackSheet(context),
+        ),
       LineRow(left: const Text('이용약관'), showArrow: true, onTap: () => showLegalDraft(context, '이용약관')),
       LineRow(left: const Text('개인정보처리방침'), showArrow: true, onTap: () => showLegalDraft(context, '개인정보처리방침')),
       // 처음 동의한 건강정보·국외 처리를 나중에 다시 확인하는 곳 (리뷰 12/03 #2)

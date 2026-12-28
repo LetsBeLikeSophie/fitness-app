@@ -10,7 +10,6 @@ import 'state/demo_state.dart';
 import 'theme/app_theme.dart';
 import 'widgets/demo_bar.dart';
 import 'widgets/failure.dart';
-import 'widgets/feedback.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,7 +36,6 @@ class FitnessApp extends StatelessWidget {
       supportedLocales: const [Locale('ko')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       navigatorKey: demoNavigatorKey,
-      navigatorObservers: [feedbackRoutes],
       // 전에 앱 안에 들어온 적이 있으면 시작 화면을 건너뛴다
       initialRoute: demo.entered ? Routes.main : Routes.start,
       routes: Routes.table,
@@ -52,7 +50,6 @@ class FitnessApp extends StatelessWidget {
             child: Column(
               children: [
                 if (AppConfig.showDemoBar) const DemoBar(),
-                if (AppConfig.feedbackBar) const FeedbackBar(),
                 Expanded(
                   child: Center(
                     child: ConstrainedBox(
