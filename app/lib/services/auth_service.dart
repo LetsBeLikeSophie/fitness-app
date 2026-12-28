@@ -45,11 +45,17 @@ class AuthService {
     try {
       final user = (await Supabase.instance.client.auth.getUser()).user;
       if (user == null || user.id != _user?.id) return;
-      _user = user;
-      demo.update(() => _applyRole(user));
+      onServerUser(user);
     } catch (_) {
       debugPrint('reload user failed');
     }
+  }
+
+  /// 서버에서 방금 읽은 계정 정보로 화면을 맞춘다
+  @visibleForTesting
+  static void onServerUser(User user) {
+    _user = user;
+    demo.update(() => _applyRole(user));
   }
 
   /// 선생님 계정인지. 서버만 고칠 수 있는 칸(app_metadata)에 표시해 두어 앱에서는 바꿀 수 없다 (상사 의견 12/21, 사용자 결정 2026-12-29).
@@ -107,7 +113,11 @@ class AuthService {
       if (entering && demo.isGuest) {
         _enter(session.user);
       } else {
-        demo.update(() => _applyRole(session.user)); // 홈 인사도 내 닉네임으로 바뀐다
+        // 홈 인사도 내 닉네임으로 바뀐다. 앱을 열 때의 계정 정보는 폰에 저장된 옛것이라
+        // 화면은 바꾸지 않고, 바로 이어지는 _reloadUser가 서버 값으로 맞춘다
+        demo.update(() {
+          if (event != AuthChangeEvent.initialSession) _applyRole(session.user);
+        });
       }
     }
   }

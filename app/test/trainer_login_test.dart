@@ -73,6 +73,7 @@ void main() {
     demo.switchRole('trainer');
     await open(tester);
     AuthService.onAuthChange(AuthChangeEvent.initialSession, _session());
+    AuthService.onServerUser(_session().user);
     await tester.pumpAndSettle();
     expect(demo.role, 'user');
 
@@ -125,7 +126,10 @@ void main() {
       demo.trainerSeesMember = false;
       await demo.load();
       expect(demo.trainerSeesMember, isTrue);
-      AuthService.onAuthChange(AuthChangeEvent.initialSession, _session(trainer: true));
+      // 폰에 저장된 옛 계정 정보에는 선생님 표시가 없을 수 있다
+      AuthService.onAuthChange(AuthChangeEvent.initialSession, _session());
+      expect(demo.trainerSeesMember, isTrue);
+      AuthService.onServerUser(_session(trainer: true).user);
       AuthService.onAuthChange(AuthChangeEvent.tokenRefreshed, _session(trainer: true));
       await tester.pumpAndSettle();
       expect(demo.role, 'user');
