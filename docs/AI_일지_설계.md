@@ -115,3 +115,9 @@
 
 ## 법·동의
 - 수업 일지와 선생님 코멘트가 AI 회사(해외)로 간다 → 동의서 'AI 서비스 안내·국외 처리'에 일지 내용 포함 (출시 전 할 일)
+
+## 만든 것 (2026-12-28, AI 없이)
+
+- 메모 풀기: `app/lib/logic/log_memo.dart` (`parseLogMemo`), 줄인 이름 잇기: `app/lib/data/exercise_match.dart`
+- 세트별 기록: `LogSet`·`LogItem.lines`, 카톡용 글: `kakaoLogText`
+- 알아듣지 못한 줄과 빠진 횟수는 지어내지 않고 화면에 알린다

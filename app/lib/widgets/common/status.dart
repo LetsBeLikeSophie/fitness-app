@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../data/exercise_match.dart';
 import '../../state/demo_state.dart';
 import '../../theme/app_theme.dart';
 import '../exercise_figure.dart';
@@ -16,7 +17,7 @@ class ExerciseThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final info = exerciseByName(name);
+    final info = matchExercise(name);
     if (info != null) return ExerciseFigureView(info.id, size: size, radius: AppRadius.small);
     return Container(
       width: size,

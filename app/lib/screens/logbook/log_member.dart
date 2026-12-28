@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config.dart';
+import '../../data/exercise_match.dart';
 import '../../data/mock_data.dart';
+import '../../logic/log_memo.dart';
 import '../../routes.dart';
 import '../../state/demo_state.dart';
 import '../../theme/app_theme.dart';
@@ -101,6 +103,34 @@ class LogListTab extends StatelessWidget {
 class LogDetailScreen extends StatelessWidget {
   const LogDetailScreen({super.key});
 
+  /// 종목 한 줄. 세트마다 다른 기록은 이름 아래에, 자세 설명은 그 밑에 다 보여 준다 (사용자 요청 2026-12-28)
+  List<Widget> _item(BuildContext context, LogItem item) {
+    final doses = doseLines(item.records);
+    // 여러 줄이거나 '12개, 12개, 10개'처럼 길면 이름 아래로
+    final below = doses.length > 1 || doses.first.length > 20;
+    return [
+      LineRow(
+        rightBelowOnLargeText: true,
+        showArrow: true,
+        onTap: () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: matchExercise(item.name)?.name ?? item.name),
+        left: Row(children: [
+          ExerciseThumb(item.name),
+          const SizedBox(width: AppSpace.sPlus),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              WordText(item.name),
+              if (below)
+                for (final d in doses) Muted(d, bottom: 0),
+            ]),
+          ),
+        ]),
+        right: below ? null : Muted(item.dose, bottom: 0),
+      ),
+      if (item.desc.isNotEmpty)
+        Padding(padding: const EdgeInsets.symmetric(vertical: AppSpace.sPlus), child: WordText(item.desc)),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final arg = ModalRoute.of(context)?.settings.arguments;
@@ -108,18 +138,10 @@ class LogDetailScreen extends StatelessWidget {
     // 새 일지가 들어와도 목록 순서와 상관없이 같은 영상을 가리키게 날짜·제목으로 구분한다
     String videoKey(int j) => '${log.date}-${log.title}-$j';
     return AppPage(title: '${log.date} · ${log.title}', children: [
-      for (final item in log.items)
-        LineRow(
-          rightBelowOnLargeText: true,
-          showArrow: true,
-          onTap: () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: item.name),
-          left: Row(children: [
-            ExerciseThumb(item.name),
-            const SizedBox(width: AppSpace.sPlus),
-            Expanded(child: WordText(item.name)),
-          ]),
-          right: Muted(item.dose, bottom: 0),
-        ),
+      for (final (start, size) in groupsOf(log.items.length, (i) => log.items[i].linked)) ...[
+        if (size > 1) Muted(superSetLabel(size), top: AppSpace.sPlus, bottom: 0),
+        for (final item in log.items.sublist(start, start + size)) ..._item(context, item),
+      ],
       if (log.videos.isNotEmpty) ...[
         const H2('운동 영상'),
         for (var j = 0; j < log.videos.length; j++) ...[

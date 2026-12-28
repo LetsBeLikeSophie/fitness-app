@@ -2,21 +2,56 @@
 library;
 
 import '../../data/exercise_lookup.dart';
+import '../../data/exercise_match.dart';
 import '../../data/mock_data.dart';
+import '../../logic/log_memo.dart';
 
 /// 회원에게 아직 보내지 않은 일지 (결정 d1102-2). 목업이라 메모리에만 둔다
 class LogDraft {
-  const LogDraft(this.date, this.rows, this.stamp, this.comment);
+  const LogDraft(this.date, this.rows, this.stamp, this.comment, {this.memo = ''});
   final DateTime date;
   final List<LogRow> rows;
   final String stamp;
   final String comment;
+  final String memo;
 }
 
 final Map<String, LogDraft> logDrafts = {};
 bool hasLogDraft(String member) => logDrafts.containsKey(member);
 void clearLogDraft(String member) => logDrafts.remove(member);
 void clearLogDrafts() => logDrafts.clear();
+
+/// 종목 안의 세트 한 줄. 세트마다 무게·횟수가 다르면 줄을 늘린다 (사용자 요청 2026-12-28)
+class LogLine {
+  LogLine({this.kg = '', this.reps = '', this.sets = '', this.bar = false, this.perSide = false, this.note = ''});
+  String kg;
+  String reps;
+  String sets;
+  bool bar;
+  bool perSide;
+  String note;
+
+  LogLine copy() => LogLine(kg: kg, reps: reps, sets: sets, bar: bar, perSide: perSide, note: note);
+  String get fingerprint => [kg, reps, sets, bar, perSide, note].join(',');
+
+  LogSet toLogSet(bool seconds) => LogSet(
+        kg: bar ? '' : kg.trim(),
+        reps: int.tryParse(reps.trim()) ?? 0,
+        sets: int.tryParse(sets.trim()) ?? 1,
+        seconds: seconds,
+        bar: bar,
+        perSide: perSide && !bar && kg.trim().isNotEmpty,
+        note: note,
+      );
+
+  LogLine.from(LogSet s)
+      : kg = s.kg,
+        reps = s.reps == 0 ? '' : '${s.reps}',
+        sets = '${s.sets}',
+        bar = s.bar,
+        perSide = s.perSide,
+        note = s.note;
+}
 
 /// 일지의 종목 한 줄 (결정 dd1101-logwrite: '+ 종목 추가'로 줄을 늘린다)
 class LogRow {
@@ -26,9 +61,30 @@ class LogRow {
 
   // 적은 값을 상태에 남긴다 (리뷰 11/02 #2). 직접 입력한 종목 이름은 칩을 껐다 켜도 남는다 (#7)
   String customName = '';
-  String kg = '';
-  String reps = '';
-  String sets = '';
+  final List<LogLine> lines = [LogLine()];
+
+  // 첫 세트 줄
+  String get kg => lines.first.kg;
+  set kg(String v) => lines.first.kg = v;
+  String get reps => lines.first.reps;
+  set reps(String v) => lines.first.reps = v;
+  String get sets => lines.first.sets;
+  set sets(String v) => lines.first.sets = v;
+
+  /// 초로 적은 운동인지 (메모의 '40초')
+  bool seconds = false;
+
+  /// 앞 종목과 묶어서 했는지 (슈퍼세트)
+  bool linked = false;
+
+  /// 자세 설명. 회원에게 종목 아래에 보인다
+  String desc = '';
+
+  /// 메모에서 정리한 종목은 접어서 짧게 보여 주고, 고칠 때만 펼친다
+  bool folded = false;
+
+  /// 앱이 짐작한 데가 있어 확인이 필요한지
+  bool unsure = false;
 
   /// 보낸 일지의 한 줄에서 만든다 (지난 수업 불러오기, 일지 고치기)
   LogRow.fromItem(LogItem item) {
@@ -38,10 +94,34 @@ class LogRow {
       custom = true;
       customName = item.name;
     }
-    kg = item.weight == '체중' ? '' : item.weight.replaceAll('kg', '');
-    reps = item.reps.replaceAll(RegExp(r'[^0-9]'), '');
-    sets = '${item.sets}';
+    _fill(item.records);
+    linked = item.linked;
+    desc = item.desc;
   }
+
+  /// 메모에서 찾은 종목으로 만든다. 앱 종목과 이름이 같으면 그 종목, 아니면 선생님이 적은 이름 그대로
+  LogRow.fromMemo(MemoItem item) {
+    final same = matchExercise(item.name);
+    if (same != null && same.name.replaceAll(' ', '') == item.name.replaceAll(' ', '')) {
+      exercise = same.name;
+    } else {
+      custom = true;
+      customName = item.name;
+    }
+    if (item.sets.isNotEmpty) _fill([for (final s in item.sets) s.toLogSet()]);
+    linked = item.linked;
+    desc = item.desc.join('\n');
+    unsure = item.unsure;
+    folded = problem == null;
+  }
+
+  void _fill(List<LogSet> records) {
+    lines
+      ..clear()
+      ..addAll(records.map(LogLine.from));
+    seconds = records.any((s) => s.seconds);
+  }
+
   LogRow();
 
   /// 임시 저장과 화면이 같은 줄을 쓰지 않게 복사한다 (리뷰 11/07 #4)
@@ -49,13 +129,17 @@ class LogRow {
     ..exercise = exercise
     ..custom = custom
     ..customName = customName
-    ..kg = kg
-    ..reps = reps
-    ..sets = sets
+    ..lines.clear()
+    ..lines.addAll(lines.map((l) => l.copy()))
+    ..seconds = seconds
+    ..linked = linked
+    ..desc = desc
+    ..folded = folded
+    ..unsure = unsure
     ..videos.addAll(videos);
 
   /// 바뀌었는지 비교할 값
-  String get fingerprint => [exercise, custom, customName, kg, reps, sets, ...videos].join('|');
+  String get fingerprint => [exercise, custom, customName, linked, desc.trim(), ...lines.map((l) => l.fingerprint), ...videos].join('|');
 
   /// 종목을 바꾸면 영상 이름도 따라 바뀐다 (리뷰 11/07 #7)
   String videoLabel(String v) {
@@ -78,6 +162,26 @@ class LogRow {
   String get name => custom ? customName.trim() : (exercise ?? '');
 
   /// 플랭크처럼 시간으로 하는 운동이면 칸 이름과 단위가 바뀐다 (결정 d1106-2)
-  bool get isHold => !custom && exercise != null && exerciseByName(exercise!)?.kind == 'hold';
-  bool get hasInput => exercise != null || videos.isNotEmpty || [customName, kg, reps, sets].any((v) => v.trim().isNotEmpty);
+  bool get isHold => seconds || matchExercise(name)?.kind == 'hold';
+  bool get hasInput =>
+      exercise != null ||
+      videos.isNotEmpty ||
+      lines.length > 1 ||
+      lines.first.bar ||
+      [customName, kg, reps, sets, desc].any((v) => v.trim().isNotEmpty);
+
+  /// 저장하기 전에 채워야 할 것. 없으면 null. 횟수·세트는 1 이상의 정수만 (리뷰 11/06 #2)
+  String? get problem {
+    if (name.isEmpty) return custom ? '종목 이름을 적어 주세요' : '종목을 골라 주세요';
+    for (final l in lines) {
+      final what = isHold ? '시간' : '횟수';
+      final reps = int.tryParse(l.reps.trim());
+      if (reps == null || reps < 1) return l.reps.trim().isEmpty ? '$what${isHold ? '을' : '를'} 적어 주세요' : '$what${isHold ? '은' : '는'} 1 이상으로 적어 주세요';
+      final sets = int.tryParse(l.sets.trim());
+      if (sets == null || sets < 1) return l.sets.trim().isEmpty ? '세트를 적어 주세요' : '세트는 1 이상으로 적어 주세요';
+    }
+    return null;
+  }
+
+  LogItem toItem() => LogItem.of(name, [for (final l in lines) l.toLogSet(isHold)], linked: linked, desc: desc.trim());
 }

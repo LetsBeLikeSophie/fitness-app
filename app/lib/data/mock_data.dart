@@ -264,15 +264,93 @@ const initialMealPosts = [
       '단백질은 충분해요. 밥 양이 많아서 절반만 드시면 목표 칼로리에 더 가까워요.'),
 ];
 
+/// 일지에 적는 세트 한 줄. 같은 무게·횟수로 여러 세트면 [sets]로 묶는다 (사용자 요청 2026-12-28)
+class LogSet {
+  const LogSet({this.kg = '', this.reps = 0, this.sets = 1, this.seconds = false, this.bar = false, this.perSide = false, this.note = ''});
+
+  /// 비었으면 맨몸
+  final String kg;
+
+  /// 횟수. [seconds]면 초
+  final int reps;
+  final int sets;
+  final bool seconds;
+
+  /// 빈 바
+  final bool bar;
+
+  /// 한쪽 원판 무게
+  final bool perSide;
+
+  /// '보조'처럼 덧붙인 말
+  final String note;
+
+  String get amount => !seconds ? '$reps개' : (reps >= 60 && reps % 60 == 0 ? '${reps ~/ 60}분' : '$reps초');
+  String get weight => bar ? '빈 바' : (kg.isEmpty ? '체중' : '${perSide ? '한쪽 ' : ''}${kg}kg');
+
+  /// 카톡 일지에 쓰는 말 ('15키로', 맨몸이면 비움)
+  String get kakaoWeight => bar ? '빈바' : (kg.isEmpty ? '' : '${perSide ? '한쪽 ' : ''}$kg키로');
+
+  bool _joins(LogSet o) => sets == 1 && o.sets == 1 && weight == o.weight && note.isEmpty && o.note.isEmpty;
+}
+
+/// 세트 줄을 글로. 한 세트씩 횟수만 다르면 한 줄로 잇는다: '체중 · 12개, 12개, 10개'
+/// [kakao]면 선생님이 카톡에 쓰는 모양으로: '15키로 20개 3세트 (보조)'
+List<String> doseLines(List<LogSet> sets, {bool kakao = false}) {
+  final out = <String>[];
+  for (var i = 0; i < sets.length;) {
+    var j = i + 1;
+    while (j < sets.length && sets[i]._joins(sets[j])) {
+      j++;
+    }
+    final s = sets[i];
+    final amounts = [for (final x in sets.sublist(i, j)) x.amount].join(', ');
+    final note = s.note.isEmpty ? '' : ' (${s.note})';
+    if (kakao) {
+      final count = j - i > 1 || s.sets == 1 ? '' : ' ${s.sets}세트';
+      out.add('${s.kakaoWeight.isEmpty ? '' : '${s.kakaoWeight} '}$amounts$count$note');
+    } else {
+      out.add('${s.weight} · $amounts${j - i > 1 ? '' : ' × ${s.sets}세트'}$note');
+    }
+    i = j;
+  }
+  return out;
+}
+
 class LogItem {
-  const LogItem(this.name, this.weight, this.reps, this.sets);
+  const LogItem(this.name, this.weight, this.reps, this.sets, {this.lines = const [], this.linked = false, this.desc = ''});
+
+  /// 세트마다 무게·횟수가 다른 기록. 앞의 네 값은 첫 줄 값
+  LogItem.of(this.name, this.lines, {this.linked = false, this.desc = ''})
+      : weight = lines.first.weight,
+        reps = lines.first.amount,
+        sets = lines.first.sets;
   final String name;
   final String weight;
   final String reps;
   final int sets;
+  final List<LogSet> lines;
+
+  /// 앞 종목과 묶어서 했는지 (슈퍼세트·트라이세트)
+  final bool linked;
+
+  /// 이 종목의 자세 설명
+  final String desc;
+
+  /// 세트 줄. 예전 방식(한 줄)으로 적은 일지도 같은 모양으로 읽는다
+  List<LogSet> get records => lines.isNotEmpty
+      ? lines
+      : [
+          LogSet(
+            kg: weight == '체중' ? '' : weight.replaceAll('kg', ''),
+            reps: int.tryParse(reps.replaceAll(RegExp('[^0-9]'), '')) ?? 0,
+            sets: sets,
+            seconds: reps.endsWith('초'),
+          ),
+        ];
 
   /// 기획서 순서(무게 → 횟수 → 세트)대로 한 곳에서 만든다. 예: '60kg · 8개 × 4세트' (리뷰 11/02 #6)
-  String get dose => '$weight · $reps × $sets세트';
+  String get dose => lines.isEmpty ? '$weight · $reps × $sets세트' : doseLines(lines).join('\n');
 }
 
 class LogVideo {

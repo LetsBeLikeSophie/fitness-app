@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../data/mock_data.dart';
 import '../../routes.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
@@ -12,6 +13,7 @@ class LogRowCard extends StatelessWidget {
     required this.row,
     required this.index,
     required this.showHeader,
+    this.group = '',
     required this.onChanged,
     required this.onRemove,
     required this.onAddVideo,
@@ -22,6 +24,9 @@ class LogRowCard extends StatelessWidget {
 
   /// 줄이 여러 개일 때만 '종목 N'과 [빼기]를 보인다
   final bool showHeader;
+
+  /// 묶어서 한 종목이면 '슈퍼세트' 같은 이름
+  final String group;
 
   /// 값을 바꾼 뒤 화면을 다시 그린다
   final VoidCallback onChanged;
@@ -37,15 +42,12 @@ class LogRowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = row;
-    final big = isLargeText(context);
-    final weight = NumField(label: '무게', suffix: 'kg', hint: '60', value: r.kg, onChanged: (v) => _set(() => r.kg = v));
-    final reps = NumField(key: ValueKey('${r.hashCode}-${r.isHold}'), label: r.isHold ? '시간(초)' : '횟수', hint: r.isHold ? '30' : '8', decimal: false, value: r.reps, onChanged: (v) => _set(() => r.reps = v));
-    final sets = NumField(label: '세트', hint: '4', decimal: false, value: r.sets, onChanged: (v) => _set(() => r.sets = v));
+    if (r.folded) return _folded(context);
     return AppCard(
       child: Column(children: [
         if (showHeader)
           Row(children: [
-            Expanded(child: Text('종목 ${index + 1}', style: AppText.bodyStrong)),
+            Expanded(child: WordText('종목 ${index + 1}${group.isEmpty ? '' : ' · $group'}', style: AppText.bodyStrong)),
             DangerTextButton('빼기', onPressed: onRemove),
           ]),
         // 카드 안은 좁아서 글자가 잘리지 않게 종목 칸과 '직접 입력'을 두 줄로
@@ -74,32 +76,40 @@ class LogRowCard extends StatelessWidget {
                   ),
                 ]),
               ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: SelectChip('직접 입력', selected: r.custom, onSelected: (v) => _set(() {
+        if (r.unsure) const Muted('묶은 종목의 세트를 짐작해서 나눴어요. 맞는지 봐 주세요', top: AppSpace.xs, bottom: 0),
+        // 칩이 하나여도 오른쪽 끝에 붙게 폭을 다 쓴다
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(alignment: WrapAlignment.end, spacing: AppSpace.s, children: [
+          if (index > 0) SelectChip('앞 종목과 묶기', selected: r.linked, onSelected: (v) => _set(() => r.linked = v)),
+          SelectChip('직접 입력', selected: r.custom, onSelected: (v) => _set(() {
             // 고른 종목 이름을 미리 채워 영상 이름이 비지 않게 (리뷰 11/29 #3)
             if (v && r.customName.trim().isEmpty && r.exercise != null) r.customName = r.exercise!;
             r.custom = v;
           })),
+          ]),
         ),
         const SizedBox(height: AppSpace.m),
-        // 휴대폰에서 숫자 자판이 뜨게 공용 숫자 칸으로 (디자인 리뷰 11/01 #2)
-        // 아주 큰 글씨에서는 무게 칸이 잘리지 않게 한 줄을 다 쓰고, 횟수·세트는 아래 줄로 (디자인 리뷰 11/29 #1)
-        if (big) ...[
-          weight,
-          const SizedBox(height: AppSpace.s),
-          Row(children: [Expanded(child: reps), const SizedBox(width: AppSpace.s), Expanded(child: sets)]),
-        ] else
-          Row(children: [
-            Expanded(child: weight),
-            const SizedBox(width: AppSpace.s),
-            Expanded(child: reps),
-            const SizedBox(width: AppSpace.s),
-            Expanded(child: sets),
-          ]),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: Muted('맨몸이면 무게 칸을 비워 두세요', top: AppSpace.xs, bottom: 0),
+        for (var i = 0; i < r.lines.length; i++) _line(context, r.lines[i], i),
+        Row(children: [
+          const Expanded(child: Muted('맨몸이면 무게 칸을 비워 두세요', bottom: 0)),
+          TextButton(
+            // 앞 줄과 같은 무게로 시작해 달라진 숫자만 고친다
+            onPressed: () => _set(() => r.lines.add(r.lines.last.copy()
+              ..reps = ''
+              ..sets = '1'
+              ..note = '')),
+            child: const Text('+ 세트 줄 추가'),
+          ),
+        ]),
+        const SizedBox(height: AppSpace.s),
+        TextFormField(
+          initialValue: r.desc,
+          minLines: 1,
+          maxLines: null,
+          keyboardType: TextInputType.multiline,
+          decoration: const InputDecoration(labelText: '자세 설명', hintText: '안 적어도 괜찮아요'),
+          onChanged: (v) => _set(() => r.desc = v),
         ),
         for (var j = 0; j < r.videos.length; j++)
           LineRow(
@@ -114,6 +124,80 @@ class LogRowCard extends StatelessWidget {
             onPressed: onAddVideo,
           ),
         ),
+      ]),
+    );
+  }
+
+  /// 세트 한 줄: 무게·횟수·세트와 표시(한쪽·빈바·보조)
+  Widget _line(BuildContext context, LogLine l, int i) {
+    final r = row;
+    // 휴대폰에서 숫자 자판이 뜨게 공용 숫자 칸으로 (디자인 리뷰 11/01 #2)
+    final weight = NumField(
+        key: ValueKey(('kg', l, l.bar)), label: l.bar ? '빈 바' : '무게', suffix: 'kg', hint: '60', enabled: !l.bar, value: l.bar ? '' : l.kg, onChanged: (v) => _set(() => l.kg = v));
+    final reps = NumField(
+        key: ValueKey(('reps', l, r.isHold)), label: r.isHold ? '시간(초)' : '횟수', hint: r.isHold ? '30' : '8', decimal: false, value: l.reps, onChanged: (v) => _set(() => l.reps = v));
+    final sets = NumField(key: ValueKey(('sets', l)), label: '세트', hint: '4', decimal: false, value: l.sets, onChanged: (v) => _set(() => l.sets = v));
+    return Column(children: [
+      // 아주 큰 글씨에서는 무게 칸이 잘리지 않게 한 줄을 다 쓰고, 횟수·세트는 아래 줄로 (디자인 리뷰 11/29 #1)
+      if (isLargeText(context)) ...[
+        weight,
+        const SizedBox(height: AppSpace.m),
+        Row(children: [Expanded(child: reps), const SizedBox(width: AppSpace.s), Expanded(child: sets)]),
+      ] else
+        Row(children: [
+          Expanded(child: weight),
+          const SizedBox(width: AppSpace.s),
+          Expanded(child: reps),
+          const SizedBox(width: AppSpace.s),
+          Expanded(child: sets),
+        ]),
+      Row(children: [
+        Expanded(
+          child: Wrap(spacing: AppSpace.s, children: [
+            SelectChip('한쪽', selected: l.perSide, onSelected: (v) => _set(() {
+              l.perSide = v;
+              if (v) l.bar = false;
+            })),
+            SelectChip('빈바', selected: l.bar, onSelected: (v) => _set(() {
+              l.bar = v;
+              if (v) l.perSide = false;
+            })),
+            SelectChip('보조', selected: l.note == '보조', onSelected: (v) => _set(() => l.note = v ? '보조' : '')),
+            // 메모에 적은 다른 말('천천히' 등)도 남기고, 누르면 뺀다
+            if (l.note.isNotEmpty && l.note != '보조') SelectChip(l.note, selected: true, onSelected: (_) => _set(() => l.note = '')),
+          ]),
+        ),
+        if (r.lines.length > 1)
+          IconButton(
+            tooltip: '${i + 1}번째 세트 줄 빼기',
+            icon: Icon(Icons.close, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
+            onPressed: () => _set(() => r.lines.remove(l)),
+          ),
+      ]),
+      const SizedBox(height: AppSpace.m),
+    ]);
+  }
+
+  /// 메모에서 정리한 종목: 짧게 보여 주고 누르면 펼친다
+  Widget _folded(BuildContext context) {
+    final r = row;
+    return AppCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (group.isNotEmpty) Muted(group, bottom: AppSpace.xs),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ExerciseThumb(r.name),
+          const SizedBox(width: AppSpace.sPlus),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              WordText('${index + 1}. ${r.name}', style: AppText.bodyStrong),
+              for (final line in doseLines([for (final l in r.lines) l.toLogSet(r.isHold)])) WordText(line),
+              if (r.desc.trim().isNotEmpty) Muted(r.desc.replaceAll(RegExp(r'\s+'), ' '), top: AppSpace.xs, bottom: 0, maxLines: 2),
+              if (r.unsure) const Muted('묶은 종목의 세트를 짐작해서 나눴어요. 맞는지 봐 주세요', top: AppSpace.xs, bottom: 0),
+              if (r.videos.isNotEmpty) Muted('영상 ${r.videos.length}개', top: AppSpace.xs, bottom: 0),
+            ]),
+          ),
+          TextButton(onPressed: () => _set(() => r.folded = false), child: const Text('고치기')),
+        ]),
       ]),
     );
   }

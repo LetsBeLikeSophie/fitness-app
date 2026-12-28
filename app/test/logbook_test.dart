@@ -5,6 +5,7 @@ import 'package:fitness_app/screens/logbook.dart';
 import 'package:fitness_app/screens/logbook/log_write_model.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/theme/app_theme.dart';
+import 'package:fitness_app/screens/logbook/log_row_card.dart';
 import 'package:fitness_app/widgets/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -55,6 +56,13 @@ void main() {
   }
 
   Finder field(String label) => find.widgetWithText(TextFormField, label);
+
+  /// 영상이 두 번째 종목 카드 안에 있는지
+  Future<void> expectInSecondRow(WidgetTester tester, Finder video) async {
+    await tester.scrollUntilVisible(video, 200,
+        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+    expect(tester.widget<LogRowCard>(find.ancestor(of: video, matching: find.byType(LogRowCard))).index, 1);
+  }
 
   /// 마지막 줄에 종목을 넣는다 (직접 입력)
   Future<void> pick(WidgetTester tester) async {
@@ -481,7 +489,10 @@ void main() {
     await tap(tester, findText('임시 저장'));
     demoNavigatorKey.currentState!.pushNamed(Routes.logWrite, arguments: '박서연');
     await tester.pumpAndSettle();
+    final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+    await tester.scrollUntilVisible(findText('스쿼트 좋아요'), 200, scrollable: page);
     expect(findText('스쿼트 좋아요'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byType(DropdownButtonFormField<String>), -200, scrollable: page);
     await tap(tester, find.byType(DropdownButtonFormField<String>));
     await tap(tester, findText('김지아').last);
     expect(findText('스쿼트 좋아요'), findsNothing);
@@ -642,8 +653,7 @@ void main() {
     ];
     await openRoute(tester, Routes.logWrite, args: LogEditArgs('박서연', demo.sentLogs['박서연']!.single));
     final video = findText('루마니안 데드리프트 · 0:09');
-    expect(video, findsOneWidget);
-    expect(tester.getTopLeft(video).dy, greaterThan(tester.getTopLeft(findText('종목 2')).dy));
+    await expectInSecondRow(tester, video);
   });
   testWidgets('리뷰 11/29 #2 같은 종목을 두 줄로 적어도 영상이 원래 줄에 붙는다', (tester) async {
     tester.view.physicalSize = const Size(1200, 3000);
@@ -654,7 +664,7 @@ void main() {
     ];
     await openRoute(tester, Routes.logWrite, args: LogEditArgs('박서연', demo.sentLogs['박서연']!.single));
     final video = findText('바벨 스쿼트 영상 · 0:12');
-    expect(tester.getTopLeft(video).dy, greaterThan(tester.getTopLeft(findText('종목 2')).dy));
+    await expectInSecondRow(tester, video);
     await tap(tester, findText('고친 내용 저장'));
     expect(demo.sentLogs['박서연']!.single.videos.single.row, 1);
   });
