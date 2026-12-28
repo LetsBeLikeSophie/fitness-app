@@ -50,6 +50,27 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
         n <= 0 ? foods.removeAt(i) : foods[i] = foods[i].withCount(n);
       });
 
+  /// 목록의 그 음식을 지금 몇 개 넣었는지. 없으면 null
+  EatenFood? _picked(FoodKcal f) => foods.where((x) => x.name == f.name && x.unit == f.unit && x.kcal == f.kcal).firstOrNull;
+
+  /// 넣은 음식의 양을 바꾸거나 빼는 창. 목록 위에 두면 음식을 넣을 때마다 목록이 밀려서 따로 연다 (리뷰 12/28 #1)
+  void _editPicked() => showAppSheet<void>(
+        context,
+        maxHeightFactor: .7,
+        builder: (sheet) => StatefulBuilder(builder: (_, redraw) {
+          void step(int i, double by) {
+            _step(i, by);
+            foods.isEmpty ? Navigator.pop(sheet) : redraw(() {});
+          }
+
+          return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const SheetTitle('먹은 음식'),
+            for (var i = 0; i < foods.length; i++) _EatenRow(foods[i], onMinus: () => step(i, -.5), onPlus: () => step(i, .5)),
+            AppButton('다 골랐어요', onPressed: () => Navigator.pop(sheet)),
+          ]);
+        }),
+      );
+
   Future<void> _addOwn() async {
     final f = await showDialog<EatenFood>(context: context, builder: (_) => _OwnFoodDialog(name: search.text.trim()));
     if (f == null || !mounted) return;
@@ -82,11 +103,6 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
         appBar: AppBar(title: Text('$slot 직접 입력')),
         body: TabBody(top: AppSpace.s, children: [
           const Muted('먹은 음식을 고르면 칼로리를 대략 계산해요.'),
-          if (foods.isNotEmpty) ...[
-            const FieldLabel('먹은 음식'),
-            for (var i = 0; i < foods.length; i++) _EatenRow(foods[i], onMinus: () => _step(i, -.5), onPlus: () => _step(i, .5)),
-            const SizedBox(height: AppSpace.l),
-          ],
           const FieldLabel('음식 찾기'),
           const SizedBox(height: AppSpace.xs),
           TextField(
@@ -113,14 +129,56 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
                 WordText(f.name, style: AppText.bodyStrong),
                 Muted('${f.unit} · 약 ${f.kcal} kcal', bottom: 0),
               ]),
-              right: Icon(Icons.add_circle_outline, semanticLabel: '넣기', color: AppColors.primaryDark, size: scaledIcon(context, 24, max: 36)),
+              right: _AddMark(_picked(f)),
             ),
           AppButton('목록에 없는 음식 넣기', kind: ButtonKind.soft, onPressed: _addOwn),
           const Muted('음식 칼로리는 대략적인 값이라 양과 조리법에 따라 달라요.', top: AppSpace.s),
         ]),
         bottomNavigationBar: BottomActionBar(
-          child: AppButton(foods.isEmpty ? '저장' : '약 ${formatNumber(eatenFoodsKcal(foods))} kcal로 저장', top: 0, onPressed: _save),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            // 목록을 내려도 무엇을 넣었는지 늘 보이게 (리뷰 12/28 #1)
+            if (foods.isNotEmpty)
+              InkWell(
+                onTap: _editPicked,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Row(children: [
+                    Expanded(
+                      child: Text([for (final f in foods) '${f.name} ${f.countText}'].join(', '),
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body),
+                    ),
+                    const SizedBox(width: AppSpace.s),
+                    Text('양 바꾸기', style: AppText.bodyStrong.copyWith(color: AppColors.primaryDark)),
+                  ]),
+                ),
+              ),
+            AppButton(foods.isEmpty ? '저장' : '약 ${formatNumber(eatenFoodsKcal(foods))} kcal로 저장', top: 0, onPressed: _save),
+          ]),
         ),
+      ),
+    );
+  }
+}
+
+/// 목록 줄 오른쪽 표시: 안 넣었으면 +, 넣었으면 같은 크기 동그라미 안에 개수. 크기가 같아 줄이 움직이지 않는다 (리뷰 12/28 #1)
+class _AddMark extends StatelessWidget {
+  const _AddMark(this.food);
+  final EatenFood? food;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = scaledIcon(context, 28, max: 44);
+    final f = food;
+    if (f == null) return Icon(Icons.add_circle_outline, semanticLabel: '넣기', color: AppColors.primaryDark, size: size);
+    return Semantics(
+      label: '${f.countText}개 넣음, 하나 더 넣기',
+      excludeSemantics: true,
+      child: Container(
+        width: size,
+        height: size,
+        padding: const EdgeInsets.all(AppSpace.xs),
+        decoration: const BoxDecoration(color: AppColors.primaryDark, shape: BoxShape.circle),
+        child: FittedBox(child: Text(f.countText, style: AppText.bodyStrong.copyWith(color: AppColors.surface))),
       ),
     );
   }

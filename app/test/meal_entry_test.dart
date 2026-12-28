@@ -47,8 +47,9 @@ void main() {
     await tester.enterText(find.byType(TextField), '계란');
     await tester.pumpAndSettle();
     await tap(tester, findText('삶은 달걀'));
-    await tap(tester, find.byTooltip('삶은 달걀 늘리기'));
-    await tap(tester, find.byTooltip('삶은 달걀 늘리기'));
+    // 한 번 더 누르면 하나 더
+    await tap(tester, findText('삶은 달걀'));
+    expect(findText('김치찌개 1, 삶은 달걀 2'), findsOneWidget);
     expect(button('약 460 kcal로 저장'), findsOneWidget, reason: '300 + 80 × 2');
     await tester.tap(button('약 460 kcal로 저장'));
     await tester.pumpAndSettle();
@@ -59,7 +60,9 @@ void main() {
     // 다시 누르면 고른 값이 보이고 음식이 남아 있다
     await tap(tester, findTextContaining('먹었어요 · 직접 입력'));
     await tap(tester, button('직접 입력 · 약 460 kcal'));
+    await tap(tester, findText('양 바꾸기'));
     await tap(tester, find.byTooltip('삶은 달걀 줄이기'));
+    await tap(tester, button('다 골랐어요'));
     expect(button('약 420 kcal로 저장'), findsOneWidget);
     // 저장하지 않고 나가면 묻고, 전 값이 남는다
     await tester.tap(find.byType(BackButton));
@@ -83,8 +86,25 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(findText('넣기'));
     await tester.pumpAndSettle();
-    expect(findText('엄마표 잡채'), findsOneWidget);
+    expect(findText('엄마표 잡채 1'), findsOneWidget);
     expect(button('약 290 kcal로 저장'), findsOneWidget);
+    // 창에서 다 빼면 창이 닫히고 빈 상태로 돌아간다
+    await tap(tester, findText('양 바꾸기'));
+    await tap(tester, find.byTooltip('엄마표 잡채 줄이기'));
+    await tap(tester, find.byTooltip('엄마표 잡채 빼기'));
+    expect(button('저장'), findsOneWidget);
+    expect(findText('양 바꾸기'), findsNothing);
+  });
+
+  testWidgets('음식을 넣어도 목록 자리가 움직이지 않는다 (리뷰 12/28 #1)', (tester) async {
+    await openEntry(tester);
+    final before = tester.getTopLeft(findText('잡곡밥'));
+    await tester.tap(findText('잡곡밥'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(findText('잡곡밥')), before);
+    await tester.tapAt(before + const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(findText('잡곡밥 2'), findsOneWidget);
   });
 
   test('폰에 저장했다 불러와도 남고, 다른 양을 고르거나 되돌리면 지워진다', () async {
