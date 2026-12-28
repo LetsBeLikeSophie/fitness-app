@@ -126,11 +126,14 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               // 다른 탭에는 있으면 고른 부위는 그대로 두고 '전체' 탭으로 가는 길을 먼저 (리뷰 12/12 #1)
               inAll: tab == _allTab ? 0 : _inAll,
               onShowAll: () => setState(() => tab = _allTab),
-              onReset: () => setState(() {
-                    query = '';
-                    part = '전체';
-                    equipment = '전체';
-                  })),
+              // 지울 검색·필터가 없으면 버튼을 숨긴다 (디자인 리뷰 12/28 #5)
+              onReset: query.trim().isEmpty && part == '전체' && equipment == '전체'
+                  ? null
+                  : () => setState(() {
+                        query = '';
+                        part = '전체';
+                        equipment = '전체';
+                      })),
         for (final e in list)
           Material(
             color: selected.contains(e.id) ? AppColors.primarySoft : Colors.transparent,
@@ -413,8 +416,8 @@ class _EmptyExercises extends StatelessWidget {
   final int inAll;
   final VoidCallback? onShowAll;
 
-  /// 칩을 하나씩 되돌리지 않게 한 번에 지운다 (리뷰 11/11 #6)
-  final VoidCallback onReset;
+  /// 칩을 하나씩 되돌리지 않게 한 번에 지운다 (리뷰 11/11 #6). 지울 것이 없으면 null
+  final VoidCallback? onReset;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -426,7 +429,7 @@ class _EmptyExercises extends StatelessWidget {
             Muted("'전체' 탭에는 $inAll개가 있어요", align: TextAlign.center, top: AppSpace.xs),
             AppButton('전체에서 보기', top: AppSpace.s, onPressed: onShowAll),
           ],
-          AppButton('검색·필터 지우기', kind: ButtonKind.soft, top: AppSpace.s, onPressed: onReset),
+          if (onReset != null) AppButton('검색·필터 지우기', kind: ButtonKind.soft, top: AppSpace.s, onPressed: onReset),
         ]),
       );
 }
