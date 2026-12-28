@@ -202,14 +202,18 @@ class _EatenRow extends StatelessWidget {
           IconButton(
             tooltip: food.count <= .5 ? '${food.name} 빼기' : '${food.name} 줄이기',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: Icon(food.count <= .5 ? Icons.close : Icons.remove, color: AppColors.textSub),
+            icon: Icon(food.count <= .5 ? Icons.close : Icons.remove, color: AppColors.textSub, size: scaledIcon(context, 24, max: 40)),
             onPressed: onMinus,
           ),
-          Text(food.countText, style: AppText.bodyStrong),
+          // 1 ↔ 1.5로 바뀌어도 − 버튼이 움직이지 않게 폭을 고정 (디자인 리뷰 12/28 #2)
+          SizedBox(
+            width: MediaQuery.textScalerOf(context).scale(32),
+            child: Text(food.countText, textAlign: TextAlign.center, softWrap: false, style: AppText.bodyStrong),
+          ),
           IconButton(
             tooltip: '${food.name} 늘리기',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(Icons.add, color: AppColors.primaryDark),
+            icon: Icon(Icons.add, color: AppColors.primaryDark, size: scaledIcon(context, 24, max: 40)),
             onPressed: onPlus,
           ),
         ]),

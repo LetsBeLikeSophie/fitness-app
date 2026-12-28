@@ -61,7 +61,10 @@ void main() {
     await tap(tester, findTextContaining('먹었어요 · 직접 입력'));
     await tap(tester, button('직접 입력 · 약 460 kcal'));
     await tap(tester, findText('양 바꾸기'));
+    // 2 → 1.5로 바뀌어도 − 버튼이 제자리 (디자인 리뷰 12/28 #2)
+    final minus = tester.getCenter(find.byTooltip('삶은 달걀 줄이기'));
     await tap(tester, find.byTooltip('삶은 달걀 줄이기'));
+    expect(tester.getCenter(find.byTooltip('삶은 달걀 줄이기')), minus);
     await tap(tester, button('다 골랐어요'));
     expect(button('약 420 kcal로 저장'), findsOneWidget);
     // 저장하지 않고 나가면 묻고, 전 값이 남는다
