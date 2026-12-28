@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// 운동 전용 그림 (사용자 요청 2026-12-28)
 void main() {
-  const own = ['chestpress', 'pecdeck', 'dbfly', 'trxrow', 'shoulderpressm', 'hipabd', 'donkeykick', 'bandpress', 'legraise', 'russiantwist', 'stepjack'];
+  const own = ['chestpress', 'pecdeck', 'dbfly', 'trxrow', 'shoulderpressm', 'hipabd', 'donkeykick', 'bandpress', 'legraise', 'russiantwist', 'stepjack', 'legext', 'dbpress', 'chairdip', 'crunch', 'burpee'];
 
   test('요청한 운동은 다른 운동 그림을 빌려 쓰지 않는다', () {
     for (final id in own) {
@@ -47,10 +47,21 @@ void main() {
     }
   });
 
+  test('버피는 점프한 뒤 쪼그려 앉기를 거쳐 엎드리고, 두 동작이 서 있는 자세로 이어진다', () {
+    final jump = exerciseFigures['burpee']!, down = jump.other!;
+    expect(down.headAt(0), jump.headAt(0));
+    for (var i = 0; i < jump.limbs.length; i++) {
+      expect(down.limbs[i].at(0), jump.limbs[i].at(0));
+      expect(down.limbs[i].at(.5), down.limbs[i].via);
+    }
+    expect(jump.limbs.first.b.first.dy, lessThan(jump.limbs.first.a.first.dy)); // 발이 뜬다
+    expect(down.headAt(.5), down.headVia);
+  });
+
   testWidgets('스텝 잭은 한 번씩 번갈아 반대쪽 다리를 옮기고, 운동이 바뀌어도 그려진다', (tester) async {
     final f = exerciseFigures['stepjack']!;
     expect(f.other!.limbs[2].b.last.dx, lessThan(f.limbs[2].b.last.dx));
-    for (final id in ['stepjack', 'bench', 'stepjack']) {
+    for (final id in ['stepjack', 'bench', 'burpee', 'stepjack']) {
       await tester.pumpWidget(MaterialApp(home: ExerciseFigureView(id)));
       await tester.pump(const Duration(seconds: 3));
       expect(tester.takeException(), isNull);

@@ -35,7 +35,7 @@ class _ExerciseFigureViewState extends State<ExerciseFigureView> with SingleTick
 
   ExerciseFigure? get _figure => exerciseFigures[exerciseById(widget.id)?.figureId ?? widget.id];
 
-  /// 좌우를 번갈아 하는 그림은 한 바퀴에 두 번 움직인다
+  /// 두 동작을 번갈아 하는 그림은 한 바퀴에 두 번 움직인다
   void _setSpeed() => controller.duration = _figure?.other == null ? _once : _once * 2;
 
   @override
@@ -122,7 +122,7 @@ class _FigurePainter extends CustomPainter {
       canvas.drawPath(path, line(AppColors.figureLimb, width));
       if (limb.highlight) canvas.drawPath(path, line(Colors.white, width));
     }
-    canvas.drawCircle(_lerp(fig.head.$1, fig.head.$2), 7.5, Paint()..color = AppColors.figureLimb);
+    canvas.drawCircle(fig.headAt(p), 7.5, Paint()..color = AppColors.figureLimb);
     for (final limb in fig.limbs) {
       if (limb.weight) canvas.drawCircle(limb.at(p).last, 7, line(Colors.white, 3));
     }

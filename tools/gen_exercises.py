@@ -53,7 +53,7 @@ EXTRA = [
  ({'id':'dbrdl','n':'덤벨 루마니안 데드리프트','p':'하체','e':'덤벨'}, 'rdl'),
  ({'id':'bandrow','n':'밴드 로우','p':'등','e':'밴드'}, 'seatedrow'),
  ({'id':'bandfacepull','n':'밴드 페이스 풀','p':'어깨','e':'밴드'}, 'facepull'),
- ({'id':'dbpress','n':'덤벨 숄더 프레스','p':'어깨','e':'덤벨'}, 'ohp'),
+ ({'id':'dbpress','n':'덤벨 숄더 프레스','p':'어깨','e':'덤벨'}, 'dbpress'),
 ]
 INFO.update({
  'bwsquat': ('both','low','quiet',None,'jumpsquat',['무릎'],['발을 어깨너비로 벌리고 팔을 앞으로 뻗어 서요','엉덩이를 뒤로 빼며 3초 동안 천천히 앉아요','허벅지가 바닥과 나란해지면 발바닥으로 밀며 일어서요'],'무릎이 안쪽으로 모이지 않게 하고, 아프면 앉는 깊이를 줄여요.'),
@@ -77,7 +77,7 @@ NEW = [
  ('chestpress','체스트 프레스 머신','가슴','머신','gym','low','quiet',None,'bench',['어깨','손목'],['등을 등받이에 붙이고 손잡이가 가슴 중간 높이에 오게 의자를 맞춰요','가슴에 힘을 주며 손잡이를 앞으로 밀어요','팔이 거의 펴지면 천천히 돌아와요'],'어깨가 앞으로 말리지 않게 가슴을 펴고 해요.','chestpress','compound',1),
  ('pecdeck','펙 덱 플라이','가슴','머신','gym','low','quiet',None,None,['어깨'],['등을 등받이에 붙이고 손잡이를 어깨 높이로 잡아요','팔꿈치를 살짝 굽힌 채 양팔을 가슴 앞으로 모아요','가슴이 늘어나는 느낌이 들 때까지 천천히 벌려요'],'팔을 너무 뒤로 벌리면 어깨에 무리가 가요.','pecdeck','isolation',1),
  ('shoulderpressm','숄더 프레스 머신','어깨','머신','gym','low','quiet',None,'ohp',['어깨'],['손잡이가 어깨 높이에 오게 의자를 맞추고 앉아요','배에 힘을 주고 손잡이를 머리 위로 밀어 올려요','팔이 거의 펴지면 천천히 내려요'],'허리를 등받이에서 떼지 않아요.','shoulderpressm','compound',1),
- ('legext','레그 익스텐션','하체','머신','gym','low','quiet',None,None,['무릎'],['의자에 앉아 발목 앞에 패드를 맞춰요','허벅지 앞쪽에 힘을 주며 무릎을 펴요','끝에서 1초 멈췄다가 천천히 내려요'],'무릎이 아프면 무게를 줄이거나 범위를 줄여요.','legcurl','isolation',1),
+ ('legext','레그 익스텐션','하체','머신','gym','low','quiet',None,None,['무릎'],['의자에 앉아 발목 앞에 패드를 맞춰요','허벅지 앞쪽에 힘을 주며 무릎을 펴요','끝에서 1초 멈췄다가 천천히 내려요'],'무릎이 아프면 무게를 줄이거나 범위를 줄여요.','legext','isolation',1),
  ('hacksquat','핵 스쿼트','하체','머신','gym','low','quiet','legpress',None,['무릎','허리'],['등을 패드에 붙이고 어깨를 받침 아래에 넣어요','발을 어깨너비로 두고 허벅지가 나란해질 때까지 앉아요','발바닥 전체로 밀며 일어서요'],'무릎을 끝까지 잠그지 않아요.','squat','compound',2),
  ('smithsquat','스미스 머신 스쿼트','하체','머신','gym','low','quiet','goblet','squat',['무릎','허리'],['바를 등 위쪽에 얹고 발을 살짝 앞으로 둬요','엉덩이를 뒤로 빼며 허벅지가 나란해질 때까지 앉아요','발바닥으로 밀며 일어서요'],'안전 고리 높이를 먼저 맞춰 두세요.','squat','compound',2),
  ('tbarrow','티바 로우','등','바벨','gym','low','quiet','seatedrow',None,['허리'],['손잡이를 잡고 무릎을 굽혀 상체를 45도 숙여요','팔꿈치를 뒤로 보내며 손잡이를 배 쪽으로 당겨요','등에 힘을 준 채 천천히 내려요'],'허리를 편 자세를 끝까지 지켜요.','row','compound',2),
@@ -91,13 +91,13 @@ NEW = [
  ('sumosquat','덤벨 스모 스쿼트','하체','덤벨','home','low','quiet','bwsquat',None,['무릎'],['발을 어깨너비보다 넓게, 발끝은 바깥으로 두고 덤벨을 다리 사이로 들어요','가슴을 편 채 엉덩이를 뒤로 빼며 앉아요','허벅지 안쪽에 힘을 주며 일어서요'],'무릎이 발끝 방향으로 나가게 해요.','goblet','compound',1),
  ('singlebridge','싱글 레그 브릿지','하체','맨몸','home','low','quiet','bridge','hipthrust',['허리'],['누워서 한쪽 무릎을 세우고 다른 다리는 뻗어요','세운 발로 밀며 엉덩이를 들어 올려요','천천히 내려요. 반대쪽도 해요'],'골반이 한쪽으로 기울지 않게 해요.','bridge','compound',2),
  ('donkeykick','덩키 킥','하체','맨몸','home','low','quiet',None,'singlebridge',[],['네발 자세로 손은 어깨 아래, 무릎은 골반 아래에 둬요','무릎을 굽힌 채 한쪽 다리를 천장 쪽으로 들어요','엉덩이에 힘을 주고 천천히 내려요. 반대쪽도 해요'],'허리를 꺾지 말고 엉덩이 힘으로 들어요.','donkeykick','isolation',1),
- ('chairdip','의자 딥스','삼두','맨몸','home','low','quiet',None,None,['어깨','손목'],['튼튼한 의자 끝에 손을 짚고 엉덩이를 앞으로 빼요','팔꿈치를 뒤로 굽히며 몸을 내려요','팔 뒤쪽 힘으로 밀어 올라와요'],'어깨가 아프면 내려가는 깊이를 줄여요. 바퀴 달린 의자는 쓰지 않아요.','kickback','compound',2),
+ ('chairdip','의자 딥스','삼두','맨몸','home','low','quiet',None,None,['어깨','손목'],['튼튼한 의자 끝에 손을 짚고 엉덩이를 앞으로 빼요','팔꿈치를 뒤로 굽히며 몸을 내려요','팔 뒤쪽 힘으로 밀어 올라와요'],'어깨가 아프면 내려가는 깊이를 줄여요. 바퀴 달린 의자는 쓰지 않아요.','chairdip','compound',2),
  ('dbfly','덤벨 플라이','가슴','덤벨','home','low','quiet',None,None,['어깨'],['바닥이나 벤치에 누워 덤벨을 가슴 위로 들어요','팔꿈치를 살짝 굽힌 채 양팔을 옆으로 천천히 벌려요','가슴을 모으듯 덤벨을 다시 모아요'],'팔을 너무 깊이 내리지 않아요.','dbfly','isolation',1),
  ('hammercurl','해머 컬','이두','덤벨','home','low','quiet',None,None,['손목'],['덤벨을 손바닥이 마주 보게 들고 서요','팔꿈치를 고정한 채 덤벨을 어깨 쪽으로 올려요','천천히 내려요'],'손목을 꺾지 말고 일자로 유지해요.','dbcurl','isolation',1),
  ('bandpulldown','밴드 랫 풀다운','등','밴드','home','low','quiet',None,'pullup',['어깨'],['밴드를 문 위쪽에 고정하고 무릎을 꿇고 앉아요','팔꿈치를 옆구리 쪽으로 당겨 밴드를 가슴 쪽으로 내려요','천천히 팔을 펴요'],'밴드가 단단히 고정됐는지 먼저 확인해요.','lat','compound',1),
  ('bandpress','밴드 체스트 프레스','가슴','밴드','home','low','quiet','pushup',None,['어깨'],['밴드를 등 뒤 기둥에 고정하고 양 끝을 잡아요','가슴 높이에서 팔을 앞으로 밀어 펴요','천천히 돌아와요'],'밴드가 튕기지 않게 천천히 돌아와요.','bandpress','compound',1),
  ('bandpullapart','밴드 풀 어파트','어깨','밴드','home','low','quiet',None,None,[],['밴드를 어깨너비로 잡고 팔을 앞으로 뻗어요','어깨뼈를 모으며 밴드를 양옆으로 벌려요','천천히 돌아와요'],'어깨가 으쓱 올라가지 않게 해요.','facepull','isolation',1),
- ('crunch','크런치','코어','맨몸','home','low','quiet',None,'legraise',['목','허리'],['누워서 무릎을 세우고 손은 가슴 위에 둬요','배에 힘을 주며 어깨를 바닥에서 살짝 들어요','천천히 내려요'],'손으로 목을 당기지 않아요.','deadbug','isolation',1),
+ ('crunch','크런치','코어','맨몸','home','low','quiet',None,'legraise',['목','허리'],['누워서 무릎을 세우고 손은 가슴 위에 둬요','배에 힘을 주며 어깨를 바닥에서 살짝 들어요','천천히 내려요'],'손으로 목을 당기지 않아요.','crunch','isolation',1),
  ('legraise','레그 레이즈','코어','맨몸','home','low','quiet','crunch',None,['허리'],['누워서 양손을 엉덩이 밑에 깔고 다리를 뻗어요','허리를 바닥에 붙인 채 다리를 천장 쪽으로 들어요','바닥에 닿기 전까지 천천히 내려요'],'허리가 뜨면 무릎을 굽혀서 해요.','legraise','isolation',2),
  ('russiantwist','러시안 트위스트','코어','맨몸','home','low','quiet','crunch',None,['허리'],['앉아서 무릎을 세우고 상체를 살짝 뒤로 기울여요','손을 모은 채 몸통을 왼쪽으로 돌려요','오른쪽으로 번갈아 돌려요'],'허리가 아프면 발을 바닥에 댄 채 해요.','russiantwist','isolation',2),
  ('stepjack','스텝 잭','전신','맨몸','home','low','quiet',None,'jumpingjack',[],['발을 모으고 서요','한 발을 옆으로 내딛으며 두 팔을 머리 위로 올려요','돌아와서 반대쪽으로 번갈아 해요'],'점프 없이 하는 점핑 잭이라 층간소음 걱정이 없어요.','stepjack','hold',1),
@@ -209,12 +209,13 @@ def opacity(c):
 
 
 def figure(f):
-    """그림 하나. L의 네 번째 칸 s=둥글게 돌리기, w=끝에 덤벨 / M=움직이는 손잡이·패드 / N=반대쪽 그림"""
+    """그림 하나. L의 네 번째 칸 s=둥글게 돌리기, w=끝에 덤벨, v=거쳐 가는 자세 / H=거쳐 가는 머리 / M=움직이는 손잡이·패드 / N=두 번째 동작"""
     limbs = []
     for a, b, h, *o in f['L']:
         o = o[0] if o else {}
         limbs.append(f'FigLimb({pts(a)}, {pts(b)}, highlight: {"true" if h else "false"}'
-                     + (', swing: true' if o.get('s') else '') + (', weight: true' if o.get('w') else '') + ')')
+                     + (', swing: true' if o.get('s') else '') + (', weight: true' if o.get('w') else '')
+                     + (f", via: {pts(o['v'])}" if o.get('v') else '') + ')')
     props = ', '.join(f'({pt(a)}, {pt(b)})' for a, b in f['P'])
     cables = ', '.join(f'({pt(a[:2])}, {pt(a[2:])}, {pt(b[2:])})' for a, b in f['X'])
     lines = ', '.join(f"FigLine({pt([l['x1'], l['y1']])}, {pt([l['x2'], l['y2']])}, {num(l['w'])}, {opacity(l['c'])})" for l in f['S']['lines'])
@@ -222,7 +223,7 @@ def figure(f):
     bars = ', '.join(f'({pt(a[0])}, {pt(a[1])}, {pt(b[0])}, {pt(b[1])})' for a, b in f.get('M', []))
     return (f"ExerciseFigure(head: ({pt(f['h'][0])}, {pt(f['h'][1])}), limbs: [{', '.join(limbs)}], props: [{props}], "
             f"cables: [{cables}], staticLines: [{lines}], anchors: [{circles}]"
-            + (f', bars: [{bars}]' if bars else '') + (f", other: {figure(f['N'])}" if f.get('N') else '') + ')')
+            + (f', bars: [{bars}]' if bars else '') + (f", headVia: {pt(f['H'])}" if f.get('H') else '') + (f", other: {figure(f['N'])}" if f.get('N') else '') + ')')
 
 
 for k, f in FIG.items():

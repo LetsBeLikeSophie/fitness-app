@@ -77,9 +77,15 @@ class ExerciseFigure {
     this.anchors = const [],
     this.bars = const [],
     this.other,
+    this.headVia,
   });
 
   final (Offset, Offset) head;
+
+  /// A와 B 사이에 거쳐 가는 자세의 머리 위치 (버피: 쪼그려 앉기). [FigLimb.via]와 함께 쓴다
+  final Offset? headVia;
+
+  Offset headAt(double p) => _through(head.$1, headVia, head.$2, p);
   final List<FigLimb> limbs;
 
   /// 덤벨·바벨 (원)
@@ -97,12 +103,18 @@ class ExerciseFigure {
   /// 몸과 함께 움직이는 손잡이·패드: (A 자세 시작, 끝, B 자세 시작, 끝)
   final List<(Offset, Offset, Offset, Offset)> bars;
 
-  /// 좌우를 번갈아 하는 운동의 반대쪽 그림. 한 번씩 번갈아 보여 준다 (스텝 잭)
+  /// 이어서 보여 줄 두 번째 동작. 한 번씩 번갈아 보여 준다 (스텝 잭: 반대쪽 다리, 버피: 엎드리기)
   final ExerciseFigure? other;
 }
 
+/// [via]가 있으면 절반까지는 그 자리로, 그 뒤에는 [b]로 간다
+Offset _through(Offset a, Offset? via, Offset b, double p) {
+  if (via == null) return Offset.lerp(a, b, p)!;
+  return p < .5 ? Offset.lerp(a, via, p * 2)! : Offset.lerp(via, b, p * 2 - 1)!;
+}
+
 class FigLimb {
-  const FigLimb(this.a, this.b, {required this.highlight, this.swing = false, this.weight = false});
+  const FigLimb(this.a, this.b, {required this.highlight, this.swing = false, this.weight = false, this.via});
   final List<Offset> a;
   final List<Offset> b;
 
@@ -112,12 +124,15 @@ class FigLimb {
   /// 관절을 중심으로 둥글게 돌린다. 크게 도는 팔다리가 중간에 짧아 보이지 않게
   final bool swing;
 
-  /// 끝(손)에 덤벨을 든다
+  /// 끝(손)에 덤벨을 든다. 발끝에 쓰면 머신의 둥근 패드
   final bool weight;
+
+  /// A와 B 사이에 거쳐 가는 자세
+  final List<Offset>? via;
 
   /// 자세 A(0)와 B(1) 사이 [p]에서의 관절 위치
   List<Offset> at(double p) {
-    if (!swing) return [for (var i = 0; i < a.length; i++) Offset.lerp(a[i], b[i], p)!];
+    if (!swing) return [for (var i = 0; i < a.length; i++) _through(a[i], via?[i], b[i], p)];
     final points = [Offset.lerp(a.first, b.first, p)!];
     for (var i = 1; i < a.length; i++) {
       final from = a[i] - a[i - 1], to = b[i] - b[i - 1];
