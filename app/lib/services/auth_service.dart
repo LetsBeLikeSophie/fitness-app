@@ -56,9 +56,15 @@ class AuthService {
   /// 이메일은 공개된 코드에 넣지 않는다. 표시하는 방법은 CLAUDE.md의 Supabase 항목
   static bool _isTrainer(User user) => user.appMetadata['role'] == 'trainer';
 
+  /// 지금 로그인한 계정이 선생님인지. 회원 화면으로 보는 중에도 true
+  static bool get isTrainerAccount => _user != null && _isTrainer(_user!);
+
   /// 이미 들어와 있는 화면을 계정에 맞춘다. PT 코드를 연결한 회원('member')은 그대로 둔다
   static void _applyRole(User user) {
-    if (demo.isGuest || _isTrainer(user) == (demo.role == 'trainer')) return;
+    if (demo.isGuest) return;
+    if (!_isTrainer(user)) demo.trainerSeesMember = false;
+    // 선생님이 회원 화면으로 보는 중이면 그대로 둔다
+    if (demo.trainerSeesMember || _isTrainer(user) == (demo.role == 'trainer')) return;
     demo.role = _isTrainer(user) ? 'trainer' : 'user';
     demo.tab = 0;
   }
@@ -89,6 +95,7 @@ class AuthService {
     if (session == null && event == AuthChangeEvent.initialSession && !demo.isGuest) {
       demo.update(() {
         demo.role = 'guest';
+        demo.trainerSeesMember = false;
         demo.tab = 0;
       });
       demoNavigatorKey.currentState?.pushNamedAndRemoveUntil(Routes.main, (_) => false);
@@ -181,6 +188,7 @@ class AuthService {
     final nav = demoNavigatorKey.currentState;
     demo.update(() {
       demo.role = 'guest';
+      demo.trainerSeesMember = false;
       demo.consented = false;
     });
     if (nav == null) return;
@@ -282,6 +290,7 @@ class AuthService {
     final provider = {'kakao': '카카오', 'google': '구글', 'apple': 'Apple'}[user.appMetadata['provider']];
     demo.update(() {
       demo.role = _isTrainer(user) ? 'trainer' : 'user';
+      demo.trainerSeesMember = false;
       demo.entered = true;
       // 이 폰에서 이미 동의한 계정이면 다시 묻지 않는다 (결정 d1111-3).
       // 다른 폰·브라우저에서 동의한 계정도 계정에 남은 기록으로 알아본다 (상사 의견 12/11)

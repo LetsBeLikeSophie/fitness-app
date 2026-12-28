@@ -96,4 +96,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('안녕하세요, 선생님'), findsOneWidget);
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('선생님 계정은 내 정보에서 회원 화면으로 바꿔 보고 돌아온다 (글씨 $scale배)', (tester) async {
+      await open(tester);
+      tester.view.physicalSize = const Size(390, 860);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      AuthService.onAuthChange(AuthChangeEvent.signedIn, _session(trainer: true));
+      await tester.pumpAndSettle();
+
+      Future<void> pick(String name) async {
+        demo.update(() => demo.tab = 4);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(findText(name).last);
+        await tester.tap(findText(name).last);
+        await tester.pumpAndSettle();
+      }
+
+      await pick('일반 회원');
+      expect(demo.role, 'user');
+      expect(demo.tab, 0);
+      expect(findText('안녕하세요, 현철님'), findsOneWidget);
+
+      // 새로고침하거나 로그인이 갱신돼도 보던 화면 그대로
+      await demo.save();
+      demo.trainerSeesMember = false;
+      await demo.load();
+      expect(demo.trainerSeesMember, isTrue);
+      AuthService.onAuthChange(AuthChangeEvent.initialSession, _session(trainer: true));
+      AuthService.onAuthChange(AuthChangeEvent.tokenRefreshed, _session(trainer: true));
+      await tester.pumpAndSettle();
+      expect(demo.role, 'user');
+
+      await pick('PT 회원');
+      expect(demo.role, 'member');
+      await pick('선생님');
+      expect(demo.role, 'trainer');
+      expect(demo.trainerSeesMember, isFalse);
+      expect(findText('안녕하세요, 선생님'), findsOneWidget);
+    });
+  }
+
+  testWidgets('다른 회원의 내 정보에는 화면 바꿔 보기가 없고, 선생님 표시를 빼면 회원으로 남는다', (tester) async {
+    await open(tester);
+    AuthService.onAuthChange(AuthChangeEvent.signedIn, _session());
+    demo.update(() => demo.tab = 4);
+    await tester.pumpAndSettle();
+    expect(findText('내 정보'), findsWidgets);
+    expect(findText('화면 바꿔 보기'), findsNothing);
+    demo.trainerSeesMember = true;
+    AuthService.onAuthChange(AuthChangeEvent.tokenRefreshed, _session());
+    await tester.pumpAndSettle();
+    expect(demo.trainerSeesMember, isFalse);
+    expect(demo.role, 'user');
+  });
 }

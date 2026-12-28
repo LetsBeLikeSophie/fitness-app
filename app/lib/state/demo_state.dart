@@ -55,6 +55,9 @@ class DemoState extends ChangeNotifier {
   /// guest(비회원) / user(일반) / member(PT 회원) / trainer(선생님)
   String role = 'guest';
 
+  /// 선생님 계정이 회원 화면으로 보는 중인지. 앱을 다시 열어도 이어진다 (사용자 요청 2026-12-29)
+  bool trainerSeesMember = false;
+
   /// 시작 화면을 지나 앱 안(하단 탭)에 들어왔는지. 다시 열 때 바로 탭으로 간다.
   bool entered = false;
   int tab = 0;
@@ -770,6 +773,7 @@ class DemoState extends ChangeNotifier {
   /// 동의도 처음으로 돌린다 (리뷰 11/05 #4). 데모 바로 역할을 바꾸는 건 switchRole
   void logout() {
     consented = false;
+    trainerSeesMember = false;
     consentedAt = null;
     ptEnded = false; // 다음 사람에게 앞사람 일지가 보이지 않게 (리뷰 11/07 #1)
     resetPt();
@@ -837,6 +841,12 @@ class DemoState extends ChangeNotifier {
     switchRole('guest');
   }
 
+  /// 선생님 계정이 '화면 바꿔 보기'에서 고른다. 회원 화면은 예시 식단·루틴으로 채워진다
+  void viewAs(String newRole) {
+    trainerSeesMember = newRole != 'trainer';
+    switchRole(newRole);
+  }
+
   void switchRole(String newRole) {
     role = newRole;
     // 로그아웃하면 실제 로그인도 끊는다
@@ -868,6 +878,7 @@ class DemoState extends ChangeNotifier {
     final p = await SharedPreferences.getInstance();
     await p.setString('role', role);
     await p.setBool('entered', entered);
+    await p.setBool('trainerSeesMember', trainerSeesMember);
     await p.setBool('consented', consented);
     if (consentedAt == null) {
       await p.remove('consentedAt');
@@ -1100,6 +1111,7 @@ class DemoState extends ChangeNotifier {
     final p = await SharedPreferences.getInstance();
     role = p.getString('role') ?? role;
     entered = p.getBool('entered') ?? entered;
+    trainerSeesMember = p.getBool('trainerSeesMember') ?? false;
     consented = p.getBool('consented') ?? consented;
     consentedAt = DateTime.tryParse(p.getString('consentedAt') ?? '');
     planOutdated = p.getBool('planOutdated') ?? planOutdated;

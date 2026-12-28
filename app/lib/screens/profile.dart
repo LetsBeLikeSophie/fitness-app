@@ -27,6 +27,7 @@ class ProfileTab extends StatelessWidget {
           : role == 'member'
               ? 'PT 회원 · 담당 선생님 연결됨'
               : '일반 회원'),
+      if (AuthService.isTrainerAccount) _ViewSwitch(),
       // 선생님 계정에는 회원용 항목을 숨기고 회원 관리·초대 코드·알림만 (결정 d1103-4)
       if (role != 'trainer') ...[
         // PT 회원은 무료. PT가 끝나면 유예 기간이 끝나는 날을 알린다 (사용자 결정 2026-11-19)
@@ -176,6 +177,27 @@ class ProfileTab extends StatelessWidget {
       _AccountDangerRows(),
     ]);
   }
+}
+
+/// 선생님 계정에만 보인다: 회원에게 어떻게 보이는지 바꿔 본다 (사용자 요청 2026-12-29).
+/// 홈 맨 위는 비워 두기로 해서(상사 의견 12/21) 내 정보 맨 위에 둔다
+class _ViewSwitch extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => AppCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('화면 바꿔 보기', style: AppText.bodyStrong),
+          const Muted('선생님 계정에만 보여요. 회원 화면은 예시로 채워져 있어요.', bottom: AppSpace.xs),
+          ChipWrap([
+            for (final (role, name) in const [('trainer', '선생님'), ('user', '일반 회원'), ('member', 'PT 회원')])
+              SelectChip(name, selected: demo.role == role, onSelected: (_) {
+                if (demo.role == role) return;
+                demo.viewAs(role);
+                final nav = demoNavigatorKey.currentContext;
+                if (nav != null) toast(nav, '$name 화면이에요. 내 정보에서 다시 바꿀 수 있어요');
+              }),
+          ]),
+        ]),
+      );
 }
 
 /// 둘러보기(로그인 전) 내 정보: 로그인하면 쓸 수 있는 것과 조건 수정 (디자인 리뷰 12/02 #4)
