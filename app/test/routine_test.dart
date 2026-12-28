@@ -76,6 +76,7 @@ void main() {
       homeGear: const [], quiet: true, painAreas: [], minutes: '30분');
     expect(day.items, isEmpty);
     expect(day.removed, 2);
+    expect(day.tooHard, 0);
   });
 
   test('모든 종목에 설명 3단계와 주의할 점, 그림이 있다', () {

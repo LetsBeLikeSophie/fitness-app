@@ -50,6 +50,15 @@ void main() {
     }
   });
 
+  test('초보에게 어려워서 뺀 운동은 조건 때문에 뺀 것과 따로 센다 (리뷰 12/28 #2)', () {
+    final week = demoWeek(
+        place: '헬스장', homeGear: const [], noise: '예', minutes: '60분', painAreas: const [], daysPerWeek: '5일', currentIntensity: '안 함');
+    expect(week.map((d) => d.tooHard).reduce((a, b) => a + b), greaterThan(0));
+    for (final d in week) {
+      expect(d.removed, d.tooHard, reason: d.title);
+    }
+  });
+
   test('아픈 데가 없으면 바꾼 운동도 없다', () {
     for (final d in demoWeek(place: '둘 다', homeGear: const [], noise: '예', minutes: '45분', painAreas: const [], daysPerWeek: '6일')) {
       expect(d.swapped, 0);

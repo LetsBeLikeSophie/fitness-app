@@ -140,8 +140,10 @@ class _WorkoutTabState extends State<WorkoutTab> {
           final items = [...day.items, if (isToday) ..._addedAsExercises(rule)];
           return Muted('총 ${items.length}개 · 약 ${estimateMinutes(items, rule)}분');
         }),
-      if (day.removed > 0)
-        Muted('내 조건(${demo.place == '헬스장' ? '아픈 부위' : '장소·장비·소음·아픈 부위'})에 맞지 않는 운동 ${day.removed}개를 뺐어요.'),
+      // 뺀 이유를 나눠 알린다. 고른 적 없는 아픈 부위 이야기로 보이지 않게 (리뷰 12/28 #2)
+      if (day.tooHard > 0) Muted('아직 어려운 운동 ${day.tooHard}개를 뺐어요.'),
+      if (day.removed > day.tooHard)
+        Muted('내 조건(${demo.place == '헬스장' ? '아픈 부위' : '장소·장비·소음·아픈 부위'})에 맞지 않는 운동 ${day.removed - day.tooHard}개를 뺐어요.'),
       if (day.swapped > 0) Muted('아픈 부위에 무리가 가는 운동 대신 다른 운동 ${day.swapped}개를 넣었어요.'),
       if (demo.beforeStart(weekday))
         AppCard(child: WordText('시작하기 전이에요. 첫 운동일은 ${dayLabels[demo.planStartedOn!.weekday - 1]}요일이에요.'))

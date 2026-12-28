@@ -85,15 +85,18 @@ class Exercise {
 }
 
 class WorkoutDay {
-  const WorkoutDay(this.title, this.items, {this.atHome = false, this.removed = 0, this.substitutes = const {}});
+  const WorkoutDay(this.title, this.items, {this.atHome = false, this.removed = 0, this.tooHard = 0, this.substitutes = const {}});
   final String title;
   final List<Exercise> items;
 
   /// 집에서 하는 날인지 (장소 '둘 다'면 헬스장 날과 집 날이 섞인다)
   final bool atHome;
 
-  /// 조건(장소·장비·소음·통증)에 맞지 않아 뺀 종목 수
+  /// 뺀 종목 수: 조건(장소·장비·소음·통증)에 맞지 않거나 아직 어려운 것
   final int removed;
+
+  /// [removed] 중 조건은 맞는데 초보에게 어려워서 뺀 수 (리뷰 12/28 #2)
+  final int tooHard;
 
   /// 아픈 부위 때문에 뺀 자리에 대신 넣은 운동 이름 (사용자 결정 2026-12-28)
   final Set<String> substitutes;

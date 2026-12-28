@@ -57,13 +57,16 @@ WorkoutDay enforceConditions(
   required String minutes,
   bool beginner = false,
 }) {
-  final kept = [
-    for (final x in day.items)
-      if (exerciseByName(x.name) case final info?)
-        if (exerciseAllowed(info, atHome: day.atHome, homeGear: homeGear, quiet: quiet, painAreas: painAreas, beginner: beginner)) x,
-  ];
+  bool fits(Exercise x, {required bool beginner}) {
+    final info = exerciseByName(x.name);
+    return info != null && exerciseAllowed(info, atHome: day.atHome, homeGear: homeGear, quiet: quiet, painAreas: painAreas, beginner: beginner);
+  }
+
+  final kept = [for (final x in day.items) if (fits(x, beginner: beginner)) x];
+  // 화면에 실제 이유를 적으려고 '어려워서 뺀 것'을 따로 센다 (리뷰 12/28 #2)
+  final tooHard = day.items.where((x) => !fits(x, beginner: beginner) && fits(x, beginner: false)).length;
   final trimmed = kept.take(maxExercisesFor(minutes)).toList();
-  return WorkoutDay(day.title, trimmed, atHome: day.atHome, removed: day.items.length - kept.length, substitutes: day.substitutes);
+  return WorkoutDay(day.title, trimmed, atHome: day.atHome, removed: day.items.length - kept.length, tooHard: tooHard, substitutes: day.substitutes);
 }
 
 /// 일주일 중 운동하는 요일 (0=월 … 6=일). 쉬는 날이 몰리지 않게 띄운다.
