@@ -93,10 +93,11 @@ class _WorkoutTabState extends State<WorkoutTab> {
             ]));
       }
     }
-    demo.session ??= WorkoutSession([
+    // 세트를 안 누르고 뒤로 나와도 버튼이 '이어서 하기'로 바뀌어 있게 알린다 (디자인 리뷰 12/28 #3)
+    demo.update(() => demo.session ??= WorkoutSession([
       for (final x in [...day.items, ..._addedAsExercises(rule)])
         SessionExercise(x.name, x.amount, x.sets)..prefillKg(demo.lastWeights[x.name] ?? ''),
-    ], atHome: day.atHome);
+    ], atHome: day.atHome));
     Navigator.pushNamed(context, Routes.session);
   }
 
