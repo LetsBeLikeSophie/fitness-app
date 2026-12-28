@@ -46,7 +46,9 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     // 운동 진행 화면에 있는 동안만 화면이 꺼지지 않게 (결정 d1028-screen-awake)
     WakelockPlus.enable().catchError((_) {});
     // 아픈 부위를 골랐으면 운동을 시작할 때 토스트로 한 번 알린다 (사용자 결정 2026-12-28)
-    if (demo.painAreas.isNotEmpty && demo.session != null) {
+    if (demo.painAreas.isNotEmpty && demo.session?.painTold == false) {
+      demo.session!.painTold = true;
+      demo.saveWorkout();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) toast(context, painToast(demo.painAreas));
       });

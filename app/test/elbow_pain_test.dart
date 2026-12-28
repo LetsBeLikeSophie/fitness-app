@@ -61,6 +61,19 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('같은 운동에 다시 들어오면 토스트가 또 뜨지 않는다. 앱을 다시 켜도 (디자인 리뷰 12/28 #4)', (tester) async {
+    await openSession(tester, ['어깨'], ['데드버그']);
+    expect(find.byType(SnackBar), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    for (final s in [demo.session!, WorkoutSession.fromJson(demo.session!.toJson())!]) {
+      demo.session = s;
+      await tester.pumpWidget(MaterialApp(home: WorkoutSessionScreen()));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(SnackBar), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('직접 넣은 운동이 아픈 부위와 겹치면 경고 상자도 보인다', (tester) async {
     await openSession(tester, ['팔꿈치'], ['덤벨 컬']);
     expect(findTextContaining('팔꿈치 통증이 있으면 이 운동은 피하는 게 좋아요'), findsOneWidget);

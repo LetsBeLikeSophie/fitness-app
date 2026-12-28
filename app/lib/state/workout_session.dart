@@ -84,9 +84,13 @@ class WorkoutSession {
   final bool atHome;
   final DateTime startedAt;
 
+  /// 아픈 부위 토스트를 이미 띄웠는지. 나갔다 다시 들어올 때마다 뜨지 않게 (디자인 리뷰 12/28 #4)
+  bool painTold = false;
+
   Map<String, Object?> toJson() => {
         'atHome': atHome,
         'startedAt': startedAt.toIso8601String(),
+        'painTold': painTold,
         'items': [
           for (final x in items)
             {
@@ -116,7 +120,8 @@ class WorkoutSession {
             ]),
       ];
       if (items.isEmpty) return null;
-      return WorkoutSession(items, atHome: m['atHome'] as bool, startedAt: DateTime.parse(m['startedAt'] as String));
+      return WorkoutSession(items, atHome: m['atHome'] as bool, startedAt: DateTime.parse(m['startedAt'] as String))
+        ..painTold = m['painTold'] as bool? ?? true;
     } catch (_) {
       return null;
     }
