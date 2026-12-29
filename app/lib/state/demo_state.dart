@@ -1338,7 +1338,7 @@ class DemoState extends ChangeNotifier {
     extraWorkoutDays
       ..clear()
       ..addAll(p.getStringList('extraWorkoutDays') ?? const []);
-    mealDays
+    mealRecordDays
       ..clear()
       ..addAll(p.getStringList('mealRecordDays') ?? const []);
     // 바로 위에서 쉬기 모드가 끝나며 더한 날이 있을 수 있어 비우지 않는다
