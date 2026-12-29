@@ -185,7 +185,7 @@ void main() {
     expect(findText('종목 2'), findsOneWidget);
     await pick(tester);
     await tap(tester, findTextContaining('회원님께 보내기'));
-    expect(findText('2번째 줄의 횟수를 적어 주세요'), findsOneWidget);
+    expect(findText('2번 종목의 횟수를 적어 주세요'), findsOneWidget);
     await tester.enterText(field('횟수').last, '10');
     await tester.pumpAndSettle();
     await tap(tester, findTextContaining('회원님께 보내기'));

@@ -94,7 +94,7 @@ void main() {
     expect(findText("메모에는 '이도현'님이라고 적혀 있어요"), findsOneWidget);
     expect(findText("'오늘 컨디션 좋음'"), findsOneWidget);
     await tap(tester, findText('김지아 회원님께 보내기'));
-    expect(findText('2번째 줄의 횟수를 적어 주세요'), findsOneWidget);
+    expect(findText('2번 종목의 횟수를 적어 주세요'), findsOneWidget);
     expect(demo.sentLogs['김지아'], isNull);
     // 다시 정리하면 되돌릴 수 있고, 메모는 남아 있다
     await tester.scrollUntilVisible(findText('메모 고치기'), -200, scrollable: page.first);
@@ -141,10 +141,10 @@ void main() {
     await tester.enterText(field('오늘 한 운동'), '스쿼트 20키로 10개\n벤치프레스 20키로 10개 + 덤벨컬 5키로 10개');
     await tester.pumpAndSettle();
     await tap(tester, findText('종목으로 정리하기'));
-    final bench = find.ancestor(of: findText('2. 벤치프레스'), matching: find.byType(LogRowCard));
+    final bench = find.ancestor(of: findText('2-1. 벤치프레스'), matching: find.byType(LogRowCard));
     await tap(tester, find.descendant(of: bench, matching: findText('고치기')));
-    await tester.scrollUntilVisible(findText('종목 2 · 슈퍼세트'), -100, scrollable: page.first);
-    expect(findText('종목 2 · 슈퍼세트'), findsOneWidget);
+    await tester.scrollUntilVisible(findText('종목 2-1 · 슈퍼세트'), -100, scrollable: page.first);
+    expect(findText('종목 2-1 · 슈퍼세트'), findsOneWidget);
     await tap(tester, findText('빼기'));
     await tap(tester, findText('김지아 회원님께 보내기'));
     expect(demo.sentLogs['김지아']!.single.items.map((x) => (x.name, x.linked)), [('스쿼트', false), ('덤벨 컬', false)]);
