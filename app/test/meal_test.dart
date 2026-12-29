@@ -188,7 +188,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(demo.mealPostedToday, isFalse);
     await tap(tester, findText('먹었어요').first);
-    // 먹은 양을 고르면 체크된다 (결정 d1112-2)
+    // 한 번 누르면 바로 '다 먹음'. 다시 누르면 양을 고친다 (결정 d1112-2)
+    expect(demo.eatenAmount(demo.eatenMeals.first), '다 먹음');
+    await tap(tester, findText('먹었어요 · 다 먹음').first);
     await tap(tester, findTextContaining('조금 · 약'));
     expect(demo.eatenMeals, isNotEmpty);
     expect(demo.eatenAmount(demo.eatenMeals.first), '조금');

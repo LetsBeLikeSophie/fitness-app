@@ -218,7 +218,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
               : '운동 완료는 오늘(${dayLabels[demo.todayIndex]}) 루틴에서만 누를 수 있어요.'),
         ),
       const Disclaimer(),
-      ])),
+      ]))),
       if (showStart)
         BottomActionBar(
           child: AppButton(
