@@ -191,6 +191,8 @@ class _BadgeGrid extends StatelessWidget {
     final (name, now, goal) = badge;
     final earned = now >= goal;
     return Semantics(
+      // 세 배지가 한 덩어리로 읽히지 않게
+      container: true,
       label: earned ? '$name 배지, 받았어요' : '$name 배지, $goal 중 $now',
       excludeSemantics: true,
       child: Padding(
