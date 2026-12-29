@@ -112,7 +112,7 @@ class LogRowCard extends StatelessWidget {
           minLines: 1,
           maxLines: null,
           keyboardType: TextInputType.multiline,
-          decoration: const InputDecoration(labelText: '자세 설명', hintText: '안 적어도 괜찮아요'),
+          decoration: const InputDecoration(labelText: '자세 설명', hintText: '안 적어도 괜찮아요', floatingLabelBehavior: FloatingLabelBehavior.always),
           onChanged: (v) => _set(() => r.desc = v),
         ),
         for (var j = 0; j < r.videos.length; j++)
@@ -148,7 +148,7 @@ class LogRowCard extends StatelessWidget {
     final r = row;
     // 휴대폰에서 숫자 자판이 뜨게 공용 숫자 칸으로 (디자인 리뷰 11/01 #2)
     final weight = NumField(
-        key: ValueKey(('kg', l, l.bar)), label: l.bar ? '빈 바' : '무게', suffix: 'kg', hint: '60', enabled: !l.bar, value: l.bar ? '' : l.kg, onChanged: (v) => _set(() => l.kg = v));
+        key: ValueKey(('kg', l, l.bar)), label: l.bar ? '빈 바' : '무게', suffix: l.bar ? null : 'kg', hint: '60', enabled: !l.bar, value: l.bar ? '' : l.kg, onChanged: (v) => _set(() => l.kg = v));
     final reps = NumField(
         key: ValueKey(('reps', l, r.isHold)), label: r.isHold ? '시간(초)' : '횟수', hint: r.isHold ? '30' : '8', decimal: false, value: l.reps, onChanged: (v) => _set(() => l.reps = v));
     final sets = NumField(key: ValueKey(('sets', l)), label: '세트', hint: '4', decimal: false, value: l.sets, onChanged: (v) => _set(() => l.sets = v));

@@ -467,7 +467,9 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
         maxLines: null,
         keyboardType: TextInputType.multiline,
         decoration: const InputDecoration(
-            labelText: '코멘트', hintText: '자세, 다음 목표 등\n길게 써도 괜찮아요', hintMaxLines: 3, alignLabelWithHint: true),
+            labelText: '코멘트', hintText: '자세, 다음 목표 등\n길게 써도 괜찮아요', hintMaxLines: 3,
+            // 누르기 전에도 예시가 보이게 (디자인 리뷰 12/29 #6)
+            floatingLabelBehavior: FloatingLabelBehavior.always, alignLabelWithHint: true),
         onChanged: (v) => setState(() => comment = v),
       ),
       const SizedBox(height: AppSpace.m),
