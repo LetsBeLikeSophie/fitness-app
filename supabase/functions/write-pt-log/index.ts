@@ -2,7 +2,7 @@
 // 선생님 계정만 부를 수 있다. 회원 이름은 받지 않고, 받은 내용과 답은 로그에 남기지 않는다.
 import Anthropic from 'npm:@anthropic-ai/sdk@1';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { type Item, parseItems, problemsOf, systemPrompt, userPrompt } from './rules.ts';
+import { cueMap, type Item, parseItems, problemsOf, systemPrompt, userPrompt } from './rules.ts';
 
 // 사용자가 고른 모델 (2026-12-02). 서버 비밀 값 PT_LOG_MODEL로 바꿔 견줄 수 있다
 const MODEL = Deno.env.get('PT_LOG_MODEL') ?? 'claude-haiku-5-5';
@@ -66,16 +66,18 @@ Deno.serve(async (req: Request) => {
   if (!apiKey) return reply(503, { error: 'no_key' });
 
   const { data: styles } = await admin.from('ai_style_examples').select('body').eq('kind', 'log').order('id').limit(3);
+  const { data: cueRows } = await admin.from('ai_style_examples').select('body').eq('kind', 'cue');
+  const cues = cueMap((cueRows ?? []).map((x) => x.body as string));
   const system = systemPrompt((styles ?? []).map((x) => x.body as string));
   const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 60_000 });
   try {
-    const out = await write(client, system, userPrompt(items));
+    const out = await write(client, system, userPrompt(items, cues));
     // 규칙에 안 맞는 종목만 한 번 다시 쓴다
     const bad = items.filter((x) => problemsOf(out.get(x.id) ?? '').length > 0);
     if (bad.length > 0) {
       const why = bad.map((x) => `id ${x.id}: ${problemsOf(out.get(x.id) ?? '').join(', ')}`).join('\n');
       try {
-        const again = await write(client, system, `${userPrompt(bad)}\n\n앞서 쓴 글이 규칙에 맞지 않았어요. 고쳐서 다시 써 주세요.\n${why}`);
+        const again = await write(client, system, `${userPrompt(bad, cues)}\n\n앞서 쓴 글이 규칙에 맞지 않았어요. 고쳐서 다시 써 주세요.\n${why}`);
         for (const x of bad) {
           const next = again.get(x.id);
           if (next && problemsOf(next).length <= problemsOf(out.get(x.id) ?? '').length) out.set(x.id, next);
