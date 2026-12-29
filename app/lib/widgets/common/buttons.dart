@@ -274,7 +274,7 @@ class ChipWrap extends StatelessWidget {
 }
 
 /// 옆으로 밀어 전날·다음 날로 옮긴다. 요일 칩을 정확히 누르지 않아도 되게
-class DaySwipe extends StatelessWidget {
+class DaySwipe extends StatefulWidget {
   const DaySwipe({super.key, required this.day, required this.onChanged, required this.child, this.count = 7});
 
   /// 넘길 수 있는 칸 수. 운동 진행에서는 종목 수
@@ -284,15 +284,25 @@ class DaySwipe extends StatelessWidget {
   final Widget child;
 
   @override
+  State<DaySwipe> createState() => _DaySwipeState();
+}
+
+class _DaySwipeState extends State<DaySwipe> {
+  double _moved = 0;
+
+  @override
   Widget build(BuildContext context) => GestureDetector(
+        onHorizontalDragStart: (_) => _moved = 0,
+        onHorizontalDragUpdate: (d) => _moved += d.delta.dx,
         onHorizontalDragEnd: (d) {
           final v = d.primaryVelocity ?? 0;
-          // 세로로 스크롤하다 살짝 비낀 것은 넘기지 않는다
-          if (v.abs() < 300) return;
-          final next = day + (v < 0 ? 1 : -1);
-          if (next >= 0 && next < count) onChanged(next);
+          // 빠르게 튕기거나, 천천히라도 충분히 밀면 넘긴다. 세로로 스크롤하다 살짝 비낀 것은 넘기지 않는다
+          final by = v.abs() >= 300 ? v : (_moved.abs() >= 80 ? _moved : 0);
+          if (by == 0) return;
+          final next = widget.day + (by < 0 ? 1 : -1);
+          if (next >= 0 && next < widget.count) widget.onChanged(next);
         },
-        child: child,
+        child: widget.child,
       );
 }
 

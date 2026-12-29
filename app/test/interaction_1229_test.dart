@@ -34,6 +34,13 @@ void main() {
     await tester.fling(findText('벤치프레스'), const Offset(-250, 0), 1200);
     await tester.pumpAndSettle();
     expect(findText('랫 풀다운'), findsOneWidget);
+    // 천천히 밀어도 넘어간다
+    await tester.timedDrag(findText('랫 풀다운'), const Offset(150, 0), const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(findText('벤치프레스'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp('^2번째 랫 풀다운')));
+    await tester.pumpAndSettle();
+    expect(findText('랫 풀다운'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(RegExp('^1번째 벤치프레스')));
     await tester.pumpAndSettle();
     expect(findText('벤치프레스'), findsOneWidget);
