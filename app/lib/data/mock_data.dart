@@ -376,41 +376,42 @@ class WorkoutLog {
   final bool edited;
 }
 
-const workoutLogs = [
+/// 예시 일지. 날짜는 앱을 연 날에서 거꾸로 센다 (리뷰 12/29 #3)
+final workoutLogs = [
   WorkoutLog(
-    '10월 6일',
+    _daysAgo(6),
     '하체',
-    [
+    const [
       LogItem('바벨 스쿼트', '60kg', '8개', 4),
       LogItem('루마니안 데드리프트', '50kg', '10개', 3),
       LogItem('레그 프레스', '100kg', '12개', 3),
       LogItem('TRX 로우 (직접 추가)', '체중', '12개', 3),
     ],
-    [LogVideo('바벨 스쿼트 영상 · 0:12', 23), LogVideo('루마니안 데드리프트 영상 · 0:09', 23)],
+    const [LogVideo('바벨 스쿼트 영상 · 0:12', 23), LogVideo('루마니안 데드리프트 영상 · 0:09', 23)],
     '스쿼트 자세가 안정됐어요. 올라올 때 무릎이 안쪽으로 모이지 않게만 신경 써 주세요.',
     '참 잘했어요',
   ),
   WorkoutLog(
-    '10월 3일',
+    _daysAgo(9),
     '가슴 · 삼두',
-    [
+    const [
       LogItem('벤치프레스', '45kg', '8개', 4),
       LogItem('인클라인 덤벨 프레스', '16kg', '10개', 3),
       LogItem('트라이셉스 푸시다운', '20kg', '12개', 3),
     ],
-    [LogVideo('벤치프레스 영상 · 0:14', 20)],
+    const [LogVideo('벤치프레스 영상 · 0:14', 20)],
     '벤치프레스 무게를 2.5kg 올려도 좋아요. 어깨가 말리지 않게 가슴을 열어 주세요.',
     '꾸준해요',
   ),
   WorkoutLog(
-    '9월 30일',
+    _daysAgo(12),
     '등 · 이두',
-    [
+    const [
       LogItem('랫 풀다운', '35kg', '10개', 4),
       LogItem('시티드 로우', '30kg', '12개', 3),
       LogItem('덤벨 컬', '8kg', '12개', 3),
     ],
-    [],
+    const [],
     '등 근육 느낌이 좋아졌어요. 당길 때 팔보다 등으로 당긴다는 느낌을 유지하세요.',
     '자세 좋아요',
   ),
@@ -426,20 +427,34 @@ class InviteCode {
 
 const members = ['김지아', '이도현', '박서연'];
 
-/// 일지 날짜('10월 6일')를 비교할 수 있는 숫자로 바꾼다. 목업이라 연도는 보지 않는다
-int logDateKey(String date) {
+/// 오늘 날짜. 테스트에서는 [testToday]로 바꾼다 (리뷰 12/29 #3)
+DateTime get todayDate {
+  final n = testToday ?? DateTime.now();
+  return DateTime(n.year, n.month, n.day);
+}
+
+DateTime? testToday;
+
+/// '10월 6일'
+String logDateLabel(DateTime d) => '${d.month}월 ${d.day}일';
+
+String _daysAgo(int days) {
+  final t = todayDate;
+  return logDateLabel(DateTime(t.year, t.month, t.day - days));
+}
+
+/// 일지 날짜('10월 6일')를 날짜로 바꾼다. 연도가 없어서 오늘보다 뒤면 작년으로 본다: 1월에 본 '12월 29일'은 작년 (리뷰 12/29 #3)
+DateTime logDateOf(String date) {
   final m = RegExp(r'(\d+)월 (\d+)일').firstMatch(date);
-  return m == null ? 0 : int.parse(m[1]!) * 100 + int.parse(m[2]!);
+  if (m == null) return DateTime(0);
+  final d = DateTime(todayDate.year, int.parse(m[1]!), int.parse(m[2]!));
+  return d.isAfter(todayDate) ? DateTime(d.year - 1, int.parse(m[1]!), int.parse(m[2]!)) : d;
 }
 
 /// 회원별 마지막 일지 날짜 (목업). 없으면 아직 일지가 없는 회원
-const lastLogDates = {'김지아': '10월 6일', '이도현': '10월 2일'};
+final lastLogDates = {'김지아': _daysAgo(6), '이도현': _daysAgo(10)};
 const exerciseNames = ['벤치프레스', '바벨 스쿼트', '랫 풀다운', '오버헤드 프레스', '데드리프트', '레그 프레스'];
 const stamps = ['참 잘했어요', '꾸준해요', '자세 좋아요'];
-
-/// 데모 일지 날짜: 2026년 10월 12일(월)로 가정
-const demoToday = 12;
-final demoTodayDate = DateTime(2026, 10, demoToday);
 
 /// 내 기록 달력의 예시 기록: 오늘부터 며칠 전에 운동했는지·쉬었는지. 이번 달 안의 날만 보인다 (리뷰 12/10 #1)
 // 7일 전은 비워 둬서 '현재 연속 기록 6일'과 맞춘다 (디자인 리뷰 12/15 #2)

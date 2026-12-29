@@ -33,7 +33,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
   String? member;
 
   /// 수업 날짜. 다음 날 몰아서 써도 그날 일지·출석 도장이 되게 고른다 (리뷰 11/04 #4)
-  DateTime date = demoTodayDate;
+  DateTime date = todayDate;
   final List<LogRow> rows = [LogRow()];
   String stamp = stamps.first;
   String comment = '';
@@ -54,7 +54,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
 
   /// 빈 일지로 새로 시작한다 (리뷰 11/08 #2)
   void _startBlank() {
-    date = demoTodayDate;
+    date = todayDate;
     rows
       ..clear()
       ..add(LogRow());
@@ -122,14 +122,17 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     toast(context, '임시 저장을 지웠어요. 새로 쓸 수 있어요');
   }
 
-  String get dateLabel => '${date.month}월 ${date.day}일';
+  String get dateLabel => logDateLabel(date);
 
   Future<void> _pickDate() async {
+    final today = todayDate;
+    final first = DateTime(today.year, today.month, today.day - 30);
     final picked = await showDatePicker(
       context: context,
       initialDate: date,
-      firstDate: demoTodayDate.subtract(const Duration(days: 30)),
-      lastDate: demoTodayDate,
+      // 30일보다 오래된 일지를 고칠 때도 달력이 열리게
+      firstDate: date.isBefore(first) ? date : first,
+      lastDate: today,
       helpText: '수업 날짜',
     );
     if (picked != null) setState(() => date = picked);
@@ -189,7 +192,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
   /// 카톡에 바로 붙여 넣을 수 있게 복사한다 (사용자 요청 2026-12-28)
   Future<void> _copyForKakao() async {
     if (!_check()) return;
-    final text = kakaoLogText(_items, comment.trim(), day: date == demoTodayDate ? '오늘' : '$dateLabel에');
+    final text = kakaoLogText(_items, comment.trim(), day: date == todayDate ? '오늘' : '$dateLabel에');
     await Clipboard.setData(ClipboardData(text: text));
     if (mounted) toast(context, '카톡용 글을 복사했어요. 카톡에 붙여 넣으세요');
   }
@@ -357,12 +360,8 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       if (arg is LogEditArgs) {
         member = arg.member;
         editing = arg.log;
-        final m = RegExp(r'(\d+)월 (\d+)일').firstMatch(arg.log.date);
-        if (m != null) {
-          // 12월 일지를 1월에 고쳐도 다음 해 날짜가 되지 않게 (리뷰 11/08 #6)
-          final d = DateTime(demoTodayDate.year, int.parse(m[1]!), int.parse(m[2]!));
-          date = d.isAfter(demoTodayDate) ? DateTime(d.year - 1, d.month, d.day) : d;
-        }
+        // 12월 일지를 1월에 고쳐도 다음 해 날짜가 되지 않게 (리뷰 11/08 #6)
+        date = logDateOf(arg.log.date);
         rows
           ..clear()
           ..addAll(arg.log.items.map(LogRow.fromItem));
@@ -416,7 +415,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
         // 글씨 크기를 따라 아이콘도 커지게 (디자인 리뷰 11/28 #2)
         icon: Icon(Icons.calendar_today_outlined, size: scaledIcon(context, 18, max: 32), color: AppColors.textSub),
         onTap: _pickDate,
-        child: Text('$dateLabel (${dayLabels[date.weekday - 1]})${date == demoTodayDate ? ' · 오늘' : ''}'),
+        child: Text('$dateLabel (${dayLabels[date.weekday - 1]})${date == todayDate ? ' · 오늘' : ''}'),
       ),
       const Muted('이 날짜에 출석 도장이 찍혀요', top: AppSpace.xs, bottom: AppSpace.m),
       // 보낸 일지를 고칠 때는 종목이 이미 있어서 메모 칸을 보이지 않는다

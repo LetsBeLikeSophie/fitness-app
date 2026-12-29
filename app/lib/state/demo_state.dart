@@ -245,7 +245,7 @@ class DemoState extends ChangeNotifier {
   final Map<String, String> missions = {'김지아': '이번 주 운동 3회 + 단백질 챙기기'};
 
   /// 미션을 보낸 날. 몇 주 지난 미션이 '이번 주'로 보이지 않게 함께 보여 준다 (리뷰 11/30 #2)
-  final Map<String, DateTime> missionSentAt = {'김지아': demoTodayDate};
+  final Map<String, DateTime> missionSentAt = {'김지아': todayDate};
 
   /// '11/29 보냄'
   String? missionSentText(String member) => switch (missionSentAt[member]) {
@@ -461,12 +461,12 @@ class DemoState extends ChangeNotifier {
   List<WorkoutLog> logsOf(String member) => [
         ...?sentLogs[member],
         if (member == members.first) ...workoutLogs,
-      ]..sort((a, b) => logDateKey(b.date).compareTo(logDateKey(a.date)));
+      ]..sort((a, b) => logDateOf(b.date).compareTo(logDateOf(a.date)));
 
   /// 그 회원의 마지막 일지 날짜. 일지가 없으면 null
   String? lastLogOf(String member) {
     final dates = [?lastLogDates[member], for (final log in logsOf(member)) log.date]
-      ..sort((a, b) => logDateKey(b).compareTo(logDateKey(a)));
+      ..sort((a, b) => logDateOf(b).compareTo(logDateOf(a)));
     return dates.isEmpty ? null : dates.first;
   }
 
