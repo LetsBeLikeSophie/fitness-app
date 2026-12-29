@@ -38,6 +38,9 @@ class LogLine {
   LogLine copy() => LogLine(kg: kg, reps: reps, sets: sets, bar: bar, perSide: perSide, note: note);
   String get fingerprint => [kg, reps, sets, bar, perSide, note].join(',');
 
+  /// 무게 없이 '한쪽'이면 한 팔·한 다리씩이라는 말이라, 메모처럼 덧붙인 말로 보낸다 (리뷰 12/29 #5)
+  bool get _sideNote => perSide && !bar && kg.trim().isEmpty;
+
   LogSet toLogSet(bool seconds) => LogSet(
         kg: bar ? '' : kg.trim(),
         reps: int.tryParse(reps.trim()) ?? 0,
@@ -45,7 +48,7 @@ class LogLine {
         seconds: seconds,
         bar: bar,
         perSide: perSide && !bar && kg.trim().isNotEmpty,
-        note: note,
+        note: [if (_sideNote) '한쪽', if (note.isNotEmpty) note].join(' '),
       );
 
   LogLine.from(LogSet s)
@@ -53,8 +56,11 @@ class LogLine {
         reps = s.reps == 0 ? '' : '${s.reps}',
         sets = '${s.sets}',
         bar = s.bar,
-        perSide = s.perSide,
-        note = s.note;
+        // 덧붙인 말 '한쪽'은 [한쪽] 칩으로 되돌려 같은 칩이 두 개 보이지 않게
+        perSide = s.perSide || _hasSideNote(s),
+        note = _hasSideNote(s) ? s.note.substring(2).trim() : s.note;
+
+  static bool _hasSideNote(LogSet s) => s.kg.isEmpty && !s.bar && (s.note == '한쪽' || s.note.startsWith('한쪽 '));
 }
 
 /// 일지의 종목 한 줄 (결정 dd1101-logwrite: '+ 종목 추가'로 줄을 늘린다)
