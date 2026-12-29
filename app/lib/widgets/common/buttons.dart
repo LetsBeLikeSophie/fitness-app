@@ -326,7 +326,7 @@ class DayChips extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxs),
               child: Ink(
-                height: 44,
+                height: 40,
                 decoration: BoxDecoration(
                   color: on ? AppColors.primarySoft : AppColors.surface,
                   borderRadius: radius,
@@ -352,7 +352,7 @@ class DayChips extends StatelessWidget {
     // 큰 글씨 기준은 LineRow와 같은 1.3배
     if (labels.length == 7 && MediaQuery.textScalerOf(context).scale(1) < 1.3) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: AppSpace.m),
+        padding: const EdgeInsets.only(bottom: AppSpace.s),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (var i = 0; i < labels.length; i++) Expanded(child: _weekCell(i)),
         ]),
