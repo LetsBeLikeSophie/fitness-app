@@ -51,6 +51,13 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
   /// 메모의 이름과 받는 회원이 달라도 맞다고 확인한 회원
   String? nameOkFor;
   final _memoKey = GlobalKey();
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   /// 보낸 일지를 고치는 중이면 그 일지 (결정 d1104-3)
   WorkoutLog? editing;
@@ -210,6 +217,12 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
   /// 메모를 고치고 정리하지 않은 채 옛 내용이 나가지 않게 묻는다 (리뷰 12/29 #2)
   Future<bool> _checkMemo(String action) async {
     if (memo.trim().isEmpty || memo.trim() == memoReadText.trim()) return true;
+    // 메모만 적고 바로 누르면 '종목을 골라 주세요' 대신 할 일을 알려 준다 (리뷰 12/29 #4)
+    if (!rows.any((r) => r.hasInput)) {
+      _showMemoCard();
+      toast(context, '먼저 [종목으로 정리하기]를 눌러 주세요');
+      return false;
+    }
     final tidy = await choiceDialog(context,
         title: memoReadText.isEmpty ? '메모를 아직 정리하지 않았어요' : '메모를 고쳤는데 아직 정리하지 않았어요',
         body: '정리하지 않으면 메모에 적은 내용은 빠지고, 아래 종목만 들어가요.',
@@ -241,6 +254,15 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     if (mounted) toast(context, '카톡용 글을 복사했어요. 카톡에 붙여 넣으세요');
   }
 
+  /// 메모 칸이 보이게 올라간다. 멀리 내려와 메모 칸이 화면에서 치워졌으면 맨 위로 먼저 간다
+  void _showMemoCard() {
+    if (_memoKey.currentContext == null) _scroll.jumpTo(0);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final card = _memoKey.currentContext;
+      if (card != null) Scrollable.ensureVisible(card);
+    });
+  }
+
   /// 메모를 종목으로 정리한다. 붙여 둔 영상은 이름이 같은 종목에 그대로 둔다
   void _readMemo() {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -267,10 +289,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       nameOkFor = null;
     });
     // 메모 칸이 접히면서 결과와 주의 안내가 화면 위로 숨지 않게 그 자리로 간다
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final card = _memoKey.currentContext;
-      if (card != null) Scrollable.ensureVisible(card);
-    });
+    _showMemoCard();
     final had = before.any((r) => r.hasInput);
     toast(context, '${read.items.length}종목으로 정리했어요. 맞는지 확인해 주세요',
         actionLabel: had ? '되돌리기' : null,
@@ -446,7 +465,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
           : (hasOwnDraft ? '고친 내용만 사라지고 임시 저장은 남아요.' : '나가면 적은 내용과 영상이 사라져요.'),
       keepLabel: '계속 쓰기',
       okLabel: '버리고 나가기',
-      child: AppPage(title: '일지 작성', children: [
+      child: AppPage(title: '일지 작성', controller: _scroll, children: [
       DropdownButtonFormField<String>(
         initialValue: member,
         decoration: const InputDecoration(labelText: '회원'),

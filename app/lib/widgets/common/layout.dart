@@ -9,23 +9,28 @@ import '../common.dart';
 
 /// 탭 밖의 화면 (뒤로가기 있는 화면)
 class AppPage extends StatelessWidget {
-  const AppPage({super.key, this.title, required this.children});
+  const AppPage({super.key, this.title, this.controller, required this.children});
 
   final String? title;
+
+  /// 화면이 스스로 스크롤을 옮겨야 할 때만
+  final ScrollController? controller;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: title == null ? null : AppBar(title: Text(title!)),
-      body: TabBody(children: children),
+      body: TabBody(controller: controller, children: children),
     );
   }
 }
 
 /// 스크롤되는 본문
 class TabBody extends StatelessWidget {
-  const TabBody({super.key, required this.children, this.top = AppSpace.l});
+  const TabBody({super.key, required this.children, this.top = AppSpace.l, this.controller});
+
+  final ScrollController? controller;
 
   final List<Widget> children;
 
@@ -35,6 +40,7 @@ class TabBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
+      controller: controller,
       // 스크롤하면 키보드가 닫힌다 (디자인 리뷰 11/04 #1)
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(AppSpace.page, top, AppSpace.page, AppSpace.pageBottom),
