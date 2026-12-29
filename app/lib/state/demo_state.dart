@@ -779,7 +779,7 @@ class DemoState extends ChangeNotifier {
   /// 가장 길었던 연속 기록
   int get longestStreak {
     if (!usesRealRecords) return math.max(pastLongestStreak, streak);
-    final days = [for (final s in {...extraWorkoutDays, ...mealDays}) _parseDay(s)]..sort();
+    final days = extraWorkoutDays.union(mealDays).map(_parseDay).toList()..sort();
     if (days.isEmpty) return streak;
     final plan = week;
     var best = 0, run = 0, rests = 0;
