@@ -76,6 +76,6 @@ void main() {
     expect(find.widgetWithText(AppBar, '시작하기 전에'), findsNothing);
     expect(demo.consented, isTrue);
     expect(demo.consentedAccounts, contains('other-device-user'));
-    expect(findTextContaining('상사님, 로그인했어요'), findsOneWidget);
+    expect(findTextContaining('안녕하세요, 상사님'), findsOneWidget);
   });
 }

@@ -84,9 +84,7 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
       return;
     }
     demo.setEaten(slot, customAmount, foods: foods);
-    final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
-    toastOn(messenger, '$slot을 약 ${formatNumber(eatenFoodsKcal(foods))} kcal로 기록했어요');
   }
 
   @override
@@ -118,7 +116,7 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
             ChipWrap([
               for (final g in foodGroups) SelectChip(g, selected: g == group, onSelected: (_) => setState(() => group = g)),
             ]),
-          if (list.isEmpty) const Muted('목록에 없는 음식이에요. 아래에서 직접 넣어 주세요.', top: AppSpace.s),
+          if (list.isEmpty) const Muted('목록에 없어요. 직접 넣어 주세요.', top: AppSpace.s),
           for (final f in list)
             LineRow(
               onTap: () => _add(EatenFood(f.name, f.unit, f.kcal)),
@@ -263,7 +261,7 @@ class _OwnFoodDialogState extends State<_OwnFoodDialog> {
             onChanged: (v) => setState(() => kcal = v),
             onSubmitted: (_) => _done(),
           ),
-          const Muted('포장지나 메뉴판에 적힌 칼로리를 적으면 돼요.', top: AppSpace.s, bottom: 0),
+          const Muted('포장지·메뉴판의 칼로리를 적어요.', top: AppSpace.s, bottom: 0),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('그만두기')),

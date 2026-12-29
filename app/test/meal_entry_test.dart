@@ -94,7 +94,7 @@ void main() {
     await openEntry(tester);
     await tester.enterText(find.byType(TextField), '엄마표 잡채');
     await tester.pumpAndSettle();
-    expect(findTextContaining('목록에 없는 음식이에요'), findsOneWidget);
+    expect(findTextContaining('목록에 없어요'), findsOneWidget);
     await tap(tester, button('목록에 없는 음식 넣기'));
     final kcal = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextFormField)).last;
     await tester.enterText(kcal, '9000');

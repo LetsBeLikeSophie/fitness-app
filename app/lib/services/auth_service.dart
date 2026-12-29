@@ -322,10 +322,7 @@ class AuthService {
       }
       demo.lastLoginProvider = provider ?? demo.lastLoginProvider;
     });
-    final name = _nickname(user);
     if (demo.consented) {
-      // 동의 화면이 뜰 때는 알림 띠가 '동의하고 시작하기' 버튼을 가리지 않게, 바로 들어갈 때만 알린다 (상사 의견 12/11)
-      toast(nav.context, name == null ? '로그인했어요' : '$name님, 로그인했어요');
       continueAfterLogin(nav.context);
     } else if (fromLogin) {
       nav.pushReplacementNamed(Routes.consent, arguments: wasEntered);

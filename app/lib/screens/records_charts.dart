@@ -63,7 +63,7 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         title('숨기기', true),
-        if (example) const Muted('두 번 이상 기록하면 내 그래프로 바뀌어요.'),
+        if (example) const Muted('두 번 기록하면 내 그래프로 바뀌어요.'),
         BigNumber('${formatKg(logs[at ?? logs.length - 1].kg)}kg'),
         Muted(at == null ? _change(logs.first.day, logs.last.kg - logs.first.kg, '늘었어요', '줄었어요') : '${logs[at].date} 기록'),
         TrendLine(
@@ -125,7 +125,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         StatTitle(_exampleTitle('종목별 변화', example)),
-        if (example) const Muted('[운동 시작]으로 두 번 이상 기록하면 내 그래프로 바뀌어요.'),
+        if (example) const Muted('운동을 두 번 기록하면 내 그래프로 바뀌어요.'),
         ChipWrap([
           for (final n in names)
             SelectChip(n, selected: n == name, onSelected: (_) => setState(() {
@@ -181,9 +181,9 @@ class PartSetsCard extends StatelessWidget {
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         StatTitle(_exampleTitle('부위별로 끝낸 세트', example)),
-        if (example) const Muted('[운동 시작]을 눌러 세트를 체크하면 내 기록으로 바뀌어요.'),
+        if (example) const Muted('운동을 기록하면 내 그래프로 바뀌어요.'),
         if (parts.isEmpty)
-          const Muted('[운동 시작]을 눌러 세트를 체크하면 지난주와 비교해 보여드려요.', bottom: 0)
+          const Muted('운동을 기록하면 지난주와 비교해요.', bottom: 0)
         else
           PartBars(parts),
       ]),

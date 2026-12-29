@@ -90,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
     demoNavigatorKey.currentState!.pushNamed(Routes.mealReply, arguments: const MealReplyArgs(0));
     await tester.pumpAndSettle();
-    expect(findText('약 620 kcal로 계산했어요(AI 추정)'), findsOneWidget);
+    expect(findText('약 620 kcal (AI 추정)'), findsOneWidget);
     await tester.tap(findText('고치기'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).last, '500');

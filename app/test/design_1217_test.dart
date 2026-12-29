@@ -98,7 +98,7 @@ void main() {
   testWidgets('#3 횟수를 다 썼으면 답변 버튼이 옅고 이유가 보인다', (tester) async {
     demo.aiUsed = 5;
     await openRecord(tester);
-    expect(findTextContaining('다 써서 지금은 답변을 받을 수 없어요'), findsOneWidget);
+    expect(findTextContaining('이번 달 무료 횟수를 다 썼어요'), findsOneWidget);
     final button = tester.widget<AppButton>(find.byWidgetPredicate((w) => w is AppButton && w.label == 'AI 답변 받는 방법 보기'));
     expect(button.kind, ButtonKind.soft);
     // 디자인 리뷰 12/18 #1: 다 썼으면 '· 1회'를 빼고 안내와 말을 맞춘다
@@ -119,13 +119,7 @@ void main() {
     expect(amountKcal(500, '조금'), lessThan(500));
   });
 
-  test('#5 받침에 맞춰 을·를을 붙인다', () {
-    expect(withObjectParticle('벤치프레스'), '벤치프레스를');
-    expect(withObjectParticle('덤벨 컬'), '덤벨 컬을');
-    expect(withObjectParticle('Y레이즈 (TRX)'), 'Y레이즈 (TRX)을(를)');
-  });
-
-  testWidgets('#5 즐겨찾기에서 뺀 운동을 되돌린다', (tester) async {
+  testWidgets('#5 하트를 다시 누르면 즐겨찾기에서 빠지고 알림 띠는 뜨지 않는다', (tester) async {
     await openApp(tester);
     demoNavigatorKey.currentState!.pushNamed(Routes.exercisePick);
     await tester.pumpAndSettle();
@@ -133,12 +127,10 @@ void main() {
     await tester.ensureVisible(heart);
     await tester.tap(heart);
     await tester.pumpAndSettle();
-    final added = {...demo.favorites};
+    expect(demo.favorites, hasLength(1));
     await tester.tap(heart);
     await tester.pumpAndSettle();
     expect(demo.favorites, isEmpty);
-    await tester.tap(find.text('되돌리기'));
-    await tester.pumpAndSettle();
-    expect(demo.favorites, added);
+    expect(find.byType(SnackBar), findsNothing);
   });
 }

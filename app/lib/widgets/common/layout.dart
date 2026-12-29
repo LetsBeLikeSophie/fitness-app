@@ -225,8 +225,9 @@ class HighlightCard extends StatelessWidget {
 
 /// 게스트 모드 안내 (탭 화면 위쪽)
 class GuestBanner extends StatelessWidget {
-  const GuestBanner(this.text, {super.key});
-  final String text;
+  // ignore: use_key_in_widget_constructors
+  const GuestBanner([this.text]);
+  final String? text;
 
   @override
   Widget build(BuildContext context) {
@@ -240,7 +241,7 @@ class GuestBanner extends StatelessWidget {
           SizedBox(width: AppSpace.s),
           MoreLink('로그인하기'),
         ]),
-        Muted(text, top: AppSpace.xxs, bottom: 0),
+        if (text case final t?) Muted(t, top: AppSpace.xxs, bottom: 0),
       ]),
     );
   }

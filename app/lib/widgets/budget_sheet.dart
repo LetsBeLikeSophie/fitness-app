@@ -26,7 +26,7 @@ class BudgetCard extends StatelessWidget {
         onTap: () => showBudgetSheet(context),
         child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('예산에 맞춰 짜기', style: AppText.bodyStrong),
-          Muted('일주일 식비에 맞춰 더 저렴한 재료로 바꿔 드려요.', bottom: 0),
+          Muted('식비에 맞춰 저렴한 재료로 바꿔요.', bottom: 0),
         ]),
       );
     }
@@ -113,7 +113,7 @@ class _BudgetFormState extends State<_BudgetForm> {
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       SheetTitle(editing ? '식비 예산 바꾸기' : '예산에 맞춰 짜기'),
       Column(key: _amount, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const FieldLabel('일주일에 식비로 얼마를 쓰고 싶으세요?'),
+        const FieldLabel('일주일 식비'),
         // 어림잡아 고르지 않게 지금 금액과 가장 낮출 수 있는 금액을 먼저 보여 준다 (리뷰 12/23 #2)
         Muted(least < now.won
             ? '지금 식단은 일주일에 ${now.text}, 가장 저렴하게 바꾸면 약 ${formatWon(least)}이에요.'
@@ -154,13 +154,13 @@ class _BudgetFormState extends State<_BudgetForm> {
           Padding(padding: const EdgeInsets.only(top: AppSpace.s), child: WordText(error!, style: AppText.captionCaution)),
       ]),
       if (valid)
-        Muted('하루 세 끼로 나누면 한 끼에 약 ${formatWon(b / 21)}이에요.', top: AppSpace.s, bottom: 0),
+        Muted('한 끼 약 ${formatWon(b / 21)}', top: AppSpace.s, bottom: 0),
       // 고른 금액으로는 못 맞추는 것을 고르기 전에 알린다. 고르는 것은 막지 않는다 (디자인 리뷰 12/22 #2)
       if (valid && b < least)
         WordText('지금 식단은 가장 저렴한 재료로 바꿔도 일주일에 약 ${formatWon(least)}이 들어요.',
             style: AppText.captionCaution),
       const SizedBox(height: AppSpace.m),
-      const FieldLabel('간식 값도 이 예산에 넣을까요?'),
+      const FieldLabel('간식 값도 포함할까요?'),
       Seg(options: const ['예', '아니요'], value: snack ? '예' : '아니요', onChanged: (v) => setState(() {
             snack = v == '예';
             // 금액 버튼이 바뀌어도 고른 금액은 그대로 둔다. 버튼에 없으면 직접 입력 칸에 보인다 (결정 d1223-1)
@@ -170,16 +170,12 @@ class _BudgetFormState extends State<_BudgetForm> {
       // 카드에서 옮겨 온 안내 (디자인 리뷰 12/22 #1)
       if (demo.weekCost.unknown.isNotEmpty)
         Muted('가격을 아직 모르는 재료는 빼고 더해요: ${demo.weekCost.unknown.join(', ')}', top: AppSpace.s, bottom: 0),
-      const Muted('먹는 양만큼 계산한 값이에요. 지역과 가게마다 다르고, 포장 단위로 사면 처음에는 더 들 수 있어요.', top: AppSpace.s, bottom: 0),
+      const Muted('먹는 양만큼 계산했어요. 가게와 포장 단위에 따라 더 들 수 있어요.', top: AppSpace.s, bottom: 0),
       AppButton('이 예산으로 맞추기', onPressed: _save),
       if (editing)
         AppButton('예산 맞춤 끄기', kind: ButtonKind.quiet, onPressed: () {
-          final messenger = ScaffoldMessenger.of(widget.parentContext);
-          final old = demo.weeklyBudget;
           Navigator.pop(context);
           demo.update(() => demo.weeklyBudget = null);
-          toastOn(messenger, '예산 맞춤을 껐어요. 식단은 처음 재료로 돌아가요',
-              actionLabel: '되돌리기', onAction: () => demo.update(() => demo.weeklyBudget = old));
         }),
     ]);
   }

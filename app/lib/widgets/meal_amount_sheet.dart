@@ -8,13 +8,11 @@ import '../routes.dart';
 import '../state/demo_state.dart';
 import 'common.dart';
 
-/// 한 번 누르면 바로 '다 먹음'으로 기록한다. 양이 달랐으면 알림의 [양 고치기]나 다시 눌러서 고친다
+/// 한 번 누르면 바로 '다 먹음'으로 기록한다. 양이 달랐으면 다시 눌러서 고친다.
+/// 동그라미와 칼로리 고리가 움직여 알림은 띄우지 않는다
 Future<void> logMeal(BuildContext context, String slot, int planKcal) async {
   if (demo.eatenMeals.contains(slot)) return pickMealAmount(context, slot, planKcal);
   demo.setEaten(slot, '다 먹음');
-  toast(context, '$slot 식단을 기록했어요', actionLabel: '양 고치기', onAction: () {
-    if (context.mounted) pickMealAmount(context, slot, planKcal);
-  });
 }
 
 /// 먹은 양을 고르는 창. 이미 고른 끼니는 양을 바꾸거나 되돌릴 수 있다 (결정 d1112-2)

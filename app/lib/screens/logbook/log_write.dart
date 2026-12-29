@@ -149,7 +149,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     demo.update(() => logDrafts.remove(member));
     // 바로 새로 쓸 수 있게 화면은 닫지 않는다 (리뷰 11/08 #6)
     setState(_startBlank);
-    toast(context, '임시 저장을 지웠어요. 새로 쓸 수 있어요');
+    toast(context, '임시 저장을 지웠어요');
   }
 
   String get dateLabel => logDateLabel(date);
@@ -195,7 +195,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       return;
     }
     demo.update(() => logDrafts[member!] = LogDraft(date, [for (final r in rows) r.copy()], stamp, comment, memo: memo, memoRead: memoRead, memoReadText: memoReadText));
-    toast(context, '임시 저장했어요. 회원님께는 아직 가지 않았어요');
+    toast(context, '임시 저장했어요');
     Navigator.pop(context);
   }
 
@@ -255,7 +255,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     if (!await _checkMemo('복사하기') || !_check() || !await _checkName('복사하기')) return;
     final text = kakaoLogText(_items, comment.trim(), day: date == todayDate ? '오늘' : '$dateLabel에');
     await Clipboard.setData(ClipboardData(text: text));
-    if (mounted) toast(context, '카톡용 글을 복사했어요. 카톡에 붙여 넣으세요');
+    if (mounted) toast(context, '복사했어요. 카톡에 붙여 넣으세요');
   }
 
   /// 메모 칸이 보이게 올라간다. 멀리 내려와 메모 칸이 화면에서 치워졌으면 맨 위로 먼저 간다

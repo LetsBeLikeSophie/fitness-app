@@ -41,7 +41,6 @@ class _MealPostScreenState extends State<MealPostScreen> {
     try {
       final picked = await pickMealPhoto();
       if (picked == null || !mounted) return;
-      if (photoPicked) toast(context, '사진을 바꿨어요');
       setState(() => photo = picked);
     } on PhotoPickError catch (e) {
       if (mounted) toast(context, e.message);
@@ -70,7 +69,7 @@ class _MealPostScreenState extends State<MealPostScreen> {
       final plan = demo.todayMeals.where((m) => m.title == slot).firstOrNull?.kcal;
       // 알림 띠가 창에 가려지지 않게 창이 닫힌 뒤에 띄운다 (디자인 리뷰 12/17 #2)
       if (plan != null) await pickMealAmount(nav.context, slot, plan);
-      toastOn(messenger, '$slot을 기록했어요. AI 답변 없이 저장했어요');
+      toastOn(messenger, 'AI 답변 없이 기록했어요');
       return;
     }
     demo.update(() => demo.mealPosts.insert(

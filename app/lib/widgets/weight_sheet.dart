@@ -11,10 +11,9 @@ double? parseKg(String text) => double.tryParse(text.trim().replaceAll(',', '.')
 /// 72.0 → '72', 72.5 → '72.5'
 String formatKg(double kg) => kg == kg.roundToDouble() ? '${kg.round()}' : kg.toStringAsFixed(1);
 
-/// 몸무게를 적고 칼로리가 조금만 바뀌었을 때 띄우는 알림 띠 문구
-String weightSavedToast({required bool editing, required int before, required int after, String what = '이번 주 몸무게'}) =>
-    '${editing ? '$what를 고쳤어요' : '이번 주 몸무게를 기록했어요'} · '
-    '${before == after ? '목표 칼로리는 ${formatNumber(after)} kcal 그대로예요' : '목표 칼로리 ${formatNumber(before)} → ${formatNumber(after)} kcal'}';
+/// 몸무게를 적어 목표 칼로리가 조금 바뀌었을 때의 알림. 그대로면 null이라 띄우지 않는다
+String? weightSavedToast({required int before, required int after}) =>
+    before == after ? null : '목표 칼로리 ${formatNumber(before)} → ${formatNumber(after)} kcal';
 
 /// 이번 주 몸무게 기록 (기획서 B4: 몸무게 재입력 → TDEE 재계산 → 식단·운동 루틴 재생성 제안).
 /// 몸무게가 늘거나 줄었다고 칭찬·경고하지 않는다 (기획서 14번 원칙). 기록한 행동만 인정한다.
@@ -62,10 +61,8 @@ class _WeightFormState extends State<_WeightForm> {
     }
     final before = demo.tdee.target;
     if (!latest) {
-      final messenger = ScaffoldMessenger.of(widget.parentContext);
       demo.update(() => demo.weightLogs[demo.weightLogs.indexOf(target!)] = WeightLog(target!.day, kg));
       Navigator.pop(context);
-      toastOn(messenger, '$what를 고쳤어요');
       return;
     }
     demo.update(() {
@@ -81,7 +78,7 @@ class _WeightFormState extends State<_WeightForm> {
     if ((after - before).abs() < AppConfig.replanKcalGap) {
       final messenger = ScaffoldMessenger.of(widget.parentContext);
       Navigator.pop(context);
-      toastOn(messenger, weightSavedToast(editing: editing, before: before, after: after, what: what));
+      if (weightSavedToast(before: before, after: after) case final text?) toastOn(messenger, text);
       return;
     }
     setState(() => saved = (before, after));
@@ -111,7 +108,7 @@ class _WeightFormState extends State<_WeightForm> {
       return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         SheetTitle(editing ? '$what를 고쳤어요' : '이번 주 몸무게를 기록했어요'),
         Muted('목표 칼로리가 ${formatNumber(result.$1)} → ${formatNumber(result.$2)} kcal로 바뀌었어요.'),
-        const Muted('지금 식단·운동 루틴은 바뀌기 전 칼로리로 만들었어요. 새로 만들면 바뀐 칼로리에 맞춰져요.'),
+        const Muted('새로 만들면 바뀐 칼로리에 맞춰져요.'),
         AppButton('새 식단·운동 루틴 만들기', onPressed: () {
           Navigator.pop(context);
           openPlanMaker(widget.parentContext);
@@ -122,11 +119,9 @@ class _WeightFormState extends State<_WeightForm> {
     final last = target ?? demo.weightLogs.lastOrNull;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       SheetTitle(editing ? '$what 고치기' : '이번 주 몸무게'),
-      Muted(last == null
-          ? '일주일에 한 번, 같은 시간대(예: 아침 공복)에 재면 좋아요.'
-          : editing
-              ? '${last.date}에 적은 ${formatKg(last.kg)}kg을 고쳐요.'
-              : '지난 기록: ${last.date} ${formatKg(last.kg)}kg'),
+      if (!editing) Muted(last == null
+          ? '매주 아침 공복에 재면 좋아요.'
+          : '지난 기록: ${last.date} ${formatKg(last.kg)}kg'),
       TextField(
         controller: controller,
         autofocus: true,

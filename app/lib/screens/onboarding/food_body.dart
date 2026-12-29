@@ -36,7 +36,7 @@ class FoodBodyScreen extends StatelessWidget {
           Navigator.pushNamed(context, Routes.result);
         },
         children: [
-      const FieldLabel('못 먹는 음식', sub: '알레르기가 있거나 못 먹는 음식은 식단에서 빼요. 여러 개 고를 수 있어요.'),
+      const FieldLabel('못 먹는 음식', sub: '알레르기 포함 · 식단에서 빼요'),
       chips(allergyOptions, demo.allergies, noneLabel: '없음'),
       // 큰 글씨에서 '(선택)'이 잘리지 않게 이름을 칸 위로 뺀다. 화면 읽기에서는 칸 이름으로 읽는다 (디자인 리뷰 12/19 #3)
       const ExcludeSemantics(child: FieldLabel(_otherFoodLabel)),
@@ -50,7 +50,7 @@ class FoodBodyScreen extends StatelessWidget {
         ),
       ),
       const SizedBox(height: AppSpace.l),
-      const FieldLabel('아픈 부위', sub: '고른 부위에 무리가 가는 운동은 빼고 다른 운동으로 채워요.'),
+      const FieldLabel('아픈 부위', sub: '무리가 가는 운동은 빼요'),
       chips(painOptions, demo.painAreas, noneLabel: '없음'),
       if (demo.painAreas.isNotEmpty)
         const Padding(

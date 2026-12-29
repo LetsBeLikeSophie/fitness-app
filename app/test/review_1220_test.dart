@@ -67,7 +67,9 @@ void main() {
     await finishSession(tester);
     expect(demo.workoutDone, isTrue);
     expect(demo.session, isNull);
-    await tester.tap(findText('되돌리기'));
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.ensureVisible(findText('완료 취소'));
+    await tester.tap(findText('완료 취소'));
     await tester.pumpAndSettle();
     expect(demo.workoutDone, isFalse);
     expect(demo.session, same(s));
@@ -154,8 +156,8 @@ void main() {
     demo.update(() => demo.checked.add(demo.todayWorkout.items.first.name));
     await tester.pumpAndSettle();
     demo.stateDay = yesterday;
-    await tester.scrollUntilVisible(findText('기록 없이 완료 체크만 하기'), 200, scrollable: find.byType(Scrollable).first);
-    await tester.tap(findText('기록 없이 완료 체크만 하기'));
+    await tester.scrollUntilVisible(findText('완료 체크만 하기'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(findText('완료 체크만 하기'));
     await tester.pumpAndSettle();
     expect(demo.workoutDone, isFalse);
     expect(demo.checked, isEmpty);
@@ -173,7 +175,7 @@ void main() {
     expect(findText('휴식'), findsNWidgets([4, 5, 6].where((i) => demo.week[i].isRest).length));
     await tester.tap(findText('화'));
     await tester.pumpAndSettle();
-    expect(findText('시작하기 전이에요. 첫 운동일은 목요일이에요.'), findsOneWidget);
+    expect(findText('첫 운동일은 목요일이에요.'), findsOneWidget);
     expect(findTextContaining('쉬는 날도 기록으로 인정돼요'), findsNothing);
   });
 }

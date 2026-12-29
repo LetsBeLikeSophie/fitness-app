@@ -88,9 +88,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('일주일이 지났어요. 새로 만들까요?'), findsNothing);
     expect((demo.planPeriodFrom, demo.aiUsed), (demo.today, used));
-    await tester.tap(findText('되돌리기'));
+    expect(find.byType(SnackBar), findsNothing);
+    demo.update(() => demo.planPeriodFrom = from);
     await tester.pumpAndSettle();
-    expect(demo.planPeriodFrom, from);
     await tester.tap(findText('새로 만들기'));
     await tester.pumpAndSettle();
     expect(findText('기간 선택'), findsOneWidget);

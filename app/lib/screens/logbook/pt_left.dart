@@ -16,8 +16,6 @@ class PtLeftList extends StatelessWidget {
     final before = demo.ptLeft[member] ?? 0;
     final after = (before + added).clamp(0, 999);
     demo.update(() => demo.ptLeft[member] = after);
-    toast(context, added > 0 ? '$member 님 PT $added회를 추가했어요. 남은 횟수 $after회' : '$member 님 PT ${-added}회를 줄였어요. 남은 횟수 $after회',
-        actionLabel: '되돌리기', onAction: () => demo.update(() => demo.ptLeft[member] = before));
   }
 
   /// 잡힌 수업이 있으면 같이 보여 준다 (리뷰 11/22 #1)

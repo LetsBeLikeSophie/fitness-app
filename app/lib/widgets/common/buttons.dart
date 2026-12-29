@@ -404,6 +404,52 @@ class DayChips extends StatelessWidget {
   }
 }
 
+/// 톡 튀어나오는 움직임. 완료·선택을 알림 띠 대신 누른 자리에서 알린다.
+/// [on]을 주면 꺼짐에서 켜짐으로 바뀔 때, 안 주면 처음 나타날 때 한 번 움직인다. 폰에서 동작 줄이기를 켰으면 움직이지 않는다
+class PopIn extends StatefulWidget {
+  const PopIn({super.key, this.on, required this.child});
+  final bool? on;
+  final Widget child;
+
+  @override
+  State<PopIn> createState() => _PopInState();
+}
+
+class _PopInState extends State<PopIn> with SingleTickerProviderStateMixin {
+  late final _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 350), value: 1);
+  late final _scale = TweenSequence([
+    TweenSequenceItem(tween: Tween(begin: .6, end: 1.25).chain(CurveTween(curve: Curves.easeOut)), weight: 55),
+    TweenSequenceItem(tween: Tween(begin: 1.25, end: 1.0).chain(CurveTween(curve: Curves.easeInOut)), weight: 45),
+  ]).animate(_motion);
+  bool _shown = false;
+
+  void _play() {
+    if (!MediaQuery.disableAnimationsOf(context)) _motion.forward(from: 0);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_shown && widget.on == null) _play();
+    _shown = true;
+  }
+
+  @override
+  void didUpdateWidget(PopIn old) {
+    super.didUpdateWidget(old);
+    if (widget.on == true && old.on == false) _play();
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ScaleTransition(scale: _scale, child: widget.child);
+}
+
 class CheckCircle extends StatelessWidget {
   const CheckCircle(this.on, {super.key});
   final bool on;
@@ -412,7 +458,9 @@ class CheckCircle extends StatelessWidget {
   Widget build(BuildContext context) {
     // 글씨 크기를 따라 커지고, 안 고른 테두리도 잘 보이게 (디자인 리뷰 12/02-2 #2)
     final size = scaledIcon(context, 22, max: 36);
-    return AnimatedContainer(
+    return PopIn(
+      on: on,
+      child: AnimatedContainer(
       duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
       width: size,
       height: size,
@@ -422,6 +470,7 @@ class CheckCircle extends StatelessWidget {
         border: Border.all(color: on ? AppColors.primary : AppColors.controlBorder, width: 2),
       ),
       child: on ? Icon(Icons.check, size: scaledIcon(context, 14, max: 24), color: Colors.white) : null,
+      ),
     );
   }
 }

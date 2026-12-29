@@ -551,7 +551,6 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, '예: 김지아 회원님'), '최민수');
     await tester.pumpAndSettle();
     await tap(tester, findText('초대 코드 만들기'));
-    expect(findText("'최민수' 초대 코드를 만들었어요. 바로 아래에 있어요"), findsOneWidget);
     await tap(tester, findText('지우기'));
     await tap(tester, findText('지우기').last);
     expect(demo.inviteCodes, isEmpty);

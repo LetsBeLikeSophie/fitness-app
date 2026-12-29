@@ -24,7 +24,6 @@ class _GenerateScreenState extends State<GenerateScreen> {
       generating = true;
       failed = false;
     });
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     await Future<void>.delayed(const Duration(milliseconds: 1600));
     if (demo.failMode == 'AI 실패') {
@@ -49,7 +48,6 @@ class _GenerateScreenState extends State<GenerateScreen> {
       demo.planOutdated = false;
     });
     navigator.pushNamedAndRemoveUntil(Routes.main, (_) => false);
-    toastOn(messenger, '${demo.period}치 식단과 운동 루틴을 만들었어요');
   }
 
   @override

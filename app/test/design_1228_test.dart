@@ -74,8 +74,8 @@ void main() {
     demo.update(() => demo.tab = 2);
     await tester.pumpAndSettle();
     expect(demo.week[demo.todayIndex].swapped, greaterThan(0));
-    expect(findTextContaining('어깨, 허리에 무리가 가는 운동 대신'), findsOneWidget);
-    expect(findTextContaining('통증을 고르셨어요'), findsNothing);
+    expect(findTextContaining('어깨, 허리 대신 할 운동'), findsOneWidget);
+    expect(findTextContaining('무리가 가는 운동은 빼요'), findsNothing);
   });
 
   testWidgets('#7 못 읽는 사진도 높이가 220이고, 사진과 아래 글 어디를 눌러도 된다', (tester) async {

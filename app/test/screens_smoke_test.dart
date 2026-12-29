@@ -112,7 +112,7 @@ void main() {
     }
     demo.update(() => demo.tab = 2);
     await tester.pumpAndSettle();
-    await tapText(tester, '기록 없이 완료 체크만 하기');
+    await tapText(tester, '완료 체크만 하기');
     expect(findText('로그인이 필요해요'), findsOneWidget);
     expect(demo.workoutDone, isFalse);
   });
@@ -196,7 +196,7 @@ void main() {
     expect(demo.weightLogs.single.kg, 62);
   });
 
-  testWidgets('5번: 칼로리가 조금만 바뀌면 결과 창 없이 알림 띠로 알린다 (사용자 요청 2026-12-10)', (tester) async {
+  testWidgets('5번: 칼로리가 조금만 바뀌면 결과 창 없이 닫힌다 (사용자 요청 2026-12-10)', (tester) async {
     await start(tester);
     demo.switchRole('user');
     await tester.pumpAndSettle();
@@ -205,7 +205,7 @@ void main() {
     await tester.tap(findText('기록하기'));
     await tester.pumpAndSettle();
     expect(findText('닫기'), findsNothing);
-    expect(findTextContaining('이번 주 몸무게를 기록했어요 · 목표 칼로리는'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing, reason: '목표 칼로리가 그대로면 알리지 않는다');
   });
 
   testWidgets('6번: 운동 추가하기에서 고른 운동이 오늘 루틴에 들어간다', (tester) async {
@@ -223,15 +223,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(demo.addedExercises, contains('버피'));
 
-    // 직접 추가한 운동도 빼고 되돌릴 수 있다 (리뷰 10/30 #2)
+    // 직접 추가한 운동을 뺄 수 있다 (리뷰 10/30 #2)
     await tester.ensureVisible(find.byTooltip('버피 빼기'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('버피 빼기'));
     await tester.pumpAndSettle();
     expect(demo.addedExercises, isNot(contains('버피')));
-    await tester.tap(findText('되돌리기'));
-    await tester.pumpAndSettle();
-    expect(demo.addedExercises, contains('버피'));
   });
 
   testWidgets('리뷰 12/02 #3 처음 만들 때는 무료 횟수를 쓰지 않는다고 알린다', (tester) async {
@@ -319,18 +316,7 @@ void main() {
     await tester.tap(findText('바꾸기'));
     await step(tester);
     expect(demo.session!.items[0].name, '푸시업');
-    // 되돌리면 원래 운동과 기록이 돌아온다
-    await tester.tap(findText('되돌리기'));
-    await step(tester);
-    expect(demo.session!.items[0].name, '벤치프레스');
-    expect(demo.session!.items[0].sets.where((s) => s.done).length, 1);
-    await tester.tap(findText('운동 대체'));
-    await step(tester);
-    await tester.tap(findText('푸시업'));
-    await step(tester);
-    await tester.tap(findText('바꾸기'));
-    await step(tester);
-    expect(demo.session!.items[0].name, '푸시업');
+    expect(find.byType(SnackBar), findsNothing);
 
     // 다음 운동으로 넘어가 마지막에서 완료
     for (var i = 0; i < 3; i++) {
@@ -365,7 +351,7 @@ void main() {
     demoNavigatorKey.currentState!.pushNamed(Routes.records);
     await tester.pumpAndSettle();
     expect(findText('사용하기'), findsNothing);
-    expect(findTextContaining('자동으로 유지'), findsOneWidget);
+    expect(findTextContaining('하루 빠져도 유지'), findsOneWidget);
     demoNavigatorKey.currentState!.pop();
     await tester.pumpAndSettle();
 

@@ -42,7 +42,7 @@ void main() {
     expect(findTextContaining('저장하지 못했어요'), findsOneWidget);
     expect(findTextContaining('받지 않기로 했어요'), findsNothing);
   });
-  testWidgets('#2 운동 고르기에서 하트를 누르면 즐겨찾기 바뀐 것을 알리고, 고르기는 그대로', (tester) async {
+  testWidgets('#2 운동 고르기에서 하트를 누르면 즐겨찾기 하트가 채워지고, 고르기는 그대로', (tester) async {
     demo.favorites.clear();
     addTearDown(demo.favorites.clear);
     await openApp(tester);
@@ -53,6 +53,7 @@ void main() {
     await tester.tap(heart);
     await tester.pumpAndSettle();
     expect(demo.favorites, hasLength(1));
-    expect(findTextContaining('즐겨찾기에 넣었어요'), findsOneWidget);
+    expect(find.descendant(of: heart, matching: find.byIcon(Icons.favorite)), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
   });
 }

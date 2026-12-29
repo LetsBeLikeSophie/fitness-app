@@ -100,7 +100,7 @@ void requireLogin(BuildContext context, String reason, {bool thenGenerate = fals
     builder: (sheetContext) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SheetTitle('로그인이 필요해요'),
         Muted(reason),
-        const Muted('둘러보며 입력한 몸 정보는 로그인 후에도 그대로 이어져요.'),
+        const Muted('입력한 몸 정보는 그대로 이어져요.'),
         AppButton('로그인하기', onPressed: () {
           Navigator.pop(sheetContext);
           demo.update(() => demo.continueToGenerate = thenGenerate);

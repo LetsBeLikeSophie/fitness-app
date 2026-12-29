@@ -86,7 +86,8 @@ class HomeTab extends StatelessWidget {
               // 기록이 없는데 '연속 0일째'라고 하지 않는다
               Text(demo.streak == 0 ? '오늘부터 시작해요' : '연속 ${demo.streak}일째', style: AppText.bodyStrong),
             ]),
-            note: demo.restMode ? '쉬기 모드 중' : (demo.recordedToday ? '오늘 기록 완료!' : '오늘 기록하면 ${demo.streak + 1}일'),
+            // 오늘 기록했는지는 아래 동그라미로 보인다
+            note: demo.restMode ? '쉬기 모드 중' : '',
           ),
           StreakWeek(),
         ]),
@@ -113,7 +114,7 @@ class HomeTab extends StatelessWidget {
       ] else ...[
         const H2('오늘의 작은 목표', top: AppSpace.m, icon: Icons.flag_outlined),
         for (final g in goals)
-          _GoalRow(g.$1, done: g.$2, onTap: g.$2 ? null : g.$3, right: g.$2 ? const Muted('완료', bottom: 0) : null),
+          _GoalRow(g.$1, done: g.$2, onTap: g.$2 ? null : g.$3),
         _WeightGoal(),
       ],
       const SizedBox(height: AppSpace.mPlus),
@@ -175,7 +176,7 @@ class HomeTab extends StatelessWidget {
   Widget _guestHome(BuildContext context, int target, WorkoutDay today) {
     return TabBody(children: [
       H1(demo.greeting),
-      const GuestBanner('로그인하면 내 몸에 맞게 만들어 드려요.'),
+      const GuestBanner(),
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('내 칼로리', style: AppText.bodyStrong),
@@ -186,8 +187,7 @@ class HomeTab extends StatelessWidget {
             const SizedBox(height: AppSpace.s),
             Muted('${demo.goal} 목표 칼로리', bottom: AppSpace.xxs),
             BigNumber('${formatNumber(target)} kcal'),
-          ] else
-            const Muted('하루에 얼마나 먹으면 될지 알려 드려요.', bottom: 0),
+          ],
           AppButton(demo.calorieCalculated ? '다시 계산하기' : '내 칼로리 계산하기',
               kind: demo.calorieCalculated ? ButtonKind.soft : ButtonKind.primary,
               onPressed: () => Navigator.pushNamed(context, Routes.body)),
@@ -284,9 +284,7 @@ class _TodayWorkoutCard extends StatelessWidget {
           if (today.isRest || today.items.isEmpty)
             const Muted('가벼운 걷기 30분 추천', bottom: 0)
           else ...[
-            Muted(
-                '${today.items.length}종목 · ${today.items.take(2).map((e) => e.name).join(', ')}${today.items.length > 2 ? ' 외' : ''}',
-                bottom: AppSpace.s),
+            Muted('${today.items.length}종목', bottom: AppSpace.s),
             // 좁은 폰에서 줄이 넘어가도 그림끼리 붙지 않게
             Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xsPlus, children: [for (final e in today.items) ExerciseThumb(e.name)]),
           ],

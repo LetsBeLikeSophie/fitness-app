@@ -122,7 +122,7 @@ class ProfileTab extends StatelessWidget {
         ),
       // 알림 스위치 값은 그대로 두고, 쉬는 동안 멈춘다는 것만 알린다 (리뷰 11/03 #4)
       if (role != 'trainer' && demo.restMode && demo.pushOn)
-        const Muted('쉬기 모드 중이라 알림이 잠시 멈췄어요', top: AppSpace.s, bottom: 0),
+        const Muted('쉬기 모드 중에는 알림이 멈춰요', top: AppSpace.s, bottom: 0),
       if (role != 'trainer') ...[
         const H2('기록'),
         RestModeSwitch(),
@@ -182,14 +182,12 @@ class _ViewSwitch extends StatelessWidget {
   Widget build(BuildContext context) => AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('화면 바꿔 보기', style: AppText.bodyStrong),
-          const Muted('선생님 계정에만 보여요. 회원 화면은 예시로 채워져 있어요.', bottom: AppSpace.xs),
+          const Muted('선생님에게만 보여요 · 회원 화면은 예시', bottom: AppSpace.xs),
           ChipWrap([
             for (final (role, name) in const [('trainer', '선생님'), ('user', '일반 회원'), ('member', 'PT 회원')])
               SelectChip(name, selected: demo.role == role, onSelected: (_) {
                 if (demo.role == role) return;
                 demo.viewAs(role);
-                final nav = demoNavigatorKey.currentContext;
-                if (nav != null) toast(nav, '$name 화면이에요. 내 정보에서 다시 바꿀 수 있어요');
               }),
           ]),
         ]),
@@ -326,7 +324,7 @@ class _PtCodeScreenState extends State<PtCodeScreen> {
   @override
   Widget build(BuildContext context) {
     return AppPage(title: 'PT 코드 입력', children: [
-      const Muted('선생님께 받은 6자리 코드를 입력하면 운동일지가 열려요.'),
+      const Muted('선생님께 받은 6자리 코드를 입력해 주세요.'),
       // 모르는 사이에 식단이 공유되지 않게 연결 전에 알린다 (결정 d1129-1). 문구는 약관 검토 대기
       const WarningBox('연결하면 선생님이 내 식단 기록(사진·메모·AI 답변·칼로리)을 볼 수 있어요', top: 0, caution: true),
       const SizedBox(height: AppSpace.m),
@@ -372,7 +370,7 @@ class _PtCodeScreenState extends State<PtCodeScreen> {
             needsBody
                 // 알림이 몸 정보 화면을 덮지 않게 짧게. 식단 공유는 바로 앞 주황 상자에서 알렸다 (디자인 리뷰 12/24 #5)
                 ? 'PT 회원으로 연결됐어요. 이어서 몸 정보를 적어 주세요'
-                : 'PT 회원으로 연결됐어요. 운동일지가 열렸고, 선생님이 내 식단 기록을 볼 수 있어요');
+                : 'PT 회원으로 연결됐어요. 선생님이 내 식단 기록을 볼 수 있어요');
       }),
     ]);
   }
@@ -400,7 +398,7 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
           child: BulletList(
               ['AI 사용 한 달 ${AppConfig.freeMonthlyAiLimit}회 → ${AppConfig.subscribedMonthlyAiLimit}회 (식단·운동 루틴 생성, AI 식단 답변)', '기록 지키기권 추가'])),
       // 구독 횟수 확정 (결정 d1201-2)
-      Muted('AI 사용은 식단·운동 루틴 생성과 식단 답변을 합쳐 세요. 매월 1일에 다시 채워져요.', bottom: AppSpace.m),
+      Muted('루틴 만들기와 식단 답변을 합친 횟수 · 매월 1일에 채워져요', bottom: AppSpace.m),
       Seg(options: ['월', _yearLabel], value: bill, onChanged: (v) => setState(() => bill = v)),
       BigNumber(bill == '월' ? '월 ${formatNumber(AppConfig.monthlyPrice)}원' : '연 ${formatNumber(AppConfig.yearlyPrice)}원'),
       // 가격 판단에 중요한 월 환산은 회색 안내와 구분되게 굵은 청록 글씨로 (디자인 리뷰 11/03 #3, 글자 대비 11/22 #3)

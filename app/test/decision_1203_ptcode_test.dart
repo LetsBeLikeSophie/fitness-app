@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('간편하게 시작해요'), findsOneWidget);
     // 디자인 리뷰 12/20 #1 왜 로그인하는지 화면에 남아 있고, 버튼을 가리는 알림 띠는 없다
-    expect(findText('PT 코드는 내 계정에 연결해요. 로그인하면 코드 입력으로 이어져요.'), findsOneWidget);
+    expect(findText('로그인하면 코드 입력으로 이어져요.'), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
   }
 

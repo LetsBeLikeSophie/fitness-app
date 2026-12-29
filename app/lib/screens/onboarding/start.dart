@@ -16,8 +16,6 @@ class StartScreen extends StatelessWidget {
       const SizedBox(height: AppSpace.xl + AppSpace.xs),
       Text(keepWords('내 몸에 맞춘 식단과 운동, AI가 짜드려요'),
           semanticsLabel: '내 몸에 맞춘 식단과 운동, AI가 짜드려요', style: AppText.display),
-      const SizedBox(height: AppSpace.s),
-      const Muted('몸 정보로 하루에 쓰는 칼로리를 계산하고, 일주일 또는 한 달치 식단과 운동 루틴을 만들어요.'),
       const SizedBox(height: AppSpace.m),
       // 내 정보·구독 화면과 같은 체크 아이콘 목록으로 (디자인 리뷰 11/03 #5)
       const AppCard(
@@ -41,7 +39,6 @@ class StartScreen extends StatelessWidget {
           child: const Text('로그인 없이 둘러보기'), // 50대 이상에게 낯선 '게스트' 대신 (리뷰 10/29 #7)
         ),
       ),
-      const Muted('예시 식단·운동 루틴과 칼로리 계산을 써 볼 수 있어요.', align: TextAlign.center),
       // 선생님께 코드를 받은 회원이 처음부터 연결하게. 코드는 계정에 연결하니 로그인부터 (결정 d1203-1)
       Center(
         child: TextButton(

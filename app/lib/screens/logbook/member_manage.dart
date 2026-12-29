@@ -95,7 +95,6 @@ void showMemberSheet(BuildContext context, String member) {
                   demo.unseenLogs.remove(log);
                 });
                 Navigator.pop(sheet);
-                if (context.mounted) toast(context, '일지를 지웠어요');
               },
             ),
           ]),
@@ -132,7 +131,6 @@ void showMemberSheet(BuildContext context, String member) {
             clearLogDraft(member);
           });
           Navigator.pop(sheet);
-          if (context.mounted) toast(context, '$member 회원과 연결을 끊고 알렸어요');
         },
       ),
     ]),
@@ -197,7 +195,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
         key: _missionCard,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // 아래 '새 회원 초대' 카드와 같은 제목 모양 (디자인 리뷰 11/08 #3)
-          const FieldLabel('이번 주 미션', sub: '회원을 고르고 이번 주 목표를 적어 주세요'),
+          const FieldLabel('이번 주 미션'),
           const SizedBox(height: AppSpace.s),
           DropdownButtonFormField<String>(
             key: ValueKey(member),
@@ -264,7 +262,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
               demo.missionSentAt[member] = DateTime.now();
             });
             missionController.clear();
-            toast(context, '$member 회원님께 이번 주 미션을 보냈어요');
+            toast(context, '미션을 보냈어요');
           }),
         ]),
       ),
@@ -274,7 +272,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
       // 회원 이름(또는 메모)을 먼저 적고 만든다. 어느 코드가 누구 것인지 헷갈리지 않게 (결정 d1102-3)
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const FieldLabel('새 회원 초대', sub: '회원 이름이나 메모를 먼저 적어 주세요'),
+          const FieldLabel('새 회원 초대'),
           const SizedBox(height: AppSpace.s),
           TextField(
             controller: inviteMemoController,
@@ -288,8 +286,8 @@ class _MemberManageTabState extends State<MemberManageTab> {
             }
             demo.update(() => demo.inviteCodes.insert(0, InviteCode(memo, '${100000 + Random().nextInt(900000)}')));
             inviteMemoController.clear();
-            // 만들어졌는지 몰라 또 누르지 않게 알린다 (리뷰 11/08 #3)
-            toast(context, "'$memo' 초대 코드를 만들었어요. 바로 아래에 있어요");
+            // 바로 아래에 코드 카드가 나타난다. 키보드가 가리지 않게 내린다
+            FocusScope.of(context).unfocus();
           }),
         ]),
       ),
@@ -310,7 +308,6 @@ class _MemberManageTabState extends State<MemberManageTab> {
                     danger: true);
                 if (!ok) return;
                 demo.update(() => demo.inviteCodes.remove(c));
-                if (context.mounted) toast(context, '초대 코드를 지웠어요');
               }),
             ]),
             Muted('1회용 · ${c.daysLeft}일 남음', bottom: AppSpace.xxs),
@@ -333,7 +330,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
         label: const Text('복사'),
         onPressed: () async {
           await Clipboard.setData(ClipboardData(text: c.code));
-          if (context.mounted) toast(context, '초대 코드를 복사했어요');
+          if (context.mounted) toast(context, '복사했어요');
         },
       );
 }

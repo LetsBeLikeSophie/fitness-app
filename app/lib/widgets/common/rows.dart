@@ -33,12 +33,9 @@ class RestModeSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SwitchRow(
         title: '쉬기 모드',
-        subtitle: '아플 때 켜면 기록이 유지돼요 (최대 ${AppConfig.restModeMaxDays}일)',
+        subtitle: '아플 때 켜요. 기록은 유지, 알림은 멈춤 · 최대 ${AppConfig.restModeMaxDays}일',
         value: demo.restMode,
-        onChanged: (v) {
-          demo.setRestMode(v);
-          toast(context, v ? '쉬기 모드를 켰어요. 알림이 멈추고 기록이 유지돼요' : '쉬기 모드를 껐어요');
-        },
+        onChanged: demo.setRestMode,
       );
 }
 
@@ -55,6 +52,7 @@ class NameNoteRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (note.isEmpty) return name;
     if (MediaQuery.textScalerOf(context).scale(1) >= 1.3) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [name, Muted(note, bottom: 0)]);
     }

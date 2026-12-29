@@ -27,7 +27,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
 
   void _finish() {
     if (demo.isGuest) {
-      requireLogin(context, '운동 완료와 연속 기록은 로그인한 뒤부터 쌓여요. 기록은 지금 이 폰에만 저장돼요.');
+      requireLogin(context, '로그인하면 연속 기록이 쌓여요. 기록은 이 폰에만 저장돼요.');
       return;
     }
     // 자정이 지났으면 어제 루틴에서 체크한 것이라 오늘 루틴과 견주지 않는다
@@ -42,39 +42,28 @@ class _WorkoutTabState extends State<WorkoutTab> {
       return;
     }
     demo.update(demo.markWorkoutDone);
-    // 실수로 눌렀으면 바로 되돌릴 수 있게 (리뷰 10/30 #1). 배지 문구는 실제로 7일째일 때만 (리뷰 10/30 #5)
-    toast(context, '오늘 운동 완료! 연속 ${demo.streak}일째예요${demo.streak == 7 ? ' · 7일 연속 배지를 얻었어요' : ''}',
-        actionLabel: '되돌리기', onAction: _undoFinish);
+    // 바로 아래에 '완료 취소'가 있는 완료 카드가 나타나므로 알림은 띄우지 않는다
   }
 
   /// 깜빡한 어제 운동을 완료로 표시한다 (결정 d1219-1)
   Future<void> _finishYesterday() async {
     if (demo.isGuest) {
-      requireLogin(context, '운동 완료와 연속 기록은 로그인한 뒤부터 쌓여요. 기록은 지금 이 폰에만 저장돼요.');
+      requireLogin(context, '로그인하면 연속 기록이 쌓여요. 기록은 이 폰에만 저장돼요.');
       return;
     }
     // 어제 하던 운동이 남아 있으면 세트 기록까지 정리하는 창에서 정한다
     if (await askStaleSession(context) || !mounted) return;
     demo.markYesterday(true);
-    toast(context, '어제 운동으로 기록했어요', actionLabel: '되돌리기', onAction: () => demo.markYesterday(false));
   }
 
   void _undoFinish() => demo.update(demo.unmarkWorkoutDone);
 
-  /// 잘못 추가한 운동을 빼고, 스낵바로 되돌릴 수 있게 한다 (리뷰 10/30 #2)
+  /// 추가한 운동을 뺀다. 줄이 바로 사라지고 다시 추가하기 쉬워 알림은 띄우지 않는다
   void _removeAdded(String name) {
-    final at = demo.addedExercises.indexOf(name);
-    final wasChecked = demo.checkedAdded.contains(name);
     demo.update(() {
       demo.addedExercises.remove(name);
       demo.checkedAdded.remove(name);
     });
-    toast(context, '${withObjectParticle(name)} 오늘 루틴에서 뺐어요',
-        actionLabel: '되돌리기',
-        onAction: () => demo.update(() {
-              demo.addedExercises.insert(at.clamp(0, demo.addedExercises.length), name);
-              if (wasChecked) demo.checkedAdded.add(name);
-            }));
   }
 
   /// 운동 진행(S23)을 시작한다. 진행 중이던 운동이 있으면 이어서 한다.
@@ -120,10 +109,9 @@ class _WorkoutTabState extends State<WorkoutTab> {
       PlanPeriodBanner(onRegenerate: () => openPlanMaker(context), strong: !showStart),
       if (demo.isGuest)
         const GuestBanner('체크해 볼 수 있지만 저장되지 않아요.'),
-      Muted(demo.conditionText),
       // 요일이 다음 주에 바뀌는 까닭을 알린다 (결정 d1205-1)
       if (demo.inFirstWeek)
-        Muted('첫 주는 시작한 날부터 운동일을 넣었어요. 다음 주부터는 ${[for (final d in trainingDaysFor(demo.daysPerWeek)) dayLabels[d]].join('·')}요일에 운동해요.'),
+        Muted('다음 주부터는 ${[for (final d in trainingDaysFor(demo.daysPerWeek)) dayLabels[d]].join('·')}요일에 해요.'),
       _IntensityGuide(),
       // 7일을 모두 보여 주고, 쉬는 날은 칩에 '휴식'으로 표시한다
       DayChips(
@@ -142,14 +130,14 @@ class _WorkoutTabState extends State<WorkoutTab> {
           return Muted('총 ${items.length}개 · 약 ${estimateMinutes(items, rule)}분');
         }),
       // 뺀 이유를 나눠 알린다. 고른 적 없는 아픈 부위 이야기로 보이지 않게 (리뷰 12/28 #2)
-      if (day.tooHard > 0) Muted('아직 어려운 운동 ${day.tooHard}개를 뺐어요.'),
+      if (day.tooHard > 0) Muted('어려운 운동 ${day.tooHard}개를 뺐어요.'),
       if (day.removed > day.tooHard)
-        Muted('내 조건(${demo.place == '헬스장' ? '아픈 부위' : '장소·장비·소음·아픈 부위'})에 맞지 않는 운동 ${day.removed - day.tooHard}개를 뺐어요.'),
-      if (day.swapped > 0) Muted('${demo.painAreas.join(', ')}에 무리가 가는 운동 대신 다른 운동 ${day.swapped}개를 넣었어요.'),
+        Muted('내 조건에 맞지 않는 운동 ${day.removed - day.tooHard}개를 뺐어요.'),
+      if (day.swapped > 0) Muted('${demo.painAreas.join(', ')} 대신 할 운동 ${day.swapped}개를 넣었어요.'),
       if (demo.beforeStart(weekday))
-        AppCard(child: WordText('시작하기 전이에요. 첫 운동일은 ${dayLabels[demo.planStartedOn!.weekday - 1]}요일이에요.'))
+        AppCard(child: WordText('첫 운동일은 ${dayLabels[demo.planStartedOn!.weekday - 1]}요일이에요.'))
       else if (day.isRest)
-        const AppCard(child: WordText('가벼운 걷기 30분을 추천해요.'))
+        const AppCard(child: WordText('가벼운 걷기 30분 추천'))
       else
         for (var i = 0; i < day.items.length; i++)
           _ExerciseRow(
@@ -184,7 +172,6 @@ class _WorkoutTabState extends State<WorkoutTab> {
             final picked = await Navigator.pushNamed(context, Routes.exercisePick);
             if (picked is List<String> && picked.isNotEmpty) {
               demo.update(() => demo.addedExercises.addAll(picked.where((n) => !demo.addedExercises.contains(n))));
-              if (context.mounted) toast(context, '${picked.length}개 운동을 오늘 루틴에 추가했어요');
               setState(() => weekday = demo.todayIndex);
             }
           },
@@ -193,7 +180,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
       if (demo.painAreas.isNotEmpty && day.swapped == 0)
         Padding(
           padding: const EdgeInsets.only(top: AppSpace.s),
-          child: Muted('${demo.painAreas.join(', ')} 통증을 고르셨어요. 무리가 가는 운동은 루틴에서 빼고 다른 운동으로 채워요.'),
+          child: Muted('${demo.painAreas.join(', ')}에 무리가 가는 운동은 빼요.'),
         ),
       if (isToday && !day.isRest)
         demo.workoutDone
@@ -202,21 +189,13 @@ class _WorkoutTabState extends State<WorkoutTab> {
             : Center(
                 child: TextButton(
                   onPressed: _finish,
-                  child: const Text('기록 없이 완료 체크만 하기'),
+                  child: const Text('완료 체크만 하기'),
                 ),
               ),
       if (canFinishYesterday)
         demo.didWorkoutOn(demo.yesterday)
             ? _WorkoutDoneCard('어제 운동 완료', onUndo: () => demo.markYesterday(false))
             : AppButton('어제 운동 완료로 표시', kind: ButtonKind.soft, onPressed: _finishYesterday),
-      if (!isToday && !isYesterday && !day.isRest)
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpace.sPlus),
-          // 어제 칸에 버튼이 있을 때만 어제를 말한다 (디자인 리뷰 12/24 #3)
-          child: Muted(demo.canMarkYesterday && !demo.week[demo.yesterdayIndex].isRest
-              ? '운동 완료는 오늘(${dayLabels[demo.todayIndex]})과 어제(${dayLabels[demo.yesterdayIndex]}) 루틴에서만 누를 수 있어요.'
-              : '운동 완료는 오늘(${dayLabels[demo.todayIndex]}) 루틴에서만 누를 수 있어요.'),
-        ),
       const Disclaimer(),
       ]))),
       if (showStart)
@@ -246,19 +225,20 @@ class _WorkoutDoneCard extends StatelessWidget {
         padding: const EdgeInsets.only(top: AppSpace.m),
         child: AppCard(
           onTap: onTap,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: AppText.bodyStrong),
-            if (streak != null) ...[
-              Muted('연속 $streak일째예요', bottom: AppSpace.xxs),
-              const MoreLink('연속 기록 보기'),
-            ],
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(onPressed: onUndo, child: const Text('완료 취소')),
-            ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Row(children: [
+              // 완료하면 알림 띠 대신 이 체크가 톡 튀어나온다
+              const PopIn(child: IconBadge(Icons.check, background: AppColors.primary, color: Colors.white)),
+              const SizedBox(width: AppSpace.m),
+              Expanded(child: streak == null ? Text(title, style: AppText.bodyStrong) : TitleNote(title, '연속 $streak일째', strong: true)),
+              if (!isLargeText(context)) _undo(),
+            ]),
+            if (isLargeText(context)) _undo(),
           ]),
         ),
       );
+
+  Widget _undo() => TextButton(onPressed: onUndo, child: const Text('완료 취소'));
 }
 
 /// 루틴 한 줄: 동그라미를 누르면 체크, 나머지를 누르면 운동 방법(S22)
@@ -329,7 +309,7 @@ class _IntensityGuide extends StatelessWidget {
       child: FoldTile(
         title: WordText('강도 $applied · 세트 사이 휴식 ${rule.restText}', style: AppText.bodyStrong),
         subtitle: applied != demo.desiredIntensity
-            ? Muted('지금 강도가 낮아서 첫 $rampUpWeeks주는 \'중\'으로 시작해요. 그다음 \'${demo.desiredIntensity}\'로 올려요.', bottom: 0)
+            ? Muted('첫 $rampUpWeeks주는 \'중\', 그다음 \'${demo.desiredIntensity}\'', bottom: 0)
             : null,
         children: [Muted('무게: 마지막 세트 뒤에 ${rule.repsInReserve} 더 할 수 있을 만큼', bottom: AppSpace.mPlus)],
       ),

@@ -214,9 +214,9 @@ class MealPostStatus extends StatelessWidget {
 
 /// 굵은 제목 + 회색 설명 + 버튼으로 된 알림 카드. 홈·식단·운동 탭이 같이 쓴다 (디자인 리뷰 12/27 #6)
 class NoticeCard extends StatelessWidget {
-  const NoticeCard({super.key, required this.title, required this.body, required this.action, this.accent = false});
+  const NoticeCard({super.key, required this.title, this.body, required this.action, this.accent = false});
   final String title;
-  final String body;
+  final String? body;
 
   /// 아래에 놓는 버튼(AppButton 또는 ButtonPair)
   final Widget action;
@@ -227,7 +227,7 @@ class NoticeCard extends StatelessWidget {
         accent: accent,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           WordText(title, style: AppText.bodyStrong),
-          Muted(body, bottom: 0),
+          if (body case final b?) Muted(b, bottom: 0),
           action,
         ]),
       );
@@ -244,9 +244,6 @@ class PlanExampleBanner extends StatelessWidget {
     return NoticeCard(
       accent: true,
       title: '아직 예시예요',
-      body: demo.calorieCalculated
-          ? '적어 주신 몸 정보에 맞춰 만들어요.'
-          : '몸 정보를 적으면 내게 맞게 만들어요.',
       action: AppButton('식단·운동 루틴 만들기', onPressed: onMake),
     );
   }
@@ -298,14 +295,11 @@ class PlanPeriodBanner extends StatelessWidget {
     return NoticeCard(
       accent: true,
       title: '${month ? '한 달이' : '일주일이'} 지났어요. 새로 만들까요?',
-      body: '$cost 지금 식단·루틴을 한 번 더 해도 돼요.',
+      body: cost,
       action: ButtonPair(
         // 무료 횟수를 다 썼으면 눌러도 만들 수 없으니 '한 번 더 하기'를 진하게 권한다 (리뷰 12/27 #4)
         left: AppButton('한 번 더 하기', kind: demo.quotaExhausted ? main : other, onPressed: () {
-          final from = demo.planPeriodFrom;
           demo.update(() => demo.planPeriodFrom = demo.today);
-          toast(context, '지금 식단·루틴으로 ${month ? '한 달' : '일주일'} 더 해요',
-              actionLabel: '되돌리기', onAction: () => demo.update(() => demo.planPeriodFrom = from));
         }),
         right: AppButton('새로 만들기', kind: demo.quotaExhausted ? other : main, onPressed: onRegenerate),
       ),

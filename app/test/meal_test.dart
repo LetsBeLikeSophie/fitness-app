@@ -158,7 +158,7 @@ void main() {
       demoNavigatorKey.currentState!.pop();
       await tester.pumpAndSettle();
     }
-    expect(findTextContaining('AI 답변 없이 저장했어요'), findsOneWidget);
+    expect(findTextContaining('AI 답변 없이 기록했어요'), findsOneWidget);
     expect(demo.postedRecordOnly(post.date.substring(3)), isTrue);
     expect(demo.postedUnreplied(post.date.substring(3)), isFalse);
     demo.mealPosts.removeAt(0);

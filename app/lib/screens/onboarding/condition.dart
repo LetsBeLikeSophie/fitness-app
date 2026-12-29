@@ -50,7 +50,7 @@ class ConditionScreen extends StatelessWidget {
       Seg(options: const ['헬스장', '집', '둘 다'], value: demo.place, onChanged: (v) => demo.update(() => demo.place = v)),
       if (demo.place != '헬스장') ...[
         // 가진 것만 추천되게 여러 개 고른다 (결정 d1027-home-gear)
-        const FieldLabel('집에 있는 장비', sub: '있는 것을 모두 골라 주세요. 없으면 맨몸 운동으로 짜요'),
+        const FieldLabel('집에 있는 장비', sub: '없으면 맨몸 운동으로 짜요'),
         Padding(
           padding: const EdgeInsets.only(top: AppSpace.xsPlus, bottom: AppSpace.m),
           child: ChipWrap([
@@ -60,7 +60,7 @@ class ConditionScreen extends StatelessWidget {
                   onSelected: (_) => demo.update(() => demo.homeGear.contains(g) ? demo.homeGear.remove(g) : demo.homeGear.add(g))),
           ]),
         ),
-        const FieldLabel('층간소음이 걱정돼요', sub: '예를 고르면 점프 동작을 빼요'),
+        const FieldLabel('층간소음이 걱정돼요', sub: '점프 동작을 빼요'),
         Seg(options: const ['예', '아니오'], value: demo.noise, onChanged: (v) => demo.update(() => demo.noise = v)),
       ],
       const FieldLabel('한 번에 운동할 시간'),

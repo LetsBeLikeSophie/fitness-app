@@ -56,7 +56,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
             Expanded(child: BigNumber('연속 ${demo.streak}일')),
             Muted('최장 $longest일', bottom: AppSpace.xxs),
           ]),
-          if (demo.restMode) const Muted('쉬기 모드 중이라 기록이 유지돼요', bottom: 0),
+          if (demo.restMode) const Muted('쉬기 모드 중', bottom: 0),
           const SizedBox(height: AppSpace.sPlus),
           // 홈과 같은 동그라미를 그대로 쓴다. 계산도 그림도 한 곳 (디자인 리뷰 12/14 #1)
           StreakWeek(top: 0),
@@ -66,7 +66,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
       // 하루 빠지면 자동으로 쓰인다. 누를 버튼을 없앴다 (결정 d1103-1)
       LineRow(
         // 영어 '스트릭 프리즈' 대신 쉬운 이름 (리뷰 11/03 #5)
-        left: TitleNote('기록 지키기권', '하루 빠져도 자동으로 유지 · ${demo.freezesLeft}회 남음'),
+        left: TitleNote('기록 지키기권', '하루 빠져도 유지 · ${demo.freezesLeft}회 남음'),
       ),
       const H2('배지'),
       _BadgeGrid(badges),

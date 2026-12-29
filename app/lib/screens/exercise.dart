@@ -113,18 +113,16 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       child: Scaffold(
       appBar: pageBar(context, '운동 추가하기'),
       body: TabBody(top: AppSpace.s, children: [
-        const FieldLabel('운동 고르기'),
         PageTabs(options: const [_fitTab, _favoriteTab, _allTab], value: tab, onChanged: (v) => setState(() => tab = v)),
         if (tab == _fitTab)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.xs),
-            child: WordText('${demo.conditionText}${demo.painAreas.isEmpty ? '' : ' · ${demo.painAreas.join(', ')} 주의'} 기준이에요.',
-                style: AppText.body),
+            child: Muted('${demo.conditionText}${demo.painAreas.isEmpty ? '' : ' · ${demo.painAreas.join(', ')} 주의'}', bottom: 0),
           ),
         const SizedBox(height: AppSpace.s),
         _ExerciseFilters(filter: filter, onChanged: () => setState(() {})),
         Row(children: [
-          Expanded(child: Muted('선택한 운동 ${selected.length} / $maxPick', bottom: AppSpace.xs)),
+          Expanded(child: Muted('${selected.length} / $maxPick 선택', bottom: AppSpace.xs)),
           Muted('운동 ${list.length}개', bottom: AppSpace.xs),
         ]),
         if (list.isEmpty)
@@ -167,23 +165,14 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                   ),
                   IconButton(
                     tooltip: '즐겨찾기',
-                    icon: Icon(demo.favorites.contains(e.id) ? Icons.favorite : Icons.favorite_border,
-                        color: demo.favorites.contains(e.id) ? AppColors.primaryDark : AppColors.textSub),
-                    // 고르려다 하트를 눌러도 무엇이 바뀌었는지 알 수 있게 알린다 (리뷰 12/15 #2)
-                    onPressed: () {
-                      final had = demo.favorites.contains(e.id);
-                      setState(() => demo.update(() => had ? demo.favorites.remove(e.id) : demo.favorites.add(e.id)));
-                      final name = withObjectParticle(e.name);
-                      if (!had) {
-                        toast(context, '$name 즐겨찾기에 넣었어요');
-                        return;
-                      }
-                      // '즐겨찾기'만 모아 볼 때는 줄이 바로 사라지니 되돌릴 수 있게 (디자인 리뷰 12/17 #5)
-                      toast(context, '$name 즐겨찾기에서 뺐어요', actionLabel: '되돌리기', onAction: () {
-                        demo.update(() => demo.favorites.add(e.id));
-                        if (mounted) setState(() {});
-                      });
-                    },
+                    // 하트가 채워지며 톡 튀어 바뀐 것을 알린다. 다시 누르면 돌아와서 알림은 띄우지 않는다
+                    icon: PopIn(
+                      on: demo.favorites.contains(e.id),
+                      child: Icon(demo.favorites.contains(e.id) ? Icons.favorite : Icons.favorite_border,
+                          color: demo.favorites.contains(e.id) ? AppColors.primaryDark : AppColors.textSub),
+                    ),
+                    onPressed: () => setState(() => demo.update(
+                        () => demo.favorites.contains(e.id) ? demo.favorites.remove(e.id) : demo.favorites.add(e.id))),
                   ),
                   // 하트와 체크 사이를 띄워 잘못 누르지 않게 (리뷰 12/15 #2)
                   const SizedBox(width: AppSpace.s),

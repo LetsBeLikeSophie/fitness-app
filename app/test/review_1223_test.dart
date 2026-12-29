@@ -129,15 +129,12 @@ void main() {
     expect(findText('어제 운동 완료로 표시'), findsNothing);
     await tap(tester, '수');
     expect(findText('어제 운동 완료로 표시'), findsNothing);
-    expect(findTextContaining('오늘(화)과 어제(월) 루틴에서만'), findsOneWidget);
     await tap(tester, '월');
     await tap(tester, '어제 운동 완료로 표시');
     expect(demo.didWorkoutOn(DateTime(2026, 12, 7)), isTrue);
     expect(demo.workoutDone, isFalse);
     expect(findText('어제 운동 완료'), findsOneWidget);
-    await tap(tester, '되돌리기');
-    expect(demo.didWorkoutOn(DateTime(2026, 12, 7)), isFalse);
-    await tap(tester, '어제 운동 완료로 표시');
+    expect(find.byType(SnackBar), findsNothing);
     await tap(tester, '완료 취소');
     expect(demo.didWorkoutOn(DateTime(2026, 12, 7)), isFalse);
   });

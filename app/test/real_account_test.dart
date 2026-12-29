@@ -124,7 +124,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(demo.eatenAmount(meal.title), '다 먹음');
     expect(demo.todayEatenKcal, meal.kcal);
-    expect(findText('양 고치기'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing, reason: '동그라미로 보이니 알림을 띄우지 않는다');
   });
 
   testWidgets('식단 탭을 옆으로 밀면 다음 날 식단이 보인다', (tester) async {

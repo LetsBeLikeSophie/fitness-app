@@ -93,7 +93,10 @@ class _Day extends StatelessWidget {
   Widget build(BuildContext context) {
     final done = mark == DayMark.workout, rest = mark == DayMark.rest;
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      Container(
+      // 오늘 기록하면 불꽃이 톡 켜진다
+      PopIn(
+        on: done,
+        child: Container(
         width: size,
         height: size,
         alignment: Alignment.center,
@@ -111,6 +114,7 @@ class _Day extends StatelessWidget {
                     child: Text('쉼', style: AppText.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700)),
                   )
                 : null,
+        ),
       ),
       const SizedBox(height: AppSpace.xxs),
       FittedBox(
