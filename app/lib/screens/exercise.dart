@@ -29,10 +29,25 @@ List<String> myPainFor(ExerciseInfo e) =>
 String _squash(String s) => s.replaceAll(RegExp(r'\s+'), '');
 
 /// 부위·기구·검색어 거르기. 운동 고르기와 찾아보기가 같이 쓴다 (디자인 리뷰 12/09 #2)
-bool _matches(ExerciseInfo e, {required String query, required String part, required String equipment}) =>
-    (part == '전체' || e.part == part) &&
-    (equipment == '전체' || e.equipment == equipment) &&
-    (_squash(query).isEmpty || _squash(e.name).contains(_squash(query)));
+class _ExerciseFilter {
+  static const all = '전체';
+  String query = '';
+  String part = all;
+  String equipment = all;
+
+  /// 지울 검색·필터가 없는지
+  bool get isEmpty => query.trim().isEmpty && part == all && equipment == all;
+
+  bool matches(ExerciseInfo e) =>
+      (part == all || e.part == part) &&
+      (equipment == all || e.equipment == equipment) &&
+      (_squash(query).isEmpty || _squash(e.name).contains(_squash(query)));
+
+  void clear() {
+    query = '';
+    part = equipment = all;
+  }
+}
 
 /// 운동 고르기 탭. 크롬 탭처럼 하나만 골라 그 목록만 본다 (사용자 요청 2026-12-27)
 const _fitTab = '내 조건 맞춤', _favoriteTab = '즐겨찾기', _allTab = '전체';
@@ -47,9 +62,7 @@ class ExercisePickerScreen extends StatefulWidget {
 }
 
 class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
-  String query = '';
-  String part = '전체';
-  String equipment = '전체';
+  final filter = _ExerciseFilter();
   /// 처음에는 내 조건에 맞는 운동 탭 (결정 d1027-fit-default). 선생님은 회원 일지용으로 고르니 전체로 시작
   String tab = demo.role == 'trainer' ? _allTab : _fitTab;
   final List<String> selected = [];
@@ -58,7 +71,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
 
   List<ExerciseInfo> get filtered => [
         for (final e in exercises)
-          if (_matches(e, query: query, part: part, equipment: equipment) &&
+          if (filter.matches(e) &&
               switch (tab) {
                 _fitTab => fitsMyCondition(e),
                 // 찜한 운동은 내 조건과 맞지 않아도 모두 보인다 (결정 dd1104-favorite)
@@ -69,7 +82,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       ];
 
   /// 지금 검색·필터 그대로 '전체' 탭에서 보이는 운동 수
-  int get _inAll => exercises.where((e) => _matches(e, query: query, part: part, equipment: equipment)).length;
+  int get _inAll => exercises.where((e) => filter.matches(e)).length;
 
   void _toggle(ExerciseInfo e) {
     setState(() {
@@ -109,14 +122,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 style: AppText.body),
           ),
         const SizedBox(height: AppSpace.s),
-        _ExerciseFilters(
-          query: query,
-          part: part,
-          equipment: equipment,
-          onQuery: (v) => setState(() => query = v),
-          onPart: (v) => setState(() => part = v),
-          onEquipment: (v) => setState(() => equipment = v),
-        ),
+        _ExerciseFilters(filter: filter, onChanged: () => setState(() {})),
         Row(children: [
           Expanded(child: Muted('선택한 운동 ${selected.length} / $maxPick', bottom: AppSpace.xs)),
           Muted('운동 ${list.length}개', bottom: AppSpace.xs),
@@ -127,13 +133,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               inAll: tab == _allTab ? 0 : _inAll,
               onShowAll: () => setState(() => tab = _allTab),
               // 지울 검색·필터가 없으면 버튼을 숨긴다 (디자인 리뷰 12/28 #5)
-              onReset: query.trim().isEmpty && part == '전체' && equipment == '전체'
-                  ? null
-                  : () => setState(() {
-                        query = '';
-                        part = '전체';
-                        equipment = '전체';
-                      })),
+              onReset: filter.isEmpty ? null : () => setState(filter.clear)),
         for (final e in list)
           Material(
             color: selected.contains(e.id) ? AppColors.primarySoft : Colors.transparent,
@@ -287,35 +287,21 @@ class ExerciseBrowseTab extends StatefulWidget {
 }
 
 class _ExerciseBrowseTabState extends State<ExerciseBrowseTab> {
-  String query = '';
-  String part = '전체';
-  String equipment = '전체';
+  final filter = _ExerciseFilter();
 
   @override
   Widget build(BuildContext context) {
     final list = [
       for (final e in exercises)
-        if (_matches(e, query: query, part: part, equipment: equipment)) e,
+        if (filter.matches(e)) e,
     ];
     return TabBody(children: [
       const H1('운동 찾아보기'),
       const Muted('수업 때 동작 그림과 설명을 찾아 회원님께 보여 줄 수 있어요.'),
-      _ExerciseFilters(
-        query: query,
-        part: part,
-        equipment: equipment,
-        onQuery: (v) => setState(() => query = v),
-        onPart: (v) => setState(() => part = v),
-        onEquipment: (v) => setState(() => equipment = v),
-      ),
+      _ExerciseFilters(filter: filter, onChanged: () => setState(() {})),
       Muted('운동 ${list.length}개', bottom: AppSpace.xs),
       if (list.isEmpty)
-        _EmptyExercises('찾는 운동이 없어요',
-            onReset: () => setState(() {
-                  query = '';
-                  part = '전체';
-                  equipment = '전체';
-                })),
+        _EmptyExercises('찾는 운동이 없어요', onReset: () => setState(filter.clear)),
       for (final e in list)
         LineRow(
           showArrow: true,
@@ -324,10 +310,7 @@ class _ExerciseBrowseTabState extends State<ExerciseBrowseTab> {
             ExerciseFigureView(e.id, size: 40, radius: AppRadius.small),
             const SizedBox(width: AppSpace.sPlus),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                WordText(e.name, style: AppText.bodyStrong),
-                Muted('${e.part} · ${e.equipment}', bottom: 0),
-              ]),
+              child: TitleNote(e.name, '${e.part} · ${e.equipment}', strong: true),
             ),
           ]),
         ),
@@ -337,39 +320,35 @@ class _ExerciseBrowseTabState extends State<ExerciseBrowseTab> {
 
 /// 운동 고르기와 찾아보기가 같이 쓰는 검색 칸과 부위·기구 칩 (디자인 리뷰 11/10 #3)
 class _ExerciseFilters extends StatefulWidget {
-  const _ExerciseFilters({
-    required this.query,
-    required this.part,
-    required this.equipment,
-    required this.onQuery,
-    required this.onPart,
-    required this.onEquipment,
-  });
-  final String query;
-  final String part;
-  final String equipment;
-  final ValueChanged<String> onQuery;
-  final ValueChanged<String> onPart;
-  final ValueChanged<String> onEquipment;
+  const _ExerciseFilters({required this.filter, required this.onChanged});
+  final _ExerciseFilter filter;
+
+  /// [filter]의 값을 바꾼 뒤 부른다. 바깥 화면이 목록을 다시 그린다
+  final VoidCallback onChanged;
 
   @override
   State<_ExerciseFilters> createState() => _ExerciseFiltersState();
 }
 
 class _ExerciseFiltersState extends State<_ExerciseFilters> {
-  late final controller = TextEditingController(text: widget.query);
+  late final controller = TextEditingController(text: widget.filter.query);
 
   /// '검색·필터 지우기'로 바깥에서 검색어를 비우면 칸도 비운다
   @override
   void didUpdateWidget(_ExerciseFilters old) {
     super.didUpdateWidget(old);
-    if (widget.query != controller.text) controller.text = widget.query;
+    if (widget.filter.query != controller.text) controller.text = widget.filter.query;
   }
 
   @override
   void dispose() {
     controller.dispose();
     super.dispose();
+  }
+
+  void _setQuery(String v) {
+    widget.filter.query = v;
+    widget.onChanged();
   }
 
   Widget _chips(List<String> options, String value, ValueChanged<String> onChanged) => SingleChildScrollView(
@@ -393,17 +372,23 @@ class _ExerciseFiltersState extends State<_ExerciseFilters> {
             // 글씨 크기를 따라 커지되 32px까지 (디자인 리뷰 11/13 #5)
             prefixIcon: Icon(Icons.search, size: scaledIcon(context, 20, max: 32)),
             // 검색어를 한 번에 지운다 (리뷰 11/11 #6)
-            suffixIcon: widget.query.isEmpty
+            suffixIcon: widget.filter.query.isEmpty
                 ? null
-                : IconButton(tooltip: '검색어 지우기', icon: const Icon(Icons.close), onPressed: () => widget.onQuery('')),
+                : IconButton(tooltip: '검색어 지우기', icon: const Icon(Icons.close), onPressed: () => _setQuery('')),
           ),
-          onChanged: widget.onQuery,
+          onChanged: _setQuery,
         ),
         const SizedBox(height: AppSpace.sPlus),
         const Muted('부위', bottom: AppSpace.xs),
-        _chips(_parts, widget.part, widget.onPart),
+        _chips(_parts, widget.filter.part, (v) {
+          widget.filter.part = v;
+          widget.onChanged();
+        }),
         const Muted('기구', bottom: AppSpace.xs),
-        _chips(_equipments, widget.equipment, widget.onEquipment),
+        _chips(_equipments, widget.filter.equipment, (v) {
+          widget.filter.equipment = v;
+          widget.onChanged();
+        }),
       ]);
 }
 

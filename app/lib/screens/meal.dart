@@ -197,9 +197,12 @@ class _MealCard extends StatelessWidget {
     return AppCard(
       child: Column(children: [
         Row(children: [
+          // 음식이 한눈에 많이 보여야 하는 카드라 줄 높이를 늘리지 않는 작은 아이콘
+          Icon(mealIcon(meal.title), size: scaledIcon(context, 20, max: 32), color: AppColors.primary),
+          const SizedBox(width: AppSpace.xsPlus),
           Expanded(child: Text(meal.title, style: AppText.bodyStrong)),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Muted('${meal.kcal} kcal', bottom: 0),
+            Text('${meal.kcal} kcal', style: AppText.bodyStrongAccent),
             if (demo.usesBudget) Muted(costOf([meal]).text, bottom: 0),
           ]),
         ]),
@@ -212,10 +215,12 @@ class _MealCard extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text.rich(TextSpan(children: [
-                  TextSpan(text: '${f.name} '),
-                  TextSpan(text: '${f.grams}g', style: AppText.bodyStrong),
-                ])),
+                // 양을 오른쪽 끝에 맞춰 세로로 훑어보기 쉽게
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: WordText(f.name)),
+                  const SizedBox(width: AppSpace.s),
+                  Text('${f.grams}g', style: AppText.bodyStrong),
+                ]),
                 // 장 볼 때 보는 정보라 50대 이상도 읽기 쉽게 본문 크기로 (리뷰 11/06 #5, 사용자 선택 14px)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.xxs),
@@ -256,7 +261,7 @@ class _MealCard extends StatelessWidget {
                     child: WordText(_checkLabel(meal.title), textAlign: TextAlign.end),
                   ),
                   // 누르면 화면이 열리는 줄이라 화살표로 알린다
-                  if (demo.postedToday(meal.title)) Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
+                  if (demo.postedToday(meal.title)) const RowArrow(),
                 ]),
               ),
             ),

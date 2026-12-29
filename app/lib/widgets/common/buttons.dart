@@ -113,6 +113,10 @@ class MoreLink extends StatelessWidget {
       ]);
 }
 
+/// 고르는 부품(Seg·칩·요일)의 글씨. 고른 것은 청록 굵게
+TextStyle _pickStyle(bool selected) => TextStyle(
+    color: selected ? AppColors.primaryDark : AppColors.text, fontWeight: selected ? FontWeight.w700 : FontWeight.w400);
+
 /// 여러 개 중 하나 고르기 (예: 남/여, 상/중/하)
 class Seg extends StatelessWidget {
   const Seg({super.key, required this.options, required this.value, required this.onChanged});
@@ -230,9 +234,7 @@ class _SegButton extends StatelessWidget {
             child: Center(
               child: WordText(label,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: selected ? AppColors.primaryDark : AppColors.text,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400)),
+                  style: _pickStyle(selected)),
             ),
           ),
         ),
@@ -255,9 +257,7 @@ class SelectChip extends StatelessWidget {
         materialTapTargetSize: MaterialTapTargetSize.padded,
         visualDensity: VisualDensity.standard,
         selected: selected,
-        labelStyle: TextStyle(
-            color: selected ? AppColors.primaryDark : AppColors.text,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w400),
+        labelStyle: _pickStyle(selected),
         onSelected: onSelected,
       );
 }
@@ -273,22 +273,29 @@ class ChipWrap extends StatelessWidget {
       Wrap(spacing: AppSpace.s, runSpacing: isLargeText(context) ? AppSpace.s : 0, children: children);
 }
 
-/// 가로로 스크롤되는 날짜·요일 칩
+/// 날짜·요일 칩. 일주일(7칸)은 한눈에 보이게 화면 폭에 나누고, 더 많거나 글씨가 크면 가로로 스크롤한다
 class DayChips extends StatelessWidget {
-  /// 두 줄 칩: 위는 요일, 아래는 작은 글씨로 '오늘'/'휴식' (결정 dd1031-daychip).
-  /// labels의 '화 휴식'을 나눠 쓴다. 칩 높이가 같게 아랫줄이 비어도 자리를 둔다
-  Widget _label(int i) {
+  /// '화 휴식'을 요일과 작은 글('오늘', '휴식')로 나눈다
+  (String, List<String>) _parts(int i) {
     // 첫 빈칸에서만 나눈다. '시작 전'이 '시작·전'이 되지 않게 (디자인 리뷰 12/21 #5)
     final cut = labels[i].indexOf(' ');
-    final day = cut < 0 ? labels[i] : labels[i].substring(0, cut);
-    final notes = [if (i == today) '오늘', if (cut >= 0) labels[i].substring(cut + 1)];
+    return (
+      cut < 0 ? labels[i] : labels[i].substring(0, cut),
+      [if (i == today) '오늘', if (cut >= 0) labels[i].substring(cut + 1)],
+    );
+  }
+
+  /// 두 줄 칩: 위는 요일, 아래는 작은 글씨로 '오늘'/'휴식' (결정 dd1031-daychip).
+  /// 칩 높이가 같게 아랫줄이 비어도 자리를 둔다
+  Widget _label(int i) {
+    final (day, notes) = _parts(i);
     final on = i == selected;
     // 칩 폭이 들쭉날쭉하지 않게 최소 폭. '오늘·휴식'처럼 길어질 수 있어 고정 폭은 쓰지 않는다
     return ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(day, style: TextStyle(color: on ? AppColors.primaryDark : AppColors.text, fontWeight: on ? FontWeight.w700 : FontWeight.w400)),
-      Text(notes.isEmpty ? ' ' : notes.join('·'), style: AppText.small.copyWith(color: on ? AppColors.primaryDark : AppColors.textSub)),
+        Text(day, style: _pickStyle(on)),
+        Text(notes.isEmpty ? ' ' : notes.join('·'), style: AppText.small.copyWith(color: on ? AppColors.primaryDark : AppColors.textSub)),
       ]),
     );
   }
@@ -301,8 +308,56 @@ class DayChips extends StatelessWidget {
   /// 오늘인 칸. 주면 그 칩 아랫줄에 '오늘'을 써서 식단·운동 탭이 같은 모양이 된다 (리뷰 11/01 #6)
   final int? today;
 
+  /// 일주일 칸 하나: 요일 네모 + 아래 작은 글. 글이 네모 밖에 있어 글이 없는 요일도 가운데가 맞는다
+  Widget _weekCell(int i) {
+    final (day, notes) = _parts(i);
+    final on = i == selected;
+    final radius = BorderRadius.circular(AppRadius.box);
+    return Semantics(
+      button: true,
+      selected: on,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () => onSelect(i),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxs),
+              child: Ink(
+                height: 40,
+                decoration: BoxDecoration(
+                  color: on ? AppColors.primarySoft : AppColors.surface,
+                  borderRadius: radius,
+                  border: Border.all(color: on ? AppColors.primary : AppColors.surface, width: 1.5),
+                ),
+                child: Center(child: Text(day, style: _pickStyle(on))),
+              ),
+            ),
+            const SizedBox(height: AppSpace.xxs),
+            // 좁은 폰에서 '오늘·휴식'이 옆 칸을 넘지 않게
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(notes.isEmpty ? ' ' : notes.join('·'), style: i == today ? AppText.smallAccent : AppText.smallSub),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // 큰 글씨 기준은 LineRow와 같은 1.3배
+    if (labels.length == 7 && MediaQuery.textScalerOf(context).scale(1) < 1.3) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpace.s),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (var i = 0; i < labels.length; i++) Expanded(child: _weekCell(i)),
+        ]),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.m),
       child: SingleChildScrollView(

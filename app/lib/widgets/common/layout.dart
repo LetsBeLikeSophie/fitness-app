@@ -62,13 +62,16 @@ class BottomActionBar extends StatelessWidget {
 }
 
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.onTap, this.accent = false, this.showArrow = false});
+  const AppCard({super.key, required this.child, this.onTap, this.accent = false, this.showArrow = false, this.padding = const EdgeInsets.all(AppSpace.mPlus)});
   final Widget child;
   final VoidCallback? onTap;
   final bool accent;
 
   /// 눌리는 카드임을 알리는 오른쪽 화살표. LineRow와 같은 모양 (디자인 리뷰 11/05 #6)
   final bool showArrow;
+
+  /// 안쪽 여백. 접는 줄(FoldTile)만 든 카드처럼 줄에 이미 여백이 있을 때 줄인다
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -87,12 +90,12 @@ class AppCard extends StatelessWidget {
                     border: Border(
                         left: BorderSide(color: AppColors.primary, width: 4)))
                 : null,
-            padding: const EdgeInsets.all(AppSpace.mPlus),
+            padding: padding,
             child: showArrow
                 ? Row(children: [
                     Expanded(child: child),
                     const SizedBox(width: AppSpace.xs),
-                    Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
+                    const RowArrow(),
                   ])
                 : child,
           ),
@@ -115,6 +118,8 @@ class FoldTile extends StatelessWidget {
         child: ExpansionTile(
           title: title,
           subtitle: subtitle,
+          // 한 줄짜리 제목이 필요 이상으로 높지 않게, 누르기에는 충분하게
+          minTileHeight: 48,
           tilePadding: EdgeInsets.zero,
           childrenPadding: EdgeInsets.zero,
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -182,7 +187,7 @@ class HighlightCard extends StatelessWidget {
               // 누를 곳이 없는 알림 카드에는 화살표를 붙이지 않는다
               if (onTap != null) ...[
                 const SizedBox(width: AppSpace.xs),
-                Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
+                const RowArrow(),
               ],
             ]),
           ),
@@ -203,9 +208,13 @@ class GuestBanner extends StatelessWidget {
       accent: true,
       onTap: () => Navigator.pushNamed(context, Routes.login),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('로그인 없이 둘러보는 중', style: AppText.bodyStrong),
-        Muted(text, bottom: AppSpace.xs),
-        const MoreLink('로그인하기'),
+        // 모든 탭 맨 위에 나오는 안내라 본문을 덜 밀어내게, 로그인 링크를 제목과 같은 줄에 둔다
+        const Row(children: [
+          Expanded(child: WordText('로그인 없이 둘러보는 중', style: AppText.bodyStrong)),
+          SizedBox(width: AppSpace.s),
+          MoreLink('로그인하기'),
+        ]),
+        Muted(text, top: AppSpace.xxs, bottom: 0),
       ]),
     );
   }

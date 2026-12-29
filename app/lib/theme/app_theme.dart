@@ -172,6 +172,9 @@ class AppTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      // 컴퓨터 브라우저에서는 기본값이 '촘촘하게'라 버튼·줄 높이가 폰보다 낮아진다. 어디서나 폰과 같게
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       // 앱 글꼴은 여기서만 정한다 (결정 dd1103-font)
       fontFamily: AppText.fontFamily,
       colorScheme: scheme,
@@ -235,8 +238,11 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.background,
         indicatorColor: AppColors.primarySoft,
-        labelTextStyle: WidgetStateProperty.all(
-            AppText.small.copyWith(color: AppColors.text)),
+        // 고른 탭은 아이콘과 글씨까지 청록으로. 연한 바탕만으로는 어느 탭인지 잘 안 보인다
+        labelTextStyle: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? AppText.smallAccent : AppText.smallSub),
+        iconTheme: WidgetStateProperty.resolveWith((s) =>
+            IconThemeData(size: 24, color: s.contains(WidgetState.selected) ? AppColors.primaryDark : AppColors.textSub)),
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

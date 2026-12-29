@@ -19,10 +19,7 @@ class SwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LineRow(
-        left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          WordText(title),
-          Muted(subtitle, bottom: 0),
-        ]),
+        left: TitleNote(title, subtitle),
         right: Switch(value: value, onChanged: onChanged),
       );
 }
@@ -69,6 +66,29 @@ class NameNoteRow extends StatelessWidget {
   }
 }
 
+/// 누르면 다른 화면이 열린다는 오른쪽 화살표. 목록 줄·카드가 같은 크기와 색을 쓴다
+class RowArrow extends StatelessWidget {
+  const RowArrow({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub);
+}
+
+/// 제목 한 줄 + 아래 회색 설명. LineRow의 왼쪽 칸에 쓴다. [strong]이면 제목을 굵게
+class TitleNote extends StatelessWidget {
+  const TitleNote(this.title, this.note, {super.key, this.strong = false});
+  final String title;
+  final String note;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        WordText(title, style: strong ? AppText.bodyStrong : null),
+        Muted(note, bottom: 0),
+      ]);
+}
+
 /// 아래 구분선이 있는 한 줄
 class LineRow extends StatelessWidget {
   const LineRow({super.key, required this.left, this.right, this.onTap, this.showArrow = false, this.rightBelowOnLargeText = false});
@@ -103,7 +123,7 @@ class LineRow extends StatelessWidget {
             if (right != null && !below) ...[const SizedBox(width: AppSpace.sPlus), right!],
             if (showArrow) ...[
               const SizedBox(width: AppSpace.xs),
-              Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
+              const RowArrow(),
             ],
           ],
         ),

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../config.dart';
@@ -41,9 +39,9 @@ class _RecordsScreenState extends State<RecordsScreen> {
   List<Widget> _streak(BuildContext context) {
     // 고정 숫자 대신 데이터에서 계산한다 (리뷰 11/03 #7)
     final today = demo.today;
-    final extra = [for (var d = 1; d < today.day; d++) if (!recentDoneDaysAgo.contains(today.day - d) && demo.didWorkoutOn(DateTime(today.year, today.month, d))) d];
-    final monthCount = recentDoneDaysAgo.where((ago) => ago < today.day).length + extra.length + (demo.workoutDone ? 1 : 0);
-    final longest = math.max(pastLongestStreak, demo.streak);
+    // 달력과 같은 계산으로 센다
+    final monthCount = [for (var ago = 0; ago < today.day; ago++) dayMarkAgo(ago)].where((m) => m == DayMark.workout).length;
+    final longest = demo.longestStreak;
     final badges = [
       ('첫 식단', demo.mealPosts.isNotEmpty, '식단을 처음 올리면 받아요'),
       ('7일 연속', demo.streak >= 7, '연속 7일을 기록하면 받아요'),
@@ -66,11 +64,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
       RestModeSwitch(),
       // 하루 빠지면 자동으로 쓰인다. 누를 버튼을 없앴다 (결정 d1103-1)
       LineRow(
-        left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // 영어 '스트릭 프리즈' 대신 쉬운 이름 (리뷰 11/03 #5)
-          const Text('기록 지키기권'),
-          Muted('하루 빠지면 자동으로 쓰여서 연속 기록을 지켜 줘요 · 이번 달 ${demo.freezesLeft}회 남음', bottom: 0),
-        ]),
+        // 영어 '스트릭 프리즈' 대신 쉬운 이름 (리뷰 11/03 #5)
+        left: TitleNote('기록 지키기권', '하루 빠지면 자동으로 쓰여서 연속 기록을 지켜 줘요 · 이번 달 ${demo.freezesLeft}회 남음'),
       ),
       const H2('배지'),
       // 줄마다 왼쪽 동그란 표시 + 이름·설명 (결정 dd1030-badge-look)
@@ -97,6 +92,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 6,
+              // 정사각형 칸은 줄 사이가 너무 벌어져 한 달이 한눈에 안 들어온다
+              childAspectRatio: 1.2,
               children: [
                 for (final d in dayLabels)
                   Center(child: Text(d, style: AppText.smallSub)),
@@ -186,24 +183,12 @@ class _BadgeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (name, earned, how) = badge;
-    // 글씨 크기를 따라 동그라미와 아이콘도 커지게 (디자인 리뷰 12/02 #3)
-    final circle = scaledIcon(context, 36, max: 56);
     return LineRow(
       left: Row(children: [
-        Container(
-          width: circle,
-          height: circle,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: earned ? AppColors.primary : AppColors.track),
-          child: Icon(earned ? Icons.check : Icons.lock_outline,
-              size: scaledIcon(context, 20, max: 32), color: earned ? Colors.white : AppColors.textSub),
-        ),
+        IconBadge(earned ? Icons.check : Icons.lock_outline,
+            background: earned ? AppColors.primary : AppColors.track, color: earned ? Colors.white : AppColors.textSub),
         const SizedBox(width: AppSpace.m),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name, style: AppText.bodyStrong),
-            Muted(earned ? '받았어요' : how, bottom: 0),
-          ]),
-        ),
+        Expanded(child: TitleNote(name, earned ? '받았어요' : how, strong: true)),
       ]),
     );
   }

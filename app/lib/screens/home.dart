@@ -227,11 +227,13 @@ class _TodayMealRows extends StatelessWidget {
             rightBelowOnLargeText: true,
             showArrow: true,
             onTap: () => demo.update(() => demo.tab = 1),
-            left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(m.title, style: AppText.bodyStrong),
-              Muted(m.foods.map((f) => '${f.name} ${f.grams}g').join(' · '), bottom: 0),
+            left: Row(children: [
+              IconBadge.meal(m.title),
+              const SizedBox(width: AppSpace.sPlus),
+              // 음식 이름과 양 사이에서는 줄이 바뀌지 않게 붙여 쓴다
+              Expanded(child: TitleNote(m.title, m.foods.map((f) => '${f.name}\u00A0${f.grams}g').join(' · '), strong: true)),
             ]),
-            right: Muted('${m.kcal} kcal', bottom: 0),
+            right: Text('${m.kcal} kcal', style: AppText.bodyStrong),
           ),
       ]);
 }
