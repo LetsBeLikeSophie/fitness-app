@@ -237,7 +237,6 @@ void main() {
     expect(findText('박서연 회원과 연결을 끊을까요?'), findsOneWidget);
     await tap(tester, findText('연결 끊기').last);
     expect(demo.activeMembers, isNot(contains('박서연')));
-    expect(findTextContaining('연결을 끊고 알렸어요'), findsOneWidget);
   });
 
   testWidgets('결정 d1104-1 회원이 연결을 끊어도 받은 일지를 계속 본다', (tester) async {

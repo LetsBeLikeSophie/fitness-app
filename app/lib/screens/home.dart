@@ -179,9 +179,9 @@ class HomeTab extends StatelessWidget {
       const GuestBanner(),
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('내 칼로리', style: AppText.bodyStrong),
-          const SizedBox(height: AppSpace.s),
           if (demo.calorieCalculated) ...[
+            const Text('내 칼로리', style: AppText.bodyStrong),
+            const SizedBox(height: AppSpace.s),
             const Muted('하루에 쓰는 칼로리', bottom: AppSpace.xxs),
             BigNumber('${formatNumber(demo.tdee.tdee)} kcal'),
             const SizedBox(height: AppSpace.s),
@@ -189,6 +189,7 @@ class HomeTab extends StatelessWidget {
             BigNumber('${formatNumber(target)} kcal'),
           ],
           AppButton(demo.calorieCalculated ? '다시 계산하기' : '내 칼로리 계산하기',
+              top: demo.calorieCalculated ? 12 : 0,
               kind: demo.calorieCalculated ? ButtonKind.soft : ButtonKind.primary,
               onPressed: () => Navigator.pushNamed(context, Routes.body)),
           if (demo.calorieCalculated) AppButton('식단·운동 루틴 만들기', onPressed: () => openPlanMaker(context)),
@@ -253,7 +254,7 @@ class _TodayMealRows extends StatelessWidget {
               IconBadge.meal(m.title),
               const SizedBox(width: AppSpace.sPlus),
               // 홈에서는 무엇을 먹는지만. 양은 누르면 열리는 식단 탭에 있다
-              Expanded(child: TitleNote(m.title, m.foods.map((f) => f.name).join(' · '), strong: true)),
+              Expanded(child: TitleNote(m.title, _foodsShort(m), strong: true)),
             ]),
             right: demo.isGuest
                 ? Text('${m.kcal} kcal', style: AppText.bodyStrong)
@@ -268,6 +269,10 @@ class _TodayMealRows extends StatelessWidget {
           ),
       ]);
 }
+
+/// 홈에서는 두 가지만 적어 한 줄로. 나머지는 식단 탭에 있다
+String _foodsShort(Meal m) =>
+    m.foods.take(2).map((f) => f.name).join(' · ') + (m.foods.length > 2 ? ' 외 ${m.foods.length - 2}' : '');
 
 /// 오늘 운동 카드. 누르면 운동 탭으로 간다
 class _TodayWorkoutCard extends StatelessWidget {
