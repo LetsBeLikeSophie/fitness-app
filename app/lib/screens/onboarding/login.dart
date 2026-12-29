@@ -111,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
           ? 'PT 코드는 내 계정에 연결해요. 로그인하면 코드 입력으로 이어져요.'
           : '로그인하면 식단·운동 루틴 생성, 식단 올리기를 쓸 수 있어요.'),
       // 다른 창으로 나갔다 오니 앱이 꺼진 줄 알지 않게 미리 알린다 (리뷰 11/05 #5)
-      const Muted('카카오·구글 창이 열려요. 로그인을 마치면 앱으로 돌아와요.'),
+      const Muted('로그인 창이 열렸다가 앱으로 돌아와요.'),
       // 어떤 방법으로 가입했는지 잊지 않게 (결정 d1105-3)
       if (demo.lastLoginProvider != null)
         Text('지난번에 ${demo.lastLoginProvider}로 로그인했어요', style: AppText.bodyStrongAccent),

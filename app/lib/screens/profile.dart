@@ -73,7 +73,6 @@ class ProfileTab extends StatelessWidget {
       const H2('알림'),
       SwitchRow(
         title: '매일 알림',
-        subtitle: '식단·운동 확인 리마인더',
         value: demo.pushOn,
         onChanged: (v) => demo.update(() => demo.pushOn = v),
       ),

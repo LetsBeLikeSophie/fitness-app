@@ -356,7 +356,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           child: WordText('목표 ${ex.target}${ex.bodyweight ? '' : '\n무게: 마지막 세트를 끝냈을 때 ${_rule.repsInReserve}쯤 더 할 수 있는 무게'}',
               style: AppText.body),
         ),
-        if (ex.hasSuggestedKg) const Muted('회색 무게는 지난번 기록이에요(추천). 오늘 다르면 고쳐 주세요.'),
+        if (ex.hasSuggestedKg) const Muted('회색은 지난번 무게예요.'),
         for (var i = 0; i < ex.sets.length; i++)
           _SetRow(
             key: ValueKey('${ex.name}-$i'),

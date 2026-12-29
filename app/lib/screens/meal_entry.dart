@@ -100,15 +100,12 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
       keepLabel: '계속 고르기',
       okLabel: '버리고 나가기',
       child: Scaffold(
-        appBar: AppBar(title: Text('$slot 직접 입력')),
+        appBar: pageBar(context, '$slot 직접 입력'),
         body: TabBody(top: AppSpace.s, children: [
-          const Muted('먹은 음식을 고르면 칼로리를 대략 계산해요.'),
-          const FieldLabel('음식 찾기'),
-          const SizedBox(height: AppSpace.xs),
           TextField(
             controller: search,
             decoration: InputDecoration(
-              hintText: '예: 김치찌개',
+              hintText: '음식 찾기 (예: 김치찌개)',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: searching
                   ? IconButton(tooltip: '지우기', icon: const Icon(Icons.close), onPressed: () => setState(search.clear))
@@ -132,7 +129,7 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
               right: _AddMark(_picked(f)),
             ),
           AppButton('목록에 없는 음식 넣기', kind: ButtonKind.soft, onPressed: _addOwn),
-          const Muted('음식 칼로리는 대략적인 값이라 양과 조리법에 따라 달라요.', top: AppSpace.s),
+          const Muted('칼로리는 양과 조리법에 따라 달라요.', top: AppSpace.s),
         ]),
         bottomNavigationBar: BottomActionBar(
           child: Column(mainAxisSize: MainAxisSize.min, children: [

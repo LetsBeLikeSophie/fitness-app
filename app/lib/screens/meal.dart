@@ -36,6 +36,8 @@ class _MealTabState extends State<MealTab> {
   /// 음식마다 '없으면 →' 줄까지 보일지. 평소에는 접어 두어 먹을 것과 양만 보이게 한다
   bool showAlt = false;
 
+  void _setDay(int i) => setState(() => day = i);
+
   @override
   Widget build(BuildContext context) {
     // 켜 둔 채 날짜가 바뀌면 새 오늘 칸으로 (리뷰 12/19 #2)
@@ -44,24 +46,24 @@ class _MealTabState extends State<MealTab> {
     final total = meals.fold<int>(0, (sum, m) => sum + m.kcal);
     final altToggle = _AltToggle(open: showAlt, onTap: () => setState(() => showAlt = !showAlt));
     if (demo.isGuest) {
-      return TabBody(children: [
+      return DaySwipe(day: day, onChanged: _setDay, child: TabBody(children: [
         const H1('예시 식단'),
         const GuestBanner('로그인하면 내 칼로리에 맞춰 드려요.'),
-        DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: (i) => setState(() => day = i)),
+        DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: _setDay),
         altToggle,
         for (final m in meals) _MealCard(m, showAlt: showAlt),
         AppButton('오늘 식단 올리기',
             onPressed: () => requireLogin(context, '식단 사진은 내 계정에만 안전하게 보관하고, AI 답변은 횟수 관리가 필요해서 로그인 후에 쓸 수 있어요.')),
         const Disclaimer(text: '예시 식단은 의료 조언이 아닙니다.'),
-      ]);
+      ]));
     }
-    return TabBody(children: [
+    return DaySwipe(day: day, onChanged: _setDay, child: TabBody(children: [
       const H1('식단'),
       PlanExampleBanner(onMake: () => openPlanMaker(context)),
       PlanOutdatedBanner(onRegenerate: () => openPlanMaker(context)),
       PlanPeriodBanner(onRegenerate: () => openPlanMaker(context)),
       BudgetCard(),
-      DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: (i) => setState(() => day = i)),
+      DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: _setDay),
       // 예산을 쓸 때는 값을 견줘 볼 수 있게 대체 음식이 늘 보인다
       if (demo.usesBudget) const Muted(_estimateNote) else altToggle,
       for (final m in meals) _MealCard(m, canCheck: day == demo.todayIndex, showAlt: showAlt),
@@ -79,7 +81,7 @@ class _MealTabState extends State<MealTab> {
           rightBelowOnLargeText: true,
         ),
       const H2('내가 올린 식단'),
-      if (demo.mealPosts.isEmpty) const Muted('아직 올린 식단이 없어요. 아래 버튼으로 첫 끼니를 올려 보세요.'),
+      if (demo.mealPosts.isEmpty) const Muted('아직 올린 식단이 없어요.'),
       for (var i = 0; i < demo.mealPosts.length; i++)
         AppCard(
           // 기록만 한 글은 AI 답변 대신 올린 사진·메모를 보고 지울 수 있는 창을 연다 (결정 d1201-1, 리뷰 12/10 #3)
@@ -105,7 +107,7 @@ class _MealTabState extends State<MealTab> {
         ),
       AppButton('오늘 식단 올리기', onPressed: () => Navigator.pushNamed(context, Routes.mealPost)),
       const Disclaimer(),
-    ]);
+    ]));
   }
 }
 
@@ -265,17 +267,7 @@ class _MealCard extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadius.small),
               // 올린 끼니는 칼로리를 보고 고칠 수 있는 AI 답변 화면을 연다 (리뷰 11/12 #2)
-              onTap: () {
-                final posted = demo.mealPosts.indexWhere((p) => p.isToday && p.date == '오늘 ${meal.title}');
-                if (posted >= 0 && demo.mealPosts[posted].recordOnly) {
-                  // 기록만 한 끼니는 AI 답변 화면 대신 사진·메모 보기 창 (리뷰 12/12 #1)
-                  _openRecordOnly(context, demo.mealPosts[posted]);
-                } else if (posted >= 0) {
-                  Navigator.pushNamed(context, Routes.mealReply, arguments: MealReplyArgs(posted));
-                } else {
-                  pickMealAmount(context, meal.title, meal.kcal);
-                }
-              },
+              onTap: () => openOrLogMeal(context, meal),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -298,6 +290,20 @@ class _MealCard extends StatelessWidget {
           ),
       ]),
     );
+  }
+}
+
+/// 끼니의 동그라미를 눌렀을 때. 올린 글이 있으면 그 글을 열고, 없으면 바로 먹은 것으로 기록한다.
+/// 홈과 식단 탭이 같이 쓴다
+void openOrLogMeal(BuildContext context, Meal meal) {
+  final posted = demo.mealPosts.indexWhere((p) => p.isToday && p.date == '오늘 ${meal.title}');
+  if (posted >= 0 && demo.mealPosts[posted].recordOnly) {
+    // 기록만 한 끼니는 AI 답변 화면 대신 사진·메모 보기 창 (리뷰 12/12 #1)
+    _openRecordOnly(context, demo.mealPosts[posted]);
+  } else if (posted >= 0) {
+    Navigator.pushNamed(context, Routes.mealReply, arguments: MealReplyArgs(posted));
+  } else {
+    logMeal(context, meal.title, meal.kcal);
   }
 }
 

@@ -273,6 +273,26 @@ class ChipWrap extends StatelessWidget {
       Wrap(spacing: AppSpace.s, runSpacing: isLargeText(context) ? AppSpace.s : 0, children: children);
 }
 
+/// 옆으로 밀어 전날·다음 날로 옮긴다. 요일 칩을 정확히 누르지 않아도 되게
+class DaySwipe extends StatelessWidget {
+  const DaySwipe({super.key, required this.day, required this.onChanged, required this.child});
+  final int day;
+  final ValueChanged<int> onChanged;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onHorizontalDragEnd: (d) {
+          final v = d.primaryVelocity ?? 0;
+          // 세로로 스크롤하다 살짝 비낀 것은 넘기지 않는다
+          if (v.abs() < 300) return;
+          final next = day + (v < 0 ? 1 : -1);
+          if (next >= 0 && next < 7) onChanged(next);
+        },
+        child: child,
+      );
+}
+
 /// 날짜·요일 칩. 일주일(7칸)은 한눈에 보이게 화면 폭에 나누고, 더 많거나 글씨가 크면 가로로 스크롤한다
 class DayChips extends StatelessWidget {
   /// '화 휴식'을 요일과 작은 글('오늘', '휴식')로 나눈다
@@ -392,7 +412,8 @@ class CheckCircle extends StatelessWidget {
   Widget build(BuildContext context) {
     // 글씨 크기를 따라 커지고, 안 고른 테두리도 잘 보이게 (디자인 리뷰 12/02-2 #2)
     final size = scaledIcon(context, 22, max: 36);
-    return Container(
+    return AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
       width: size,
       height: size,
       decoration: BoxDecoration(

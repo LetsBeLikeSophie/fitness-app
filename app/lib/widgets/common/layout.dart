@@ -8,6 +8,25 @@ import '../../theme/app_theme.dart';
 import '../common.dart';
 
 /// 탭 밖의 화면 (뒤로가기 있는 화면)
+/// 화면이 아래에서 올라온 창 안에 있는지 알린다 (routes.dart)
+class SheetScope extends InheritedWidget {
+  const SheetScope({super.key, required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<SheetScope>() != null;
+
+  @override
+  bool updateShouldNotify(SheetScope oldWidget) => false;
+}
+
+/// 화면 위 제목 줄. 창 안에서는 뒤로 가기 대신 오른쪽에 닫기를 둔다
+AppBar pageBar(BuildContext context, String title) => SheetScope.of(context)
+    ? AppBar(
+        automaticallyImplyLeading: false,
+        title: Text(title),
+        actions: const [CloseButton(), SizedBox(width: AppSpace.xs)],
+      )
+    : AppBar(title: Text(title));
+
 class AppPage extends StatelessWidget {
   const AppPage({super.key, this.title, this.controller, required this.children});
 
@@ -20,7 +39,7 @@ class AppPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: title == null ? null : AppBar(title: Text(title!)),
+      appBar: title == null ? null : pageBar(context, title!),
       body: TabBody(controller: controller, children: children),
     );
   }

@@ -297,7 +297,6 @@ class _ExerciseBrowseTabState extends State<ExerciseBrowseTab> {
     ];
     return TabBody(children: [
       const H1('운동 찾아보기'),
-      const Muted('수업 때 동작 그림과 설명을 찾아 회원님께 보여 줄 수 있어요.'),
       _ExerciseFilters(filter: filter, onChanged: () => setState(() {})),
       Muted('운동 ${list.length}개', bottom: AppSpace.xs),
       if (list.isEmpty)

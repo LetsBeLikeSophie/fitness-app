@@ -34,6 +34,7 @@ void main() {
     demo.update(() => demo.tab = 1);
     await tester.pumpAndSettle();
     await tap(tester, findText('먹었어요').first);
+    await tap(tester, findText('먹었어요 · 다 먹음').first); // 한 번 누르면 바로 기록, 다시 누르면 양 고르기
     await tap(tester, button('다른 걸 먹었어요 · 직접 입력'));
   }
 
@@ -68,7 +69,7 @@ void main() {
     await tap(tester, button('다 골랐어요'));
     expect(button('약 420 kcal로 저장'), findsOneWidget);
     // 저장하지 않고 나가면 묻고, 전 값이 남는다
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byType(CloseButton));
     await tester.pumpAndSettle();
     await tester.tap(findText('버리고 나가기'));
     await tester.pumpAndSettle();

@@ -37,7 +37,7 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
     final errors = tried ? demo.bodyErrors : const <String, String>{};
     return SetupPage(title: '몸 정보', step: 1, canSave: _valid, isValid: () => demo.bodyErrors.isEmpty, onNext: () => Navigator.pushNamed(context, Routes.condition), children: [
       // 로그인 전에 넣은 정보가 어디에 있는지 알린다 (결정 d1029-local-notice)
-      if (demo.isGuest) const Muted('입력한 정보는 이 폰에만 저장돼요. 로그인하기 전엔 어디에도 보내지 않아요'),
+      if (demo.isGuest) const Muted('로그인하기 전에는 이 폰에만 저장돼요.'),
       const FieldLabel('성별'),
       Seg(options: const ['남', '여'], value: demo.sex, onChanged: (v) => demo.update(() => demo.sex = v)),
       if (errors['sex'] != null) Padding(padding: const EdgeInsets.only(bottom: AppSpace.m), child: fieldError(errors['sex'])) else const SizedBox(height: AppSpace.sPlus),
@@ -61,7 +61,7 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
         onUnknown: () => demo.update(() => demo.muscleUnknown = !demo.muscleUnknown),
       ),
       // 설명 → 단위 → 칸을 한 질문으로 묶는다 (디자인 리뷰 12/02-2 #3)
-      const FieldLabel('체지방', sub: '인바디 결과지에 적힌 단위대로 골라 주세요. 알면 더 정확한 공식으로 계산해요.'),
+      const FieldLabel('체지방', sub: '인바디 결과지의 단위로 골라 주세요.'),
       // 인바디 결과지에 따라 kg이나 %로 적는다 (결정 d1029-bodyfat-unit)
       if (!demo.bodyFatUnknown) ...[
         Seg(options: const ['kg', '%'], value: demo.bodyFatUnit, onChanged: (v) => demo.update(() => demo.bodyFatUnit = v)),

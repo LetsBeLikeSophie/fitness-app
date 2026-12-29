@@ -28,6 +28,9 @@ void main() {
   testWidgets("홈 최근 7일에 쉬는 날은 '쉼'으로 나오고, 읽어 주는 문구가 운동과 쉼을 나눈다", (tester) async {
     tester.view.physicalSize = const Size(1200, 2400);
     addTearDown(tester.view.reset);
+    // 홈 아래쪽 운동 그림은 계속 움직여서 멈춰 둔다
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(const FitnessApp());
     await tester.pumpAndSettle();
     final week = find.byType(StreakWeek).first;

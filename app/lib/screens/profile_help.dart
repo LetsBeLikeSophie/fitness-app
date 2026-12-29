@@ -25,7 +25,7 @@ class HelpRows extends StatelessWidget {
       // 화면 맨 위에 있던 줄을 옮겼다 (상사 의견 12/21). 선생님도 남길 수 있다
       if (AppConfig.feedbackRow)
         LineRow(
-          left: const TitleNote('테스트 버전 의견 남기기', '불편한 점, 헷갈린 점 무엇이든'),
+          left: const WordText('테스트 버전 의견 남기기'),
           showArrow: true,
           onTap: () => showFeedbackSheet(context),
         ),

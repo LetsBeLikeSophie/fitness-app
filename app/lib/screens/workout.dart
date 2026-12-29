@@ -113,7 +113,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
     // 운동 직전에 한 손으로 바로 누르게 '운동 시작'은 화면 아래에 고정 (리뷰 10/30 #3)
     final showStart = isToday && !day.isRest && !demo.workoutDone;
     return Column(children: [
-      Expanded(child: TabBody(children: [
+      Expanded(child: DaySwipe(day: weekday, onChanged: (i) => setState(() => weekday = i), child: TabBody(children: [
       H1(demo.isGuest ? '예시 운동' : '운동'),
       PlanExampleBanner(onMake: () => openPlanMaker(context)),
       PlanOutdatedBanner(onRegenerate: () => openPlanMaker(context)),

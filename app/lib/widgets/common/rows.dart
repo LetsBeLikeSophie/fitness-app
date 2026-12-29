@@ -11,15 +11,15 @@ import '../common.dart';
 
 /// 켜고 끄는 스위치가 있는 줄. 스위치 색은 테마(switchTheme)에서 정한다 (디자인 리뷰 11/02 #2)
 class SwitchRow extends StatelessWidget {
-  const SwitchRow({super.key, required this.title, required this.subtitle, required this.value, required this.onChanged});
+  const SwitchRow({super.key, required this.title, this.subtitle, required this.value, required this.onChanged});
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) => LineRow(
-        left: TitleNote(title, subtitle),
+        left: subtitle == null ? WordText(title) : TitleNote(title, subtitle!),
         right: Switch(value: value, onChanged: onChanged),
       );
 }
@@ -192,6 +192,40 @@ class NumField extends StatelessWidget {
       onChanged: onChanged,
     );
   }
+}
+
+/// 동그란 진행 막대. 값이 바뀌면 차오른다. 가운데에 [child]를 둔다
+class ProgressRing extends StatelessWidget {
+  const ProgressRing(this.value, {super.key, required this.size, this.stroke = 8, this.color = AppColors.primary, required this.child});
+  final double value;
+  final double size;
+  final double stroke;
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(end: value.clamp(0, 1).toDouble()),
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 500),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, inner) => SizedBox.square(
+          dimension: size,
+          child: Stack(alignment: Alignment.center, children: [
+            Positioned.fill(
+              child: CircularProgressIndicator(
+                value: v,
+                strokeWidth: stroke,
+                strokeAlign: BorderSide.strokeAlignInside,
+                strokeCap: StrokeCap.round,
+                color: color,
+                backgroundColor: AppColors.track,
+              ),
+            ),
+            inner!,
+          ]),
+        ),
+        child: child,
+      );
 }
 
 class ProgressBar extends StatelessWidget {

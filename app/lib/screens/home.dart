@@ -7,6 +7,7 @@ import '../state/demo_state.dart';
 import '../state/main_tabs.dart';
 import '../theme/app_theme.dart';
 import 'logbook.dart';
+import 'meal.dart';
 import '../config.dart';
 import '../widgets/common.dart';
 import '../widgets/pt_cards.dart';
@@ -126,19 +127,7 @@ class HomeTab extends StatelessWidget {
               if (demo.missionSentText(demo.memberName) case final sent?) Muted(sent, top: AppSpace.xxs, bottom: 0),
           ]),
         ),
-      AppCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Muted('오늘 먹은 칼로리', bottom: AppSpace.xxs),
-          Text.rich(TextSpan(children: [
-            TextSpan(text: formatNumber(demo.todayEatenKcal), style: AppText.number),
-            TextSpan(text: ' / ${formatNumber(target)} kcal'),
-          ])),
-          ProgressBar(demo.todayEatenKcal / target),
-          // 목표를 넘으면 막대만 꽉 차지 않게 한 줄로 알린다 (겁주지 않는 말투, 리뷰 10/30 #7)
-          if (demo.todayEatenKcal > target)
-            Muted('목표보다 ${formatNumber(demo.todayEatenKcal - target)} kcal 더 드셨어요. 내일 조금 가볍게 맞춰 봐요.', bottom: 0),
-        ]),
-      ),
+      _TodayKcalCard(target),
       const H2('오늘 식단', icon: Icons.restaurant_outlined),
       _TodayMealRows(),
       const H2('오늘 운동', icon: Icons.fitness_center),
@@ -214,7 +203,40 @@ class HomeTab extends StatelessWidget {
   }
 }
 
-/// 오늘 식단 줄. 누르면 식단 탭으로 간다 (디자인 리뷰 10/29 #2)
+/// 오늘 먹은 칼로리. 아래 끼니의 동그라미를 누르면 고리가 차오른다
+class _TodayKcalCard extends StatelessWidget {
+  const _TodayKcalCard(this.target);
+  final int target;
+
+  @override
+  Widget build(BuildContext context) {
+    final eaten = demo.todayEatenKcal;
+    final over = eaten > target;
+    return AppCard(
+      child: Row(children: [
+        ProgressRing(
+          eaten / target,
+          size: scaledIcon(context, 76, max: 110),
+          child: Text('${(eaten / target * 100).round()}%', style: AppText.bodyStrongAccent),
+        ),
+        const SizedBox(width: AppSpace.l),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Muted('오늘 먹은 칼로리', bottom: AppSpace.xxs),
+            Text.rich(TextSpan(children: [
+              TextSpan(text: formatNumber(eaten), style: AppText.number),
+              TextSpan(text: ' / ${formatNumber(target)} kcal'),
+            ])),
+            // 목표를 넘으면 고리만 꽉 차지 않게 한 줄로 알린다 (겁주지 않는 말투, 리뷰 10/30 #7)
+            if (over) Muted('${formatNumber(eaten - target)} kcal 더 드셨어요. 내일은 조금 가볍게!', bottom: 0),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// 오늘 식단 줄. 누르면 식단 탭으로 가고, 오른쪽 동그라미를 누르면 바로 먹은 것으로 기록한다 (디자인 리뷰 10/29 #2)
 class _TodayMealRows extends StatelessWidget {
   /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
   // ignore: prefer_const_constructors_in_immutables
@@ -225,7 +247,7 @@ class _TodayMealRows extends StatelessWidget {
         for (final m in demo.todayMeals)
           LineRow(
             rightBelowOnLargeText: true,
-            showArrow: true,
+            showArrow: demo.isGuest,
             onTap: () => demo.update(() => demo.tab = 1),
             left: Row(children: [
               IconBadge.meal(m.title),
@@ -233,7 +255,16 @@ class _TodayMealRows extends StatelessWidget {
               // 홈에서는 무엇을 먹는지만. 양은 누르면 열리는 식단 탭에 있다
               Expanded(child: TitleNote(m.title, m.foods.map((f) => f.name).join(' · '), strong: true)),
             ]),
-            right: Text('${m.kcal} kcal', style: AppText.bodyStrong),
+            right: demo.isGuest
+                ? Text('${m.kcal} kcal', style: AppText.bodyStrong)
+                : Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text('${m.kcal} kcal', style: AppText.bodyStrong),
+                    IconButton(
+                      tooltip: '${m.title} 먹었어요',
+                      onPressed: () => openOrLogMeal(context, m),
+                      icon: CheckCircle(demo.eatenMeals.contains(m.title) || demo.postedToday(m.title)),
+                    ),
+                  ]),
           ),
       ]);
 }
