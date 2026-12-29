@@ -8,6 +8,7 @@ import 'services/auth_service.dart';
 import 'services/food_price_service.dart';
 import 'state/demo_state.dart';
 import 'theme/app_theme.dart';
+import 'widgets/common.dart';
 import 'widgets/demo_bar.dart';
 import 'widgets/failure.dart';
 

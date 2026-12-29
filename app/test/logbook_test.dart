@@ -272,7 +272,7 @@ void main() {
   testWidgets('결정 d1106-2 시간 운동을 고르면 칸 이름이 시간(초)로 바뀐다', (tester) async {
     await openRoute(tester, Routes.logWrite, args: '박서연');
     await tap(tester, findText('종목을 골라 주세요'));
-    await tester.enterText(find.byType(TextField).first, '플랭크');
+    await tester.enterText(find.byType(TextField).last, '플랭크'); // 뒤에 일지 화면의 칸이 있다
     await tester.pumpAndSettle();
     await tester.tap(findText('코어 · 맨몸').first);
     await tester.pumpAndSettle();
