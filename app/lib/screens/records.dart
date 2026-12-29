@@ -44,7 +44,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
     final longest = demo.longestStreak;
     final badges = [
       // 사진을 올리지 않고 동그라미로만 기록해도 받는다
-      ('첫 식단', demo.mealPosts.isEmpty && demo.mealRecordDays.isEmpty ? 0 : 1, 1),
+      ('첫 식단', demo.mealPosts.isEmpty && demo.eatenMeals.isEmpty && demo.mealRecordDays.isEmpty ? 0 : 1, 1),
       ('7일 연속', demo.streak, 7),
       // 1차 일반 회원은 받을 수 없는 배지라 숨긴다. 데모의 PT 회원 화면에는 그대로 (리뷰 12/01 #1)
       if (AppConfig.trainerFeatures || demo.role == 'member') ('첫 PT 일지 확인', demo.firstLogSeen ? 1 : 0, 1),
