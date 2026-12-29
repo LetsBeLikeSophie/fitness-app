@@ -166,7 +166,7 @@ void main() {
   testWidgets('결정 d1101-2 사진이나 글 하나만 있어도 올리고, 글만이면 사진 안내', (tester) async {
     await openPost(tester);
     await tap(tester, findText('올리기'));
-    expect(findText('사진이나 설명을 넣어 주세요'), findsWidgets);
+    expect(findText('사진이나 설명을 넣어 주세요'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '닭가슴살 150g');
     await tester.pumpAndSettle();
     expect(findText('사진이 있으면 더 정확해요'), findsOneWidget);

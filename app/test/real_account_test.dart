@@ -148,7 +148,7 @@ void main() {
     await tester.tap(find.byType(CloseButton));
     await tester.pumpAndSettle();
     expect(find.byType(CloseButton), findsNothing);
-    expect(findText('로그인 없이 둘러보는 중'), findsOneWidget);
+    expect(demoNavigatorKey.currentState!.canPop(), isFalse, reason: '뒤에 있던 화면으로 바로 돌아온다');
   });
 
   test('임시 저장한 일지와 보낸 일지는 앱을 다시 열어도 남는다', () async {

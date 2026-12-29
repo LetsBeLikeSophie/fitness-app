@@ -36,6 +36,7 @@ class FitnessApp extends StatelessWidget {
       supportedLocales: const [Locale('ko')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       navigatorKey: demoNavigatorKey,
+      scaffoldMessengerKey: rootMessengerKey,
       // 전에 앱 안에 들어온 적이 있으면 시작 화면을 건너뛴다
       initialRoute: demo.entered ? Routes.main : Routes.start,
       onGenerateRoute: Routes.onGenerate,

@@ -16,10 +16,19 @@ Widget watch(Widget Function() build) =>
 void toast(BuildContext context, String message, {String? actionLabel, VoidCallback? onAction}) =>
     toastOn(ScaffoldMessenger.of(context), message, actionLabel: actionLabel, onAction: onAction);
 
+/// 앱 전체의 알림 자리. 아래에서 올라온 창은 알림 자리를 따로 가져서(routes.dart) 두 번 겹쳐 뜨지 않는다
+final rootMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
+/// 잡아 둔 알림 자리가 이미 닫힌 창의 것이면 앱 전체 자리로 바꾼다
+ScaffoldMessengerState _aliveMessenger(ScaffoldMessengerState messenger) {
+  final alive = messenger.mounted && (ModalRoute.of(messenger.context)?.isActive ?? true);
+  return alive ? messenger : (rootMessengerKey.currentState ?? messenger);
+}
+
 /// 화면을 닫은 뒤에 띄우는 알림. 닫기 전에 잡아 둔 [messenger]로 띄운다.
 /// 알림 띠는 이 함수 한 곳에서만 만든다 (디자인 리뷰 11/01 #6)
 void toastOn(ScaffoldMessengerState messenger, String message, {String? actionLabel, VoidCallback? onAction}) {
-  messenger
+  _aliveMessenger(messenger)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       content: WordText(message), // 단어 중간에서 줄이 바뀌지 않게 (디자인 리뷰 12/20 #2)

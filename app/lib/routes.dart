@@ -74,7 +74,7 @@ class Routes {
       builder: (context) => FractionallySizedBox(
         // 큰 글씨에서는 높이를 다 쓴다
         heightFactor: isLargeText(context) ? .94 : height,
-        child: SheetScope(child: Builder(builder: builder)),
+        child: ScaffoldMessenger(child: SheetScope(child: Builder(builder: builder))),
       ),
     );
   }
