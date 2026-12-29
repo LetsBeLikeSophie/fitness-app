@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../config.dart';
 import '../screens/onboarding.dart';
 import '../state/demo_state.dart';
+import '../theme/app_theme.dart';
 import 'common.dart';
 
 /// '72,5' · ' 72.5 ' → 72.5. 숫자가 아니면 null
