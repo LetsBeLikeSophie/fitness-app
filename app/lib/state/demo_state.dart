@@ -13,6 +13,7 @@ import '../logic/format.dart';
 import '../logic/intensity.dart';
 import '../logic/meal_cost.dart';
 import '../logic/pt_booking.dart';
+import '../logic/pt_class.dart';
 import '../logic/pt_routine.dart';
 import '../logic/routine.dart';
 import '../logic/tdee.dart';
@@ -487,16 +488,37 @@ class DemoState extends ChangeNotifier {
   String routineNotice = '';
   RoutinePrefs routinePrefsOf(String member) => _routinePrefs[member] ??= RoutinePrefs();
 
+  /// 선생님만 보는 수업루틴. 회원마다 마지막에 짠 것 하나
+  final Map<String, ClassRoutine> classRoutines = {};
+  final Map<String, ClassPrefs> _classPrefs = {};
+  ClassPrefs classPrefsOf(String member) => _classPrefs[member] ??= ClassPrefs();
+
+  /// 그 주의 개인운동 루틴. 고치는 중인 것이 있으면 그것
+  PtRoutine? routineOfWeek(String member, DateTime monday) => routineDrafts[member]?[monday] ?? sentRoutines[member]?[monday];
+
+  /// 오늘부터 가장 가까운 확정된 수업 날. 없으면 null
+  DateTime? nextClassOf(String member) {
+    final days = [
+      for (final b in ptBookings)
+        if (b.member == member && b.status == PtStatus.approved && !b.start.isBefore(todayDate)) DateTime(b.start.year, b.start.month, b.start.day),
+    ]..sort();
+    return days.firstOrNull;
+  }
+
   /// 연결을 끊은 회원의 것을 지운다. 보낸 루틴은 회원의 것이라 남긴다
   void clearRoutines(String member) {
     routineDrafts.remove(member);
     _routinePrefs.remove(member);
+    classRoutines.remove(member);
+    _classPrefs.remove(member);
   }
 
   void resetRoutines() {
     routineDrafts.clear();
     sentRoutines.clear();
     _routinePrefs.clear();
+    classRoutines.clear();
+    _classPrefs.clear();
     routineNotice = '';
   }
 

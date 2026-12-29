@@ -11,6 +11,7 @@ import '../../widgets/common.dart';
 import '../../widgets/pt_cards.dart';
 import 'log_write.dart';
 import 'pt_left.dart';
+import 'class_write.dart';
 import 'routine_days.dart';
 import '../pt_booking.dart';
 
@@ -270,7 +271,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
       ),
       const SizedBox(height: AppSpace.s),
       // 미션 카드 위에 두면 홈에서 미션으로 바로 내려갈 때 카드가 아직 안 그려진다
-      if (member != null) const RoutineEntryCard(),
+      if (member != null) ...const [ClassEntryCard(), RoutineEntryCard()],
       // 재등록 때만 쓰니 매일 쓰는 일지·미션 아래, 가끔 쓰는 초대 위에
       PtLeftList(),
       // 회원 이름(또는 메모)을 먼저 적고 만든다. 어느 코드가 누구 것인지 헷갈리지 않게 (결정 d1102-3)

@@ -41,6 +41,7 @@ class Routes {
   static const ptBooking = '/pt/booking'; // S24 수업 예약 (연습용)
   static const ptSchedule = '/pt/schedule'; // S25 수업 일정 (연습용)
   static const routineWrite = '/routine/write'; // S26 개인운동 루틴 짜기 (선생님)
+  static const classWrite = '/class/write'; // S27 수업루틴 짜기 (선생님)
 
   /// 보던 화면을 떠나지 않고 아래에서 올라오는 창으로 여는 화면과 창 높이(화면 대비).
   /// 잠깐 보거나 한 가지만 하고 돌아오는 화면이 여기에 든다. 부르는 쪽은 그대로 pushNamed를 쓴다
@@ -104,5 +105,6 @@ class Routes {
     ptBooking: (_) => watch(() => PtBookingScreen()),
     ptSchedule: (_) => watch(() => PtScheduleScreen()),
     routineWrite: (_) => watch(() => RoutineWriteScreen()),
+    classWrite: (_) => watch(() => ClassWriteScreen()),
   };
 }

@@ -15,6 +15,10 @@ Future<Map<int, String>> Function(List<Map<String, Object>> items) writeLogDescs
 Future<Map<String, dynamic>> Function(Map<String, Object> request) writeRoutine =
     (request) async => (await _call('write-pt-routine', request, '루틴을 짜지')).cast<String, dynamic>();
 
+/// 수업루틴을 받는다. 같은 서버 함수가 kind로 나눈다. 시험에서는 바꿔 끼운다
+Future<Map<String, dynamic>> Function(Map<String, Object> request) writeClassRoutine =
+    (request) async => (await _call('write-pt-routine', request, '수업루틴을 짜지')).cast<String, dynamic>();
+
 Future<Map<int, String>> _write(List<Map<String, Object>> items) async {
   final data = await _call('write-pt-log', {'items': items}, '글을 쓰지');
   return {for (final x in data['items'] as List) x['id'] as int: x['desc'] as String};

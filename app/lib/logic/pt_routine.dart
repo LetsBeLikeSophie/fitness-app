@@ -170,7 +170,7 @@ class RoutineDay {
 }
 
 class PtRoutine {
-  const PtRoutine({required this.week, required this.days, this.notice = '', this.caution = '', this.reason = '', this.checks = const []});
+  const PtRoutine({required this.week, required this.days, this.notice = '', this.caution = '', this.reason = '', this.checks = const [], this.classParts = const {}});
 
   /// 그 주 월요일
   final DateTime week;
@@ -186,13 +186,16 @@ class PtRoutine {
   final String reason;
   final List<String> checks;
 
+  /// 짤 때 짐작한 수업 날의 부위. 수업루틴이 이어서 쓴다
+  final Map<DateTime, List<String>> classParts;
+
   PtRoutine copyWith({List<RoutineDay>? days, String? notice}) =>
-      PtRoutine(week: week, days: days ?? this.days, notice: notice ?? this.notice, caution: caution, reason: reason, checks: checks);
+      PtRoutine(week: week, days: days ?? this.days, notice: notice ?? this.notice, caution: caution, reason: reason, checks: checks, classParts: classParts);
 }
 
 /// AI를 부르기 전에 앱이 정리한 재료
 class RoutineInput {
-  RoutineInput._(this.learned, this.usable, this.combos, this.days, this.request, this.week, this.prefs, this.last, this.guess);
+  RoutineInput._(this.learned, this.usable, this.combos, this.days, this.request, this.week, this.prefs, this.last, this.guess, this.classParts);
 
   /// [logs]는 최근이 앞. [last]는 지난번에 짠 루틴
   factory RoutineInput.of({required String member, required List<WorkoutLog> logs, required RoutinePrefs prefs, required DateTime week, required Set<int> classDays, required bool undecided, PtRoutine? last}) {
@@ -239,7 +242,8 @@ class RoutineInput {
           if ([for (final x in d.items) ?id[exerciseKey(x.name)]] case final ids when ids.isNotEmpty) ids,
       ],
     }, week, prefs, last,
-        classes.isEmpty || parts.isEmpty ? '' : '수업 부위는 순서로 짐작했어요: ${[for (final d in classes) '${dayLabels[d.weekday - 1]} ${partsOf(d)}'].join(', ')}');
+        classes.isEmpty || parts.isEmpty ? '' : '수업 부위는 순서로 짐작했어요: ${[for (final d in classes) '${dayLabels[d.weekday - 1]} ${partsOf(d)}'].join(', ')}',
+        {for (final d in classes) d: ?parts[d]});
   }
 
   /// 배운 종목 전부와, 불편한 부위를 빼고 쓸 수 있는 종목
@@ -256,6 +260,7 @@ class RoutineInput {
 
   /// 수업 부위를 짐작했으면 선생님께 알리는 말
   final String guess;
+  final Map<DateTime, List<String>> classParts;
 
   /// 짤 수 없는 이유. 짤 수 있으면 null
   String? get blocked => learned.isEmpty
@@ -308,6 +313,7 @@ class RoutineInput {
       caution: prefs.pains.isEmpty ? '' : '${prefs.pains.join(', ')} 쪽이 불편하시면 바로 멈추고 저한테 말씀해 주세요 !',
       reason: (plan['reason'] as String? ?? '').trim(),
       checks: checks,
+      classParts: classParts,
     );
   }
 }
