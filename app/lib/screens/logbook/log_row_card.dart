@@ -12,6 +12,7 @@ class LogRowCard extends StatelessWidget {
     super.key,
     required this.row,
     required this.index,
+    required this.number,
     required this.showHeader,
     this.group = '',
     required this.onChanged,
@@ -21,6 +22,9 @@ class LogRowCard extends StatelessWidget {
   });
   final LogRow row;
   final int index;
+
+  /// 화면에 보이는 번호. 묶은 종목은 '3-1' (디자인 리뷰 12/29 #2)
+  final String number;
 
   /// 줄이 여러 개일 때만 '종목 N'과 [빼기]를 보인다
   final bool showHeader;
@@ -47,7 +51,7 @@ class LogRowCard extends StatelessWidget {
       child: Column(children: [
         if (showHeader)
           Row(children: [
-            Expanded(child: WordText('종목 ${index + 1}${group.isEmpty ? '' : ' · $group'}', style: AppText.bodyStrong)),
+            Expanded(child: WordText('종목 $number${group.isEmpty ? '' : ' · $group'}', style: AppText.bodyStrong)),
             DangerTextButton('빼기', onPressed: onRemove),
           ]),
         // 카드 안은 좁아서 글자가 잘리지 않게 종목 칸과 '직접 입력'을 두 줄로
@@ -189,7 +193,7 @@ class LogRowCard extends StatelessWidget {
           const SizedBox(width: AppSpace.sPlus),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              WordText('${index + 1}. ${r.name}', style: AppText.bodyStrong),
+              WordText('$number. ${r.name}', style: AppText.bodyStrong),
               for (final line in doseLines([for (final l in r.lines) l.toLogSet(r.isHold)])) WordText(line),
               if (r.desc.trim().isNotEmpty) Muted(r.desc.replaceAll(RegExp(r'\s+'), ' '), top: AppSpace.xs, bottom: 0, maxLines: 2),
               if (r.unsure) const Muted('묶은 종목의 세트를 짐작해서 나눴어요. 맞는지 봐 주세요', top: AppSpace.xs, bottom: 0),

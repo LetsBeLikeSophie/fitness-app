@@ -165,14 +165,20 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     Navigator.pop(context);
   }
 
+  /// 카드에 붙는 번호. 묶은 종목은 카톡 글처럼 한 번호로 세고 '3-1', '3-2'로 나눈다 (디자인 리뷰 12/29 #2)
+  List<String> get _numbers => [
+        for (final (g, (_, size)) in groupsOf(rows.length, (i) => rows[i].linked).indexed)
+          for (var k = 0; k < size; k++) size > 1 ? '${g + 1}-${k + 1}' : '${g + 1}',
+      ];
+
   /// 빠진 값이 있으면 알리고 그 종목을 펼친다. 다 채웠으면 true
   bool _check() {
     for (var i = 0; i < rows.length; i++) {
       final problem = rows[i].problem;
       if (problem == null) continue;
       if (rows[i].folded) setState(() => rows[i].folded = false);
-      // 줄이 여러 개면 몇 번째 줄인지 함께 알린다
-      toast(context, '${rows.length > 1 ? '${i + 1}번째 줄의 ' : ''}$problem');
+      // 종목이 여러 개면 몇 번 종목인지 함께 알린다
+      toast(context, '${rows.length > 1 ? '${_numbers[i]}번 종목의 ' : ''}$problem');
       return false;
     }
     return true;
@@ -318,6 +324,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
   /// 줄을 빼고 되돌릴 수 있게 한다
   void _removeRow(int i) {
     final removed = rows[i];
+    final number = _numbers[i];
     // 묶음의 첫 종목을 빼면 다음 종목이 앞의 다른 종목에 붙지 않게 푼다
     final next = i + 1 < rows.length ? rows[i + 1] : null;
     final unlink = next != null && next.linked && !removed.linked;
@@ -325,7 +332,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       rows.removeAt(i);
       if (unlink) next.linked = false;
     });
-    toast(context, '${i + 1}번째 종목을 뺐어요', actionLabel: '되돌리기', onAction: () {
+    toast(context, '$number번 종목을 뺐어요', actionLabel: '되돌리기', onAction: () {
       if (!mounted) return;
       setState(() {
         rows.insert(i.clamp(0, rows.length), removed);
@@ -442,6 +449,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
             key: ObjectKey(rows[i]),
             row: rows[i],
             index: i,
+            number: _numbers[i],
             showHeader: rows.length > 1,
             group: superSetLabel(size),
             onChanged: () => setState(() {}),

@@ -139,8 +139,16 @@ class LogDetailScreen extends StatelessWidget {
     String videoKey(int j) => '${log.date}-${log.title}-$j';
     return AppPage(title: '${log.date} · ${log.title}', children: [
       for (final (start, size) in groupsOf(log.items.length, (i) => log.items[i].linked)) ...[
-        if (size > 1) Muted(superSetLabel(size), top: AppSpace.sPlus, bottom: 0),
-        for (final item in log.items.sublist(start, start + size)) ..._item(context, item),
+        // 묶음이 어디서 끝나는지 보이게 카드 하나로 감싼다 (디자인 리뷰 12/29 #2)
+        if (size > 1)
+          AppCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Muted(superSetLabel(size), bottom: 0),
+              for (final item in log.items.sublist(start, start + size)) ..._item(context, item),
+            ]),
+          )
+        else
+          ..._item(context, log.items[start]),
       ],
       if (log.videos.isNotEmpty) ...[
         const H2('운동 영상'),
