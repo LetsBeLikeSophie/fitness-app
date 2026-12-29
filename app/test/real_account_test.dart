@@ -125,7 +125,7 @@ void main() {
     expect(demo.eatenAmount(meal.title), '다 먹음');
     expect(demo.todayEatenKcal, meal.kcal);
     expect(find.byType(SnackBar), findsNothing, reason: '동그라미로 보이니 알림을 띄우지 않는다');
-    demo.update(() => demo.tab = 3);
+    demoNavigatorKey.currentState!.pushNamed(Routes.records);
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('첫 식단 배지, 받았어요'), findsOneWidget);
   });
