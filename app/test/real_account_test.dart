@@ -127,7 +127,7 @@ void main() {
     expect(find.byType(SnackBar), findsNothing, reason: '동그라미로 보이니 알림을 띄우지 않는다');
     demo.update(() => demo.tab = 3);
     await tester.pumpAndSettle();
-    expect(findText('1 / 1'), findsOneWidget, reason: '첫 식단 배지를 바로 받는다');
+    expect(find.bySemanticsLabel('첫 식단 배지, 받았어요'), findsOneWidget);
   });
 
   testWidgets('식단 탭을 옆으로 밀면 다음 날 식단이 보인다', (tester) async {
