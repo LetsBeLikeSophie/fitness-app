@@ -89,6 +89,7 @@ class AuthService {
   static void resetForTest() {
     _user = null;
     _fromLoginScreen = false;
+    demo.dataOwner = null;
   }
 
   @visibleForTesting
@@ -109,6 +110,12 @@ class AuthService {
     }
     if (session != null) {
       _user = session.user;
+      // 새로 로그인한 계정이 이 폰 기록의 주인과 다르면 앞사람 기록을 지운다.
+      // 예전 버전부터 쓰던 폰은 주인이 비어 있어 지금 계정으로 채우기만 한다
+      if (event == AuthChangeEvent.signedIn || (event == AuthChangeEvent.initialSession && demo.dataOwner == null)) {
+        demo.adoptAccount(session.user.id);
+      }
+      if (!_isTrainer(session.user) && !demo.trainerSeesMember) demo.dropExamplePosts();
       final entering = event == AuthChangeEvent.signedIn || event == AuthChangeEvent.initialSession;
       if (entering && demo.isGuest) {
         _enter(session.user);

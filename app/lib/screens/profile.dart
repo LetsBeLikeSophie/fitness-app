@@ -65,10 +65,7 @@ class ProfileTab extends StatelessWidget {
         // 로그인한 회원 화면에 둔다. 둘러보기는 위 로그인 카드가 같은 역할 (디자인 리뷰 11/12 #1)
         // 조건을 고친 뒤 '나중에'를 눌렀거나 횟수를 다 썼을 때 다시 만들 곳 (리뷰 11/11 #2)
         LineRow(
-          left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const WordText('식단·루틴 새로 만들기'),
-            Muted(demo.aiUsageText, bottom: 0),
-          ]),
+          left: TitleNote('식단·루틴 새로 만들기', demo.aiUsageText),
           showArrow: true,
           onTap: () => openPlanMaker(context),
         ),
@@ -219,7 +216,7 @@ class _GuestProfile extends StatelessWidget {
         ]),
       ),
       _ConditionRows(),
-      const Muted('둘러보며 입력한 정보는 이 기기에만 저장돼요.', bottom: 0),
+      const Muted('둘러보며 입력한 정보는 이 기기에만 저장돼요.', top: AppSpace.s, bottom: 0),
       HelpRows(),
     ]);
   }
@@ -289,23 +286,18 @@ class _ConditionRows extends StatelessWidget {
       // 큰 글씨에서 낱자가 다음 줄로 넘어가지 않게 (디자인 리뷰 11/11 #1)
       LineRow(left: const WordText('몸 정보 수정'), showArrow: true, onTap: () => Navigator.pushNamed(context, Routes.body, arguments: 'edit')),
       LineRow(
-        left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const WordText('운동 장소·장비 수정'),
-          Muted(demo.conditionText, bottom: 0),
-        ]),
+        left: TitleNote('운동 장소·장비 수정', demo.conditionText),
         showArrow: true,
         onTap: () => Navigator.pushNamed(context, Routes.condition, arguments: 'edit'),
       ),
       LineRow(
-        left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const WordText('못 먹는 음식·아픈 부위 수정'),
-          Muted(
-              [
-                demo.allergies.isEmpty && demo.allergyNote.isEmpty ? '못 먹는 음식 없음' : '못 먹는 음식 ${demo.allergies.length + (demo.allergyNote.isEmpty ? 0 : 1)}개',
-                demo.painAreas.isEmpty ? '아픈 부위 없음' : demo.painAreas.join(', '),
-              ].join(' · '),
-              bottom: 0),
-        ]),
+        left: TitleNote(
+          '못 먹는 음식·아픈 부위 수정',
+          [
+            demo.allergies.isEmpty && demo.allergyNote.isEmpty ? '못 먹는 음식 없음' : '못 먹는 음식 ${demo.allergies.length + (demo.allergyNote.isEmpty ? 0 : 1)}개',
+            demo.painAreas.isEmpty ? '아픈 부위 없음' : demo.painAreas.join(', '),
+          ].join(' · '),
+        ),
         showArrow: true,
         onTap: () => Navigator.pushNamed(context, Routes.condition2, arguments: 'edit'),
       ),
@@ -360,7 +352,9 @@ class _PtCodeScreenState extends State<PtCodeScreen> {
       ),
       // 6자리가 되기 전에는 버튼을 흐리게
       AppButton('연결하기', onPressed: code.length < 6 ? null : () {
-        final problem = _codeErrors[demo.failMode];
+        // 코드를 확인할 서버가 아직 없다. 실제 회원이 아무 숫자로 연결돼 예시 일지를 보지 않게 막는다.
+        // 서버 연결은 docs/선생님_전달사항.md 2번. 둘러보기·데모 화면에서는 전처럼 미리 볼 수 있다
+        final problem = demo.usesRealRecords ? 'PT 코드 연결은 아직 준비 중이에요. 조금만 기다려 주세요' : _codeErrors[demo.failMode];
         if (problem != null) {
           setState(() => error = problem);
           return;

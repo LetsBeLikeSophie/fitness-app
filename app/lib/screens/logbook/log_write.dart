@@ -94,13 +94,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       member = next;
       final draft = logDrafts[next];
       if (draft != null) {
-        date = draft.date;
-        rows
-          ..clear()
-          ..addAll(draft.rows.map((r) => r.copy()));
-        stamp = draft.stamp;
-        comment = draft.comment;
-        memo = draft.memo;
+        _loadDraft(draft);
         memoRead = null;
         formVersion++;
         baseFingerprint = fingerprint;
@@ -109,6 +103,17 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
         _startBlank();
       }
     });
+  }
+
+  /// 임시 저장한 내용을 입력 칸에 채운다. 화면을 열 때와 회원을 바꿀 때 같이 쓴다
+  void _loadDraft(LogDraft draft) {
+    date = draft.date;
+    rows
+      ..clear()
+      ..addAll(draft.rows.map((r) => r.copy()));
+    stamp = draft.stamp;
+    comment = draft.comment;
+    memo = draft.memo;
   }
 
   /// 임시 저장을 지운다 (리뷰 11/07 #4)
@@ -374,13 +379,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       // 임시 저장한 일지가 있으면 이어서 쓴다. 보낸 일지를 고칠 때는 건드리지 않는다 (리뷰 11/08 #1)
       final draft = editing == null ? logDrafts[member] : null;
       if (draft != null) {
-        date = draft.date;
-        rows
-          ..clear()
-          ..addAll(draft.rows.map((r) => r.copy()));
-        stamp = draft.stamp;
-        comment = draft.comment;
-        memo = draft.memo;
+        _loadDraft(draft);
       }
       baseFingerprint = fingerprint;
     }

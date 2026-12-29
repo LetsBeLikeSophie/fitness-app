@@ -31,6 +31,39 @@ class ExerciseThumb extends StatelessWidget {
   }
 }
 
+/// 줄 앞에 두는 동그란 아이콘 (끼니, 배지). 글씨 크기를 따라 커진다
+class IconBadge extends StatelessWidget {
+  const IconBadge(this.icon, {super.key, this.background = AppColors.primarySoft, this.color = AppColors.primaryDark});
+
+  /// 끼니 이름에 맞는 아이콘. 홈 식단 줄과 식단 탭 카드가 같이 쓴다
+  IconBadge.meal(String slot, {super.key})
+      : icon = switch (slot) {
+          '아침' => Icons.wb_twilight,
+          '점심' => Icons.wb_sunny_outlined,
+          '간식' => Icons.cookie_outlined,
+          '저녁' => Icons.nightlight_outlined,
+          _ => Icons.restaurant_outlined,
+        },
+        background = AppColors.primarySoft,
+        color = AppColors.primaryDark;
+
+  final IconData icon;
+  final Color background;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = scaledIcon(context, 36, max: 56);
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: background),
+      child: Icon(icon, size: scaledIcon(context, 20, max: 32), color: color),
+    );
+  }
+}
+
 /// 누를 수 없는 작은 정보 표시: 회색 알약, 주의할 내용만 주황 (결정 dd1101-infotag)
 class InfoTag extends StatelessWidget {
   const InfoTag(this.text, {super.key, this.caution = false});
