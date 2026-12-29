@@ -275,7 +275,10 @@ class ChipWrap extends StatelessWidget {
 
 /// 옆으로 밀어 전날·다음 날로 옮긴다. 요일 칩을 정확히 누르지 않아도 되게
 class DaySwipe extends StatelessWidget {
-  const DaySwipe({super.key, required this.day, required this.onChanged, required this.child});
+  const DaySwipe({super.key, required this.day, required this.onChanged, required this.child, this.count = 7});
+
+  /// 넘길 수 있는 칸 수. 운동 진행에서는 종목 수
+  final int count;
   final int day;
   final ValueChanged<int> onChanged;
   final Widget child;
@@ -287,7 +290,7 @@ class DaySwipe extends StatelessWidget {
           // 세로로 스크롤하다 살짝 비낀 것은 넘기지 않는다
           if (v.abs() < 300) return;
           final next = day + (v < 0 ? 1 : -1);
-          if (next >= 0 && next < 7) onChanged(next);
+          if (next >= 0 && next < count) onChanged(next);
         },
         child: child,
       );
@@ -402,6 +405,47 @@ class DayChips extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [value]가 커지면 오른쪽에서, 작아지면 왼쪽에서 내용이 미끄러져 들어온다. 요일이나 종목을 넘긴 방향이 보이게
+class SlideOnChange extends StatefulWidget {
+  const SlideOnChange({super.key, required this.value, required this.child});
+  final int value;
+  final Widget child;
+
+  @override
+  State<SlideOnChange> createState() => _SlideOnChangeState();
+}
+
+class _SlideOnChangeState extends State<SlideOnChange> with SingleTickerProviderStateMixin {
+  late final _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 220), value: 1);
+  late final _eased = CurvedAnimation(parent: _motion, curve: Curves.easeOutCubic);
+  double _from = 0;
+
+  @override
+  void didUpdateWidget(SlideOnChange old) {
+    super.didUpdateWidget(old);
+    if (widget.value == old.value || MediaQuery.disableAnimationsOf(context)) return;
+    _from = widget.value > old.value ? 40 : -40;
+    _motion.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _eased.dispose();
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _eased,
+        builder: (_, child) => Opacity(
+          opacity: _eased.value,
+          child: Transform.translate(offset: Offset(_from * (1 - _eased.value), 0), child: child),
+        ),
+        child: widget.child,
+      );
 }
 
 /// 톡 튀어나오는 움직임. 완료·선택을 알림 띠 대신 누른 자리에서 알린다.

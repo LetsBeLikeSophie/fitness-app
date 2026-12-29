@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../config.dart';
 import '../screens/onboarding.dart';
@@ -100,6 +101,20 @@ class _WeightFormState extends State<_WeightForm> {
         }));
   }
 
+  Widget _stepButton(double step) => FilledButton(
+        style: AppButtonStyle.soft(minimumSize: const Size(0, 48)).copyWith(padding: const WidgetStatePropertyAll(EdgeInsets.zero)),
+        onPressed: () {
+          final now = parseKg(controller.text);
+          if (now == null) return;
+          HapticFeedback.selectionClick();
+          setState(() {
+            error = null;
+            controller.text = formatKg(((now + step).clamp(30, 250) * 10).round() / 10);
+          });
+        },
+        child: FittedBox(fit: BoxFit.scaleDown, child: Text('${step > 0 ? '+' : '−'}${step.abs()}')),
+      );
+
   @override
   Widget build(BuildContext context) {
     final result = saved;
@@ -124,11 +139,20 @@ class _WeightFormState extends State<_WeightForm> {
           : '지난 기록: ${last.date} ${formatKg(last.kg)}kg'),
       TextField(
         controller: controller,
-        autofocus: true,
+        // 지난번과 조금만 다르니 키보드 대신 아래 버튼으로 맞춘다. 숫자를 누르면 직접 적는다
+        textAlign: TextAlign.center,
+        style: AppText.bigNumber.copyWith(color: AppColors.primaryDark),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(labelText: '몸무게 (kg)', error: fieldError(error)),
         onSubmitted: (_) => _save(),
       ),
+      const SizedBox(height: AppSpace.s),
+      Row(children: [
+        for (final (i, step) in const [-0.5, -0.1, 0.1, 0.5].indexed) ...[
+          if (i > 0) const SizedBox(width: AppSpace.xsPlus),
+          Expanded(child: _stepButton(step)),
+        ],
+      ]),
       AppButton(editing ? '고치기' : '기록하기', onPressed: _save),
       if (widget.log != null) Center(child: DangerTextButton('이 기록 지우기', onPressed: _delete)),
     ]);

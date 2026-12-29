@@ -219,9 +219,9 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
       if (hours.isEmpty)
         const SlotEmpty.passed()
       else
-        SlotGrid(children: [
+        SlideOnChange(value: day, child: SlotGrid(children: [
           for (final s in hours) _TrainerSlot(start: s, now: now, onTap: () => _toggle(s, now)),
-        ]),
+        ])),
       const SlotLegend([(SlotTone.closed, '닫힘'), (SlotTone.open, '열림'), (SlotTone.pending, '답할 신청'), (SlotTone.filled, '확정 예약')]),
     ];
     return widget.embedded

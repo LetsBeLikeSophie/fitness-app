@@ -122,6 +122,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
           selected: weekday,
           today: demo.todayIndex,
           onSelect: (i) => setState(() => weekday = i)),
+      SlideOnChange(value: weekday, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       H2(demo.place == '둘 다' && !day.isRest ? '${day.title} (${day.atHome ? '집' : '헬스장'})' : (demo.beforeStart(weekday) ? '시작 전' : day.title), top: 0),
       if (!day.isRest)
         Builder(builder: (_) {
@@ -161,6 +162,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
                 : () => demo.update(() => demo.checkedAdded.contains(name) ? demo.checkedAdded.remove(name) : demo.checkedAdded.add(name)),
             onRemove: demo.workoutDone ? null : () => _removeAdded(name),
           ),
+      ])),
       // 완료한 뒤 추가하면 체크도 빼기도 못 하니 감춘다. '완료 취소'하면 다시 보인다 (디자인 리뷰 12/21 #1)
       // 일지 '+ 종목 추가'·운동 중 '+ 세트 추가'와 같은 연한 버튼으로 (디자인 리뷰 12/06 #1)
       // 추가한 운동은 늘 오늘 루틴에 들어간다. 어제 완료 버튼과 헷갈리는 칸에서는 감추고, 다른 요일에서는 이름으로 알린다 (디자인 리뷰 12/24 #2)

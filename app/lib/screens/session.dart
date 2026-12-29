@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/exercises.dart';
@@ -74,6 +75,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
   void _toggleSet(int i) {
     final set = current.sets[i];
     setState(() => set.done = !set.done);
+    if (set.done) HapticFeedback.lightImpact();
     final lastSet = index == session.items.length - 1 && current.sets.every((s) => s.done);
     if (set.done && !lastSet) showRestTimer(context, _rule.restSeconds);
   }
@@ -295,7 +297,11 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           ),
         ],
       ),
-      body: TabBody(top: AppSpace.xs, children: [
+      // 옆으로 밀거나 위 막대를 눌러 종목을 옮긴다
+      body: Column(children: [
+      _SessionProgress(session: session, index: index, onTap: (i) => setState(() => index = i)),
+      Expanded(child: DaySwipe(day: index, count: session.items.length, onChanged: (i) => setState(() => index = i),
+      child: SlideOnChange(value: index, child: TabBody(top: AppSpace.xs, children: [
         // 끝까지 하고 나서야 저장 안 된다는 걸 알지 않게 처음부터 알린다 (리뷰 10/28 #6)
         if (demo.isGuest) const GuestBanner('체크해 볼 수 있지만 저장되지 않아요.'),
         // 세트 칸이 위로 오게 그림을 작게 이름 옆에 (결정 dd1104-session-layout). 자세히는 '운동 방법'에서
@@ -306,7 +312,6 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           ],
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Muted('${index + 1} / ${session.items.length}', bottom: AppSpace.xxs),
               WordText(ex.name, style: AppText.h1),
             ]),
           ),
@@ -352,17 +357,63 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
         if (stackButtons) ...[addButton, deleteButton]
         else
           ButtonPair(left: deleteButton, right: addButton, rightFlex: 2, gap: AppSpace.sPlus),
+      ])))),
       ]),
       bottomNavigationBar: BottomActionBar(
           child: ButtonPair(
             left: index > 0 ? AppButton('이전', kind: ButtonKind.soft, top: 0, onPressed: () => setState(() => index--)) : null,
-            right: AppButton(last ? '운동 완료' : '다음 운동', top: 0, onPressed: last ? _finish : () => setState(() => index++)),
+            // 남은 세트가 있으면 연하게, 다 하면 진하게 바뀌어 넘어갈 때를 알린다
+            right: AppButton(last ? '운동 완료' : '다음 운동', top: 0,
+                kind: last || ex.sets.every((s) => s.done) ? ButtonKind.primary : ButtonKind.soft, onPressed: last ? _finish : () => setState(() => index++)),
             rightFlex: 2,
             gap: AppSpace.sPlus,
           ),
       ),
     );
   }
+}
+
+/// 종목마다 한 칸인 진행 막대. 세트를 마칠 때마다 차오르고, 누르면 그 종목으로 간다
+class _SessionProgress extends StatelessWidget {
+  const _SessionProgress({required this.session, required this.index, required this.onTap});
+  final WorkoutSession session;
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.page - AppSpace.xxs),
+        child: Row(children: [
+          for (final (i, x) in session.items.indexed)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: i == index,
+                label: '${i + 1}번째 ${x.name}, ${x.sets.length}세트 중 ${x.sets.where((s) => s.done).length}세트 완료',
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: () => onTap(i),
+                  child: Container(
+                    height: 40,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxs),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.bar),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(end: x.sets.where((s) => s.done).length / x.sets.length),
+                        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        // 지금 하는 종목은 굵게
+                        builder: (_, v, _) => LinearProgressIndicator(
+                            value: v, minHeight: i == index ? 10 : 5, color: AppColors.primary, backgroundColor: AppColors.track),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      );
 }
 
 /// 세트 한 줄: 무게(kg) / 횟수(회 또는 초) / 완료 체크
@@ -399,8 +450,11 @@ class _SetRow extends StatelessWidget {
       tooltip: '$number세트 완료',
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       onPressed: onToggle,
-      icon: Icon(entry.done ? Icons.check_circle : Icons.check_circle_outline,
-          color: entry.done ? AppColors.primary : AppColors.textSub, size: scaledIcon(context, 30, max: 44)),
+      icon: PopIn(
+        on: entry.done,
+        child: Icon(entry.done ? Icons.check_circle : Icons.check_circle_outline,
+            color: entry.done ? AppColors.primary : AppColors.textSub, size: scaledIcon(context, 30, max: 44)),
+      ),
     );
     final fields = <Widget>[
       if (bodyweight)
@@ -413,7 +467,8 @@ class _SetRow extends StatelessWidget {
         return () => entry.reps = before;
       }),
     ];
-    return Container(
+    return AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
       margin: const EdgeInsets.only(bottom: AppSpace.s),
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
       decoration: BoxDecoration(

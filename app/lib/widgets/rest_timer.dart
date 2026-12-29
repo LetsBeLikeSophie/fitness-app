@@ -97,11 +97,17 @@ class _RestTimerState extends State<_RestTimer> {
           width: 150,
           height: 150,
           child: Stack(fit: StackFit.expand, children: [
-            CircularProgressIndicator(
-              value: remaining / total,
-              strokeWidth: 8,
-              color: AppColors.primary,
-              backgroundColor: AppColors.primarySoft,
+            // 1초마다 끊기지 않고 부드럽게 줄어든다
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: remaining / total),
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(seconds: 1),
+              builder: (_, v, _) => CircularProgressIndicator(
+                value: v,
+                strokeWidth: 8,
+                strokeCap: StrokeCap.round,
+                color: AppColors.primary,
+                backgroundColor: AppColors.primarySoft,
+              ),
             ),
             // 큰 글씨 설정에서도 숫자가 원 밖으로 나가지 않게
             Center(

@@ -192,6 +192,35 @@ class NumField extends StatelessWidget {
   }
 }
 
+/// 숫자가 바뀌면 굴러가듯 올라가거나 내려간다
+class RollingNumber extends StatelessWidget {
+  const RollingNumber(this.value, {super.key, required this.builder});
+  final int value;
+  final Widget Function(int) builder;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<int>(
+        tween: IntTween(end: value),
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 500),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, _) => builder(v),
+      );
+}
+
+/// 처음 보일 때 0에서 1로 한 번 차오른다. 그래프가 자라나는 데 쓴다
+class GrowIn extends StatelessWidget {
+  const GrowIn({super.key, required this.builder});
+  final Widget Function(double) builder;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 700),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, _) => builder(v),
+      );
+}
+
 /// 동그란 진행 막대. 값이 바뀌면 차오른다. 가운데에 [child]를 둔다
 class ProgressRing extends StatelessWidget {
   const ProgressRing(this.value, {super.key, required this.size, this.stroke = 8, this.color = AppColors.primary, required this.child});
@@ -235,12 +264,12 @@ class ProgressBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.small),
-          child: LinearProgressIndicator(
-            value: value.clamp(0, 1),
+          child: GrowIn(builder: (t) => LinearProgressIndicator(
+            value: value.clamp(0, 1) * t,
             minHeight: 8,
             color: AppColors.primary,
             backgroundColor: AppColors.track,
-          ),
+          )),
         ),
       );
 }

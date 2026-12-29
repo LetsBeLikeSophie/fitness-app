@@ -51,7 +51,7 @@ class _MealTabState extends State<MealTab> {
         const GuestBanner(),
         DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: _setDay),
         altToggle,
-        for (final m in meals) _MealCard(m, showAlt: showAlt),
+        SlideOnChange(value: day, child: Column(children: [for (final m in meals) _MealCard(m, showAlt: showAlt)])),
         AppButton('오늘 식단 올리기',
             onPressed: () => requireLogin(context, '식단 사진은 내 계정에만 안전하게 보관하고, AI 답변은 횟수 관리가 필요해서 로그인 후에 쓸 수 있어요.')),
         const Disclaimer(text: '예시 식단은 의료 조언이 아닙니다.'),
@@ -66,7 +66,10 @@ class _MealTabState extends State<MealTab> {
       DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: _setDay),
       // 예산을 쓸 때는 값을 견줘 볼 수 있게 대체 음식이 늘 보인다
       if (demo.usesBudget) const Muted(_estimateNote) else altToggle,
-      for (final m in meals) _MealCard(m, canCheck: day == demo.todayIndex, showAlt: showAlt),
+      SlideOnChange(
+        value: day,
+        child: Column(children: [for (final m in meals) _MealCard(m, canCheck: day == demo.todayIndex, showAlt: showAlt)]),
+      ),
       LineRow(
         left: const Text('합계', style: AppText.bodyStrong),
         // 목표와 비교할 수 있게 (리뷰 11/01 #7)
@@ -253,10 +256,18 @@ class _MealCard extends StatelessWidget {
                 ]),
                 // 장 볼 때 보는 정보라 50대 이상도 읽기 쉽게 본문 크기로 (리뷰 11/06 #5, 사용자 선택 14px)
                 // 예산에 맞춰 바꾼 음식은 바뀐 줄 알 수 있게 접지 않는다
-                if (showAlt || demo.usesBudget || f.cheaper)
-                  Padding(
+                // 펼치고 접을 때 높이가 부드럽게 바뀐다
+                AnimatedSize(
+                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topLeft,
+                  child: !(showAlt || demo.usesBudget || f.cheaper)
+                      ? const SizedBox(width: double.infinity)
+                      : Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.only(top: AppSpace.xxs),
                   child: WordText('${f.cheaper ? '예산에 맞춰 바꿨어요 · 원래는' : '없으면 →'} ${f.altName} ${f.altGrams}g${_altExtra(meal, f)}', style: AppText.bodySub),
+                      ),
                 ),
               ]),
             ),

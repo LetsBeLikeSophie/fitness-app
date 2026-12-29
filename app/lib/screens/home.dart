@@ -221,16 +221,19 @@ class _TodayKcalCard extends StatelessWidget {
         ProgressRing(
           eaten / target,
           size: scaledIcon(context, 76, max: 110),
-          child: Text('${(eaten / target * 100).round()}%', style: AppText.bodyStrongAccent),
+          child: RollingNumber((eaten / target * 100).round(), builder: (v) => Text('$v%', style: AppText.bodyStrongAccent)),
         ),
         const SizedBox(width: AppSpace.l),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Muted('오늘 먹은 칼로리', bottom: AppSpace.xxs),
-            Text.rich(TextSpan(children: [
-              TextSpan(text: formatNumber(eaten), style: AppText.number),
-              TextSpan(text: ' / ${formatNumber(target)} kcal'),
-            ])),
+            RollingNumber(
+              eaten,
+              builder: (v) => Text.rich(TextSpan(children: [
+                TextSpan(text: formatNumber(v), style: AppText.number),
+                TextSpan(text: ' / ${formatNumber(target)} kcal'),
+              ])),
+            ),
             // 목표를 넘으면 고리만 꽉 차지 않게 한 줄로 알린다 (겁주지 않는 말투, 리뷰 10/30 #7)
             if (over) Muted('${formatNumber(eaten - target)} kcal 더 드셨어요. 내일은 조금 가볍게!', bottom: 0),
           ]),
