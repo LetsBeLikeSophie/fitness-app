@@ -735,15 +735,15 @@ class DemoState extends ChangeNotifier {
   bool get usesRealRecords => AuthService.signedIn && !isGuest && !trainerSeesMember;
 
   /// 식단만 기록한 날도 연속 기록이 끊기지 않게 남긴 날짜('2026-12-14')
-  final Set<String> mealDays = {};
+  final Set<String> mealRecordDays = {};
 
   /// 쉬기 모드로 쉰 날짜. 연속 기록이 유지된다
   final Set<String> restModeDays = {};
 
   /// [ago]일 전에 식단을 기록했는지
-  bool recordedMealAgo(int ago) => mealDays.contains(_day(DateTime(today.year, today.month, today.day - ago)));
+  bool recordedMealAgo(int ago) => mealRecordDays.contains(_day(DateTime(today.year, today.month, today.day - ago)));
 
-  bool _recordedOn(DateTime d) => didWorkoutOn(d) || mealDays.contains(_day(d));
+  bool _recordedOn(DateTime d) => didWorkoutOn(d) || mealRecordDays.contains(_day(d));
 
   /// 루틴의 쉬는 날이거나 쉬기 모드였는지. 지난주까지도 지금 루틴의 요일로 본다
   bool _restedOn(DateTime d, List<WorkoutDay> plan) {
@@ -779,7 +779,7 @@ class DemoState extends ChangeNotifier {
   /// 가장 길었던 연속 기록
   int get longestStreak {
     if (!usesRealRecords) return math.max(pastLongestStreak, streak);
-    final days = extraWorkoutDays.union(mealDays).map(_parseDay).toList()..sort();
+    final days = extraWorkoutDays.union(mealRecordDays).map(_parseDay).toList()..sort();
     if (days.isEmpty) return streak;
     final plan = week;
     var best = 0, run = 0, rests = 0;
@@ -888,7 +888,7 @@ class DemoState extends ChangeNotifier {
   /// 폰에 남은 한 사람의 기록과 정보를 모두 지운다. 로그아웃할 때와 다른 계정이 로그인했을 때 쓴다
   void clearAccountData() {
     dataOwner = null;
-    mealDays.clear();
+    mealRecordDays.clear();
     restModeDays.clear();
     consented = false;
     trainerSeesMember = false;
@@ -1062,7 +1062,7 @@ class DemoState extends ChangeNotifier {
     await p.setStringList('painAreas', painAreas);
     await p.setStringList('weightLogs', [for (final w in weightLogs) '${w.day.toIso8601String()}|${w.kg}']);
     await p.setStringList('extraWorkoutDays', extraWorkoutDays.toList());
-    await p.setStringList('mealDays', mealDays.toList());
+    await p.setStringList('mealRecordDays', mealRecordDays.toList());
     await p.setStringList('restModeDays', restModeDays.toList());
     if (dataOwner == null) {
       await p.remove('dataOwner');
@@ -1107,7 +1107,7 @@ class DemoState extends ChangeNotifier {
     if (_day(stateDay) == _day(now)) return false;
     // 답변을 받는 중인 글이 있으면 1~2초 뒤 답변이 온 다음에 비운다. 글을 바꾸면 답변이 갈 곳을 잃는다
     if (replyPending.isNotEmpty) return false;
-    if (mealPostedToday) mealDays.add(_day(stateDay));
+    if (mealPostedToday) mealRecordDays.add(_day(stateDay));
     if (workoutDone) {
       extraWorkoutDays.add(_day(stateDay));
       // 완료까지 한 운동은 이미 기록했으니 또 묻지 않는다 (리뷰 12/20 #1)
@@ -1340,7 +1340,7 @@ class DemoState extends ChangeNotifier {
       ..addAll(p.getStringList('extraWorkoutDays') ?? const []);
     mealDays
       ..clear()
-      ..addAll(p.getStringList('mealDays') ?? const []);
+      ..addAll(p.getStringList('mealRecordDays') ?? const []);
     // 바로 위에서 쉬기 모드가 끝나며 더한 날이 있을 수 있어 비우지 않는다
     restModeDays.addAll(p.getStringList('restModeDays') ?? const []);
     dataOwner = p.getString('dataOwner');
@@ -1362,7 +1362,7 @@ class DemoState extends ChangeNotifier {
     // 식단을 기록한 채 앱을 닫고 다음 날 열어도 그날이 연속 기록에 남게
     if (savedDay != null && savedDay != _day(stateDay)) {
       final posted = (p.getString('mealPostsToday') ?? '[]') != '[]';
-      if (posted || (p.getStringList('eatenMeals') ?? const <String>[]).isNotEmpty) mealDays.add(savedDay);
+      if (posted || (p.getStringList('eatenMeals') ?? const <String>[]).isNotEmpty) mealRecordDays.add(savedDay);
     }
     if (savedDay == _day(stateDay)) {
       workoutDone = p.getBool('workoutDone') ?? workoutDone;

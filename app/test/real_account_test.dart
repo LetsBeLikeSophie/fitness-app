@@ -65,7 +65,7 @@ void main() {
     DateTime ago(int n) => DateTime(t.year, t.month, t.day - n);
     demo.planMade = false; // 쉬는 날 없이
     demo.extraWorkoutDays.addAll([_key(ago(1)), _key(ago(3)), _key(ago(5)), _key(ago(6)), _key(ago(7)), _key(ago(8))]);
-    demo.mealDays.add(_key(ago(2)));
+    demo.mealRecordDays.add(_key(ago(2)));
     expect(demo.streak, 3);
     expect(demo.longestStreak, 4);
     demo.restModeDays.add(_key(ago(4)));
