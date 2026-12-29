@@ -229,11 +229,20 @@ class _GrowInState extends State<GrowIn> with SingleTickerProviderStateMixin {
       return;
     }
     if (_motion.value > 0) return;
-    _scroll?.removeListener(_check);
+    _scroll?.removeListener(_later);
     _scroll = Scrollable.maybeOf(context)?.position;
-    _scroll?.addListener(_check);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    _scroll?.addListener(_later);
+    _later();
   }
+
+  @override
+  void didUpdateWidget(GrowIn old) {
+    super.didUpdateWidget(old);
+    if (_motion.value == 0) _later();
+  }
+
+  /// 스크롤 알림은 자리를 다시 잡기 전에 온다. 다 그린 뒤의 자리로 본다
+  void _later() => WidgetsBinding.instance.addPostFrameCallback((_) => _check());
 
   /// 목록은 화면 아래 내용도 미리 만들어 둔다. 실제로 보일 때 시작해야 움직임을 볼 수 있다
   void _check() {
@@ -242,13 +251,13 @@ class _GrowInState extends State<GrowIn> with SingleTickerProviderStateMixin {
     final view = Scrollable.maybeOf(context)?.context.findRenderObject() as RenderBox?;
     if (box == null || !box.attached || !box.hasSize) return;
     if (view != null && box.localToGlobal(Offset(0, box.size.height / 2), ancestor: view).dy > view.size.height) return;
-    _scroll?.removeListener(_check);
+    _scroll?.removeListener(_later);
     _motion.forward();
   }
 
   @override
   void dispose() {
-    _scroll?.removeListener(_check);
+    _scroll?.removeListener(_later);
     _eased.dispose();
     _motion.dispose();
     super.dispose();

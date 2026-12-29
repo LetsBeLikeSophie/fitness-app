@@ -2,6 +2,7 @@ import 'package:fitness_app/main.dart';
 import 'package:fitness_app/routes.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/state/workout_session.dart';
+import 'package:fitness_app/widgets/common.dart';
 import 'package:fitness_app/widgets/weight_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,5 +57,26 @@ void main() {
     await tester.tap(find.text('−0.1'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, '72.4'), findsOneWidget);
+  });
+
+  testWidgets('화면 아래 그래프는 한 번에 내려도 보일 때 다 차오른다', (tester) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    var grown = -1.0;
+    await tester.pumpWidget(MaterialApp(
+      home: ListView(controller: scroll, children: [
+        const SizedBox(height: 700),
+        GrowIn(builder: (t) {
+          grown = t;
+          return const SizedBox(height: 100);
+        }),
+        const SizedBox(height: 1000),
+      ]),
+    ));
+    await tester.pumpAndSettle();
+    expect(grown, 0, reason: '아직 화면 아래에 있다');
+    scroll.jumpTo(400);
+    await tester.pumpAndSettle();
+    expect(grown, 1);
   });
 }
