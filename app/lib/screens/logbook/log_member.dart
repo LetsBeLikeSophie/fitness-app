@@ -106,12 +106,14 @@ class LogDetailScreen extends StatelessWidget {
   /// 종목 한 줄. 세트마다 다른 기록은 이름 아래에, 자세 설명은 그 밑에 다 보여 준다 (사용자 요청 2026-12-28)
   Widget _item(BuildContext context, LogItem item) {
     final doses = doseLines(item.records);
+    // 앱에 없는 종목은 볼 설명이 없어 누르는 표시를 붙이지 않는다 (디자인 리뷰 12/29 #5)
+    final known = matchExercise(item.name);
     // 여러 줄이거나 '12개, 12개, 10개'처럼 길거나 설명이 있으면 이름 아래로
     final below = doses.length > 1 || doses.first.length > 20 || item.desc.isNotEmpty;
     return LineRow(
         rightBelowOnLargeText: true,
-        showArrow: true,
-        onTap: () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: matchExercise(item.name)?.name ?? item.name),
+        showArrow: known != null,
+        onTap: known == null ? null : () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: known.name),
         left: Row(children: [
           ExerciseThumb(item.name),
           const SizedBox(width: AppSpace.sPlus),
