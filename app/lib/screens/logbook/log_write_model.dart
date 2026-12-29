@@ -8,12 +8,16 @@ import '../../logic/log_memo.dart';
 
 /// 회원에게 아직 보내지 않은 일지 (결정 d1102-2). 목업이라 메모리에만 둔다
 class LogDraft {
-  const LogDraft(this.date, this.rows, this.stamp, this.comment, {this.memo = ''});
+  const LogDraft(this.date, this.rows, this.stamp, this.comment, {this.memo = '', this.memoRead, this.memoReadText = ''});
   final DateTime date;
   final List<LogRow> rows;
   final String stamp;
   final String comment;
   final String memo;
+
+  /// 메모를 정리한 결과. 다시 열어도 다른 회원 이름·모르는 줄 안내가 남게 (리뷰 12/29 #1)
+  final MemoResult? memoRead;
+  final String memoReadText;
 }
 
 final Map<String, LogDraft> logDrafts = {};

@@ -41,6 +41,15 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
   /// 카톡 메모처럼 적는 칸과, 정리한 결과. 정리하기 전이면 null (사용자 요청 2026-12-28)
   String memo = '';
   MemoResult? memoRead;
+
+  /// 마지막으로 정리한 메모 글. 그 뒤에 고쳤는지 비교한다
+  String memoReadText = '';
+
+  /// [메모 고치기]로 메모 칸을 다시 펼쳤는지. 정리 결과(다른 회원 이름)는 잊지 않는다 (리뷰 12/29 #1)
+  bool memoOpen = false;
+
+  /// 메모의 이름과 받는 회원이 달라도 맞다고 확인한 회원
+  String? nameOkFor;
   final _memoKey = GlobalKey();
 
   /// 보낸 일지를 고치는 중이면 그 일지 (결정 d1104-3)
@@ -62,6 +71,9 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     comment = '';
     memo = '';
     memoRead = null;
+    memoReadText = '';
+    memoOpen = false;
+    nameOkFor = null;
     formVersion++;
     baseFingerprint = fingerprint;
   }
@@ -94,14 +106,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       member = next;
       final draft = logDrafts[next];
       if (draft != null) {
-        date = draft.date;
-        rows
-          ..clear()
-          ..addAll(draft.rows.map((r) => r.copy()));
-        stamp = draft.stamp;
-        comment = draft.comment;
-        memo = draft.memo;
-        memoRead = null;
+        _openDraft(draft);
         formVersion++;
         baseFingerprint = fingerprint;
       } else if (!dirty) {
@@ -109,6 +114,21 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
         _startBlank();
       }
     });
+  }
+
+  void _openDraft(LogDraft draft) {
+    date = draft.date;
+    rows
+      ..clear()
+      ..addAll(draft.rows.map((r) => r.copy()));
+    stamp = draft.stamp;
+    comment = draft.comment;
+    memo = draft.memo;
+    memoRead = draft.memoRead;
+    memoReadText = draft.memoReadText;
+    // 정리한 뒤 메모를 고쳤으면 고친 메모가 보이게 펼쳐 둔다
+    memoOpen = memo.trim() != memoReadText.trim();
+    nameOkFor = null;
   }
 
   /// 임시 저장을 지운다 (리뷰 11/07 #4)
@@ -163,7 +183,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       toast(context, '적은 내용이 없어요');
       return;
     }
-    demo.update(() => logDrafts[member!] = LogDraft(date, [for (final r in rows) r.copy()], stamp, comment, memo: memo));
+    demo.update(() => logDrafts[member!] = LogDraft(date, [for (final r in rows) r.copy()], stamp, comment, memo: memo, memoRead: memoRead, memoReadText: memoReadText));
     toast(context, '임시 저장했어요. 회원님께는 아직 가지 않았어요');
     Navigator.pop(context);
   }
@@ -187,11 +207,22 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     return true;
   }
 
+  /// 메모에 적힌 이름과 받는 회원이 다르면 한 번 묻는다. 맞다고 하면 다시 묻지 않는다 (리뷰 12/29 #1)
+  Future<bool> _checkName(String action) async {
+    final name = memoRead?.member;
+    if (name == null || name == member || nameOkFor == member) return true;
+    final ok = await confirmDialog(context,
+        title: "메모에는 '$name'님이라고 적혀 있어요", body: '$member 회원님 일지가 맞나요?', keepLabel: '돌아가기', okLabel: '맞아요, $action');
+    if (!ok || !mounted) return false;
+    nameOkFor = member;
+    return true;
+  }
+
   List<LogItem> get _items => [for (var i = 0; i < rows.length; i++) rows[i].toItem()];
 
   /// 카톡에 바로 붙여 넣을 수 있게 복사한다 (사용자 요청 2026-12-28)
   Future<void> _copyForKakao() async {
-    if (!_check()) return;
+    if (!_check() || !await _checkName('복사하기')) return;
     final text = kakaoLogText(_items, comment.trim(), day: date == todayDate ? '오늘' : '$dateLabel에');
     await Clipboard.setData(ClipboardData(text: text));
     if (mounted) toast(context, '카톡용 글을 복사했어요. 카톡에 붙여 넣으세요');
@@ -206,6 +237,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       return;
     }
     final before = [...rows];
+    final (readBefore, textBefore) = (memoRead, memoReadText);
     final made = read.items.map(LogRow.fromMemo).toList();
     for (final old in before.where((r) => r.videos.isNotEmpty)) {
       final same = made.where((r) => r.name == old.name).firstOrNull;
@@ -217,6 +249,9 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
         ..clear()
         ..addAll(made);
       memoRead = read;
+      memoReadText = memo;
+      memoOpen = false;
+      nameOkFor = null;
     });
     // 메모 칸이 접히면서 결과와 주의 안내가 화면 위로 숨지 않게 그 자리로 간다
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -233,14 +268,17 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
                   rows
                     ..clear()
                     ..addAll(before);
-                  memoRead = null;
+                  // 종목과 함께 그때의 정리 결과로 돌아가고, 지금 메모는 고칠 수 있게 펼친다
+                  memoRead = readBefore;
+                  memoReadText = textBefore;
+                  memoOpen = true;
                 });
               }
             : null);
   }
 
-  void _save() {
-    if (!_check()) return;
+  Future<void> _save() async {
+    if (!_check() || !await _checkName('보내기') || !mounted) return;
     // 저장한 일지를 남겨서 회원 관리의 '마지막 일지'와 회원의 일지 목록에 바로 보이게 한다 (리뷰 11/04 #1)
     final log = WorkoutLog(
       dateLabel,
@@ -382,13 +420,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       // 임시 저장한 일지가 있으면 이어서 쓴다. 보낸 일지를 고칠 때는 건드리지 않는다 (리뷰 11/08 #1)
       final draft = editing == null ? logDrafts[member] : null;
       if (draft != null) {
-        date = draft.date;
-        rows
-          ..clear()
-          ..addAll(draft.rows.map((r) => r.copy()));
-        stamp = draft.stamp;
-        comment = draft.comment;
-        memo = draft.memo;
+        _openDraft(draft);
       }
       baseFingerprint = fingerprint;
     }
@@ -425,11 +457,11 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
           child: LogMemoCard(
             key: ValueKey('memo-$formVersion'),
             memo: memo,
-            read: memoRead,
+            read: memoOpen ? null : memoRead,
             member: member!,
             onChanged: (v) => setState(() => memo = v),
             onRead: _readMemo,
-            onReopen: () => setState(() => memoRead = null),
+            onReopen: () => setState(() => memoOpen = true),
           ),
         ),
       // 영상은 종목 칸에서 올리니 동의 안내를 첫 종목 위에 둔다. 문구는 그대로 (디자인 리뷰 11/07 #5)
