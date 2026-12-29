@@ -102,6 +102,9 @@ class _WeightFormState extends State<_WeightForm> {
         }));
   }
 
+  /// 창을 열 때 적힌 몸무게가 없었는지
+  late final bool _empty = parseKg(controller.text) == null;
+
   Widget _stepButton(double step) => FilledButton(
         style: AppButtonStyle.soft(minimumSize: const Size(0, 48)).copyWith(padding: const WidgetStatePropertyAll(EdgeInsets.zero)),
         onPressed: () {
@@ -141,12 +144,16 @@ class _WeightFormState extends State<_WeightForm> {
       TextField(
         controller: controller,
         // 지난번과 조금만 다르니 키보드 대신 아래 버튼으로 맞춘다. 숫자를 누르면 직접 적는다
+        autofocus: _empty,
+        onChanged: (_) => setState(() {}),
         textAlign: TextAlign.center,
         style: AppText.bigNumber.copyWith(color: AppColors.primaryDark),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(labelText: '몸무게 (kg)', error: fieldError(error)),
         onSubmitted: (_) => _save(),
       ),
+      // 처음 적을 때는 맞출 숫자가 없으니 숫자를 적은 뒤에 나온다
+      if (parseKg(controller.text) != null) ...[
       const SizedBox(height: AppSpace.s),
       Row(children: [
         for (final (i, step) in const [-0.5, -0.1, 0.1, 0.5].indexed) ...[
@@ -154,6 +161,7 @@ class _WeightFormState extends State<_WeightForm> {
           Expanded(child: _stepButton(step)),
         ],
       ]),
+      ],
       AppButton(editing ? '고치기' : '기록하기', onPressed: _save),
       if (widget.log != null) Center(child: DangerTextButton('이 기록 지우기', onPressed: _delete)),
     ]);

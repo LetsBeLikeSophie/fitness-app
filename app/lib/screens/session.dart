@@ -405,7 +405,7 @@ class _SessionProgress extends StatelessWidget {
                         curve: Curves.easeOutCubic,
                         // 지금 하는 종목은 굵게
                         builder: (_, v, _) => LinearProgressIndicator(
-                            value: v, minHeight: i == index ? 10 : 5, color: AppColors.primary, backgroundColor: AppColors.track),
+                            value: v, minHeight: i == index ? 10 : 5, color: AppColors.primary, backgroundColor: i == index ? AppColors.primary.withValues(alpha: .3) : AppColors.track),
                       ),
                     ),
                   ),
