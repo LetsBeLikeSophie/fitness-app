@@ -147,6 +147,7 @@ class FoldTile extends StatelessWidget {
           minTileHeight: 48,
           tilePadding: EdgeInsets.zero,
           childrenPadding: EdgeInsets.zero,
+          expandedAlignment: Alignment.centerLeft,
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: children,
         ),
