@@ -115,7 +115,8 @@ class LogDetailScreen extends StatelessWidget {
     return LineRow(
         showArrow: known != null,
         onTap: known == null ? null : () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: known.name),
-        left: Row(children: [
+        // 글이 길어도 그림은 이름 옆에
+        left: Row(crossAxisAlignment: doses.length > 1 || item.desc.isNotEmpty ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: [
           ExerciseThumb(item.name),
           const SizedBox(width: AppSpace.sPlus),
           Expanded(
@@ -141,14 +142,16 @@ class LogDetailScreen extends StatelessWidget {
     return AppPage(title: '${log.date} · ${log.title}', children: [
       for (final (start, size) in groupsOf(log.items.length, (i) => log.items[i].linked)) ...[
         // 묶음이 어디서 끝나는지 보이게 카드 하나로 감싼다 (디자인 리뷰 12/29 #2)
-        if (size > 1)
+        if (size > 1) ...[
+          // 위 종목의 구분선에 붙지 않게
+          if (start > 0) const SizedBox(height: AppSpace.sPlus),
           AppCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Muted(superSetLabel(size), bottom: 0),
               for (final item in log.items.sublist(start, start + size)) _item(context, item),
             ]),
-          )
-        else
+          ),
+        ] else
           _item(context, log.items[start]),
       ],
       if (log.videos.isNotEmpty) ...[
