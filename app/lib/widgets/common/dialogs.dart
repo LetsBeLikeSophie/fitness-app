@@ -104,8 +104,13 @@ void requireLogin(BuildContext context, String reason, {bool thenGenerate = fals
 
 /// 확인 창. 고르면 true. [danger]면 확인 버튼을 빨간 글씨로 (기록이 사라지는 버튼) (디자인 리뷰 11/02 #1)
 Future<bool> confirmDialog(BuildContext context,
-    {required String title, String? body, required String keepLabel, required String okLabel, bool danger = false}) async {
-  final ok = await showDialog<bool>(
+        {required String title, String? body, required String keepLabel, required String okLabel, bool danger = false}) async =>
+    await choiceDialog(context, title: title, body: body, keepLabel: keepLabel, okLabel: okLabel, danger: danger) == true;
+
+/// 두 버튼이 서로 다른 일을 할 때. 창 밖을 눌러 닫으면 null이라 아무 일도 하지 않는다
+Future<bool?> choiceDialog(BuildContext context,
+    {required String title, String? body, required String keepLabel, required String okLabel, bool danger = false}) {
+  return showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
       // 큰 글씨에서 내용이 넘치면 창 안에서 스크롤 (디자인 리뷰 11/13 #1)
@@ -121,7 +126,6 @@ Future<bool> confirmDialog(BuildContext context,
       ],
     ),
   );
-  return ok == true;
 }
 
 /// 쓰던 내용이 있을 때([dirty]) 뒤로 가면 버릴지 먼저 묻는다. 버리면 화면을 닫는다

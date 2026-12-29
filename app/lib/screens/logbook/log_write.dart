@@ -207,6 +207,19 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     return true;
   }
 
+  /// 메모를 고치고 정리하지 않은 채 옛 내용이 나가지 않게 묻는다 (리뷰 12/29 #2)
+  Future<bool> _checkMemo(String action) async {
+    if (memo.trim().isEmpty || memo.trim() == memoReadText.trim()) return true;
+    final tidy = await choiceDialog(context,
+        title: memoReadText.isEmpty ? '메모를 아직 정리하지 않았어요' : '메모를 고쳤는데 아직 정리하지 않았어요',
+        body: '정리하지 않으면 메모에 적은 내용은 빠지고, 아래 종목만 들어가요.',
+        keepLabel: '이대로 $action',
+        okLabel: '정리하기');
+    if (!mounted || tidy == null) return false;
+    if (tidy) _readMemo();
+    return !tidy;
+  }
+
   /// 메모에 적힌 이름과 받는 회원이 다르면 한 번 묻는다. 맞다고 하면 다시 묻지 않는다 (리뷰 12/29 #1)
   Future<bool> _checkName(String action) async {
     final name = memoRead?.member;
@@ -222,7 +235,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
 
   /// 카톡에 바로 붙여 넣을 수 있게 복사한다 (사용자 요청 2026-12-28)
   Future<void> _copyForKakao() async {
-    if (!_check() || !await _checkName('복사하기')) return;
+    if (!await _checkMemo('복사하기') || !_check() || !await _checkName('복사하기')) return;
     final text = kakaoLogText(_items, comment.trim(), day: date == todayDate ? '오늘' : '$dateLabel에');
     await Clipboard.setData(ClipboardData(text: text));
     if (mounted) toast(context, '카톡용 글을 복사했어요. 카톡에 붙여 넣으세요');
@@ -278,7 +291,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
   }
 
   Future<void> _save() async {
-    if (!_check() || !await _checkName('보내기') || !mounted) return;
+    if (!await _checkMemo('보내기') || !_check() || !await _checkName('보내기') || !mounted) return;
     // 저장한 일지를 남겨서 회원 관리의 '마지막 일지'와 회원의 일지 목록에 바로 보이게 한다 (리뷰 11/04 #1)
     final log = WorkoutLog(
       dateLabel,
