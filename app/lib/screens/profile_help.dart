@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../state/demo_state.dart';
@@ -33,9 +34,21 @@ class HelpRows extends StatelessWidget {
       LineRow(left: const Text('개인정보처리방침'), showArrow: true, onTap: () => showLegalDraft(context, '개인정보처리방침')),
       // 처음 동의한 건강정보·국외 처리를 나중에 다시 확인하는 곳 (리뷰 12/03 #2)
       if (!demo.isGuest) LineRow(left: const Text('동의한 내용'), showArrow: true, onTap: () => _showConsents(context)),
+      LineRow(
+        left: const TitleNote('운동 그림 출처', AppConfig.figureCredit),
+        showArrow: true,
+        onTap: () => _openFigureCredit(context),
+      ),
       // 앱 버전은 늘 마지막 줄
       LineRow(left: const Text('앱 버전'), right: const Muted(AppConfig.appVersion, bottom: 0)),
     ]);
+  }
+
+  Future<void> _openFigureCredit(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await launchUrl(Uri.parse(AppConfig.figureCreditUrl), mode: LaunchMode.externalApplication)
+        .catchError((_) => false);
+    if (!ok) toastOn(messenger, '출처 페이지를 열지 못했어요. 잠시 뒤 다시 눌러 주세요');
   }
 
   void _showConsents(BuildContext context) {

@@ -69,6 +69,8 @@ flutter:
 
   assets:
     - assets/logos/
+    # 운동 그림: OpenReps, CC BY 4.0 (출처는 내 정보 > 도움·약관에 표시)
+    - assets/figures/
 
   # 앱 글꼴 Pretendard v1.3.9 (SIL OFL, 결정 dd1103-font). 라이선스는 assets/fonts/LICENSE.txt
   fonts:

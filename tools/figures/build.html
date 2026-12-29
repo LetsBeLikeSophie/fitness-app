@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><title>figures</title><body style="background:#cfe;font:14px sans-serif"><pre id="log">ready</pre>
+<script>
+// build.py가 여는 페이지. OpenReps 그림을 300px로 줄이고 프레임을 반으로 줄인다.
+const SIZE = 300, QUALITY = .75;
+const say = t => document.getElementById('log').textContent = t;
+
+/// 사이드 플랭크: 왼팔로 버티므로 바닥 쪽(왼쪽) 옆구리만 빨갛게 (사용자 요청 2026-12-30)
+function fixSidePlank(img) {
+  const { data: p, width: w, height: h } = img, n = w * h;
+  const red = new Uint8Array(n), seen = new Uint8Array(n);
+  const isRed = i => p[i * 4 + 3] > 20 && p[i * 4] - p[i * 4 + 1] > 12;
+  for (let i = 0; i < n; i++) red[i] = isRed(i) ? 1 : 0;
+  const groups = [];
+  for (let i = 0; i < n; i++) {
+    if (!red[i] || seen[i]) continue;
+    const g = [i]; seen[i] = 1;
+    for (let k = 0; k < g.length; k++) {
+      const x = g[k] % w;
+      for (const j of [g[k] - w, g[k] + w, x ? g[k] - 1 : -1, x < w - 1 ? g[k] + 1 : -1])
+        if (j >= 0 && j < n && red[j] && !seen[j]) { seen[j] = 1; g.push(j); }
+    }
+    groups.push(g);
+  }
+  groups.sort((a, b) => b.length - a.length);
+  const midY = g => g.reduce((s, i) => s + Math.floor(i / w), 0) / g.length;
+  const two = groups.slice(0, 2).sort((a, b) => midY(a) - midY(b));
+  if (two.length < 2) throw new Error('side plank: red areas ' + groups.length);
+  const [up, low] = two;
+  // 위쪽(오른쪽 옆구리): 밝기는 남기고 피부색으로
+  for (const i of up) {
+    const g = Math.min(205, p[i * 4] * .92);
+    const strong = Math.min(1, (p[i * 4] - p[i * 4 + 1]) / 60);
+    for (let c = 0; c < 3; c++) p[i * 4 + c] = p[i * 4 + c] * (1 - strong) + g * strong;
+    if (strong < 1) { const m = p[i * 4 + 1]; p[i * 4] = p[i * 4 + 2] = m; }
+  }
+  // 아래쪽(왼쪽 옆구리): 원래 빨간 곳에서 위로 조금 더 넓힌다
+  const reach = 15, top = {};
+  for (const i of low) { const x = i % w, y = Math.floor(i / w); if (!(x in top) || y < top[x]) top[x] = y; }
+  const xs = Object.keys(top).map(Number), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  for (const x of xs) {
+    const t = (x - x0) / (x1 - x0), tall = reach * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2));
+    for (let y = top[x] + 9; y > top[x] - tall; y--) {
+      const i = (y * w + x) * 4, g = Math.max(p[i + 1], p[i] * .9);
+      if (p[i + 3] < 200 || g < 88 || p[i] - p[i + 1] > 100) continue; // 바지·이미 빨간 곳은 건너뛴다
+      const a = Math.min(1, (y - (top[x] - tall)) / 3), k = g / 200;
+      p[i] = p[i] * (1 - a) + 215 * k * a; p[i + 1] = p[i + 1] * (1 - a) + 45 * k * a; p[i + 2] = p[i + 2] * (1 - a) + 42 * k * a;
+    }
+  }
+}
+
+async function one(id, src) {
+  const dec = new ImageDecoder({ data: await (await fetch('/src/' + src)).arrayBuffer(), type: 'image/webp' });
+  await dec.tracks.ready;
+  const n = dec.tracks.selectedTrack.frameCount, frames = [];
+  for (let i = 0; i < n; i++) {
+    const { image } = await dec.decode({ frameIndex: i });
+    const ms = Math.round(image.duration / 1000);
+    if (i % 2) { frames.at(-1).ms += ms; image.close(); continue; }
+    const big = new OffscreenCanvas(image.displayWidth, image.displayHeight), b = big.getContext('2d', { willReadFrequently: true });
+    b.drawImage(image, 0, 0); image.close();
+    if (id === 'sideplank') { const d = b.getImageData(0, 0, big.width, big.height); fixSidePlank(d); b.putImageData(d, 0, 0); }
+    const c = new OffscreenCanvas(SIZE, SIZE), x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high'; x.drawImage(big, 0, 0, SIZE, SIZE);
+    const u = new Uint8Array(await (await c.convertToBlob({ type: 'image/webp', quality: QUALITY })).arrayBuffer());
+    let s = ''; for (let k = 0; k < u.length; k += 8192) s += String.fromCharCode(...u.subarray(k, k + 8192));
+    frames.push({ ms, webp: btoa(s) });
+  }
+  const r = await fetch('/save/' + id, { method: 'POST', body: JSON.stringify({ size: SIZE, frames }) });
+  if (!r.ok) throw new Error(id + ' ' + await r.text());
+}
+
+(async () => {
+  try {
+    const rows = await (await fetch('/list')).json();
+    let done = 0; const todo = rows.slice();
+    await Promise.all([1, 2, 3].map(async () => { for (let r; r = todo.shift();) { await one(...r); say(++done + '/' + rows.length); } }));
+    say('done ' + done);
+  } catch (e) { say('error ' + e.message); }
+})();
+</script>

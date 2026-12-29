@@ -1,0 +1,53 @@
+bench|벤치프레스|barbell-bench-press
+incline|인클라인 덤벨 프레스|incline-dumbbell-press
+floorpress|바닥 덤벨 프레스|dumbbell-floor-press
+crossover|케이블 크로스오버|cable-crossover
+pushup|푸시업|push-ups
+chestpress|체스트 프레스 머신|machine-chest-press
+pecdeck|펙 덱 플라이|butterfly
+dbfly|덤벨 플라이|dumbbell-flyes
+deadlift|데드리프트|barbell-deadlift
+row|바벨 로우|bent-over-barbell-row
+pullup|풀업|pullups
+chinup|친업|chin-up
+lat|랫 풀다운|lat-pulldown
+seatedrow|시티드 로우|seated-cable-row
+dbrow|덤벨 로우|one-arm-dumbbell-row
+tbarrow|티바 로우|t-bar-row
+facepull|페이스 풀|face-pull
+ohp|오버헤드 프레스|standing-military-press
+latraise|사이드 레터럴 레이즈|side-lateral-raise
+dbpress|덤벨 숄더 프레스|dumbbell-shoulder-press
+shoulderpressm|숄더 프레스 머신|machine-shoulder-press
+pushdown|트라이셉스 푸시다운|triceps-pushdown
+kickback|트라이셉스 킥백|tricep-dumbbell-kickback
+chairdip|의자 딥스|bench-dips
+dbcurl|덤벨 컬|dumbbell-curl
+hammercurl|해머 컬|hammer-curl
+cablecurl|케이블 컬|cable-curl
+squat|스쿼트|barbell-squat
+goblet|고블릿 스쿼트|goblet-squat
+bwsquat|맨몸 스쿼트|bodyweight-squat
+hacksquat|핵 스쿼트|hack-squat
+smithsquat|스미스 머신 스쿼트|smith-machine-squat
+sumosquat|덤벨 스모 스쿼트|plie-dumbbell-squat
+bulg|한 다리 스플릿 스쿼트|split-squat
+rdl|루마니안 데드리프트|romanian-deadlift
+dbrdl|덤벨 루마니안 데드리프트|stiff-legged-deadlift
+legpress|레그 프레스|leg-press
+legcurl|레그 컬|lying-leg-curl
+legext|레그 익스텐션|leg-extensions
+hipabd|힙 어브덕션 머신|thigh-abductor
+bridge|힙 브릿지|glute-bridge
+singlebridge|싱글 레그 브릿지|single-leg-glute-bridge
+donkeykick|덩키 킥|glute-kickback
+burpee|버피|burpee
+mclimber|마운틴 클라이머|mountain-climber
+plank|플랭크|plank
+sideplank|사이드 플랭크|side-plank
+deadbug|데드버그|dead-bug
+birddog|버드독|bird-dog
+superman|슈퍼맨|superman
+crunch|크런치|crunches
+legraise|레그 레이즈|lying-leg-raise
+russiantwist|러시안 트위스트|russian-twist
