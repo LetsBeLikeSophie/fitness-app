@@ -197,8 +197,9 @@ class _MealCard extends StatelessWidget {
     return AppCard(
       child: Column(children: [
         Row(children: [
-          IconBadge.meal(meal.title),
-          const SizedBox(width: AppSpace.sPlus),
+          // 음식이 한눈에 많이 보여야 하는 카드라 줄 높이를 늘리지 않는 작은 아이콘
+          Icon(mealIcon(meal.title), size: scaledIcon(context, 20, max: 32), color: AppColors.primary),
+          const SizedBox(width: AppSpace.xsPlus),
           Expanded(child: Text(meal.title, style: AppText.bodyStrong)),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${meal.kcal} kcal', style: AppText.bodyStrongAccent),

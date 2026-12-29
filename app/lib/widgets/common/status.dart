@@ -31,19 +31,21 @@ class ExerciseThumb extends StatelessWidget {
   }
 }
 
+/// 끼니 이름에 맞는 아이콘. 홈 식단 줄과 식단 탭 카드가 같이 쓴다
+IconData mealIcon(String slot) => switch (slot) {
+      '아침' => Icons.wb_twilight,
+      '점심' => Icons.wb_sunny_outlined,
+      '간식' => Icons.cookie_outlined,
+      '저녁' => Icons.nightlight_outlined,
+      _ => Icons.restaurant_outlined,
+    };
+
 /// 줄 앞에 두는 동그란 아이콘 (끼니, 배지). 글씨 크기를 따라 커진다
 class IconBadge extends StatelessWidget {
   const IconBadge(this.icon, {super.key, this.background = AppColors.primarySoft, this.color = AppColors.primaryDark});
 
-  /// 끼니 이름에 맞는 아이콘. 홈 식단 줄과 식단 탭 카드가 같이 쓴다
   IconBadge.meal(String slot, {super.key})
-      : icon = switch (slot) {
-          '아침' => Icons.wb_twilight,
-          '점심' => Icons.wb_sunny_outlined,
-          '간식' => Icons.cookie_outlined,
-          '저녁' => Icons.nightlight_outlined,
-          _ => Icons.restaurant_outlined,
-        },
+      : icon = mealIcon(slot),
         background = AppColors.primarySoft,
         color = AppColors.primaryDark;
 
