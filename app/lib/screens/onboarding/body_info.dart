@@ -65,9 +65,9 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
       // 인바디 결과지에 따라 kg이나 %로 적는다 (결정 d1029-bodyfat-unit)
       if (!demo.bodyFatUnknown) ...[
         Seg(options: const ['kg', '%'], value: demo.bodyFatUnit, onChanged: (v) => demo.update(() => demo.bodyFatUnit = v)),
-        // 테두리 위에 놓인 칸 이름이 큰 글씨에서 위 버튼에 닿지 않게. 성별 아래도 같다 (디자인 리뷰 12/27 #5)
-        const SizedBox(height: AppSpace.sPlus),
       ],
+      // 테두리 위에 놓인 칸 이름이 위 버튼이나 설명에 닿지 않게. 성별 아래도 같다 (디자인 리뷰 12/27 #5)
+      const SizedBox(height: AppSpace.sPlus),
       _OptionalField(
         label: demo.bodyFatUnit == '%' ? '체지방률 (%, 선택)' : '체지방량 (kg, 선택)',
         hint: demo.bodyFatUnit == '%' ? '예: 25' : '예: 15',
