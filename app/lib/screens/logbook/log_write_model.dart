@@ -93,6 +93,9 @@ class LogRow {
   /// 메모에서 정리한 종목은 접어서 짧게 보여 주고, 고칠 때만 펼친다
   bool folded = false;
 
+  /// 설명을 AI가 썼고 아직 선생님이 고치지 않았는지. 보내기 전에 다 읽을 수 있게 펼쳐 보인다
+  bool aiWritten = false;
+
   /// 앱이 짐작한 데가 있어 확인이 필요한지
   bool unsure = false;
 
@@ -146,6 +149,7 @@ class LogRow {
     ..desc = desc
     ..folded = folded
     ..unsure = unsure
+    ..aiWritten = aiWritten
     ..videos.addAll(videos);
 
   /// 바뀌었는지 비교할 값
@@ -191,6 +195,30 @@ class LogRow {
       if (sets == null || sets < 1) return l.sets.trim().isEmpty ? '세트를 적어 주세요' : '세트는 1 이상으로 적어 주세요';
     }
     return null;
+  }
+
+  /// 늘어난 기록 줄에 '(최고)'를 붙인다. 이미 붙어 있던 것은 떼고 다시 본다
+  void markBest(LogSet? best) {
+    for (final l in lines) {
+      l.note = l.note.replaceAll('최고', '').replaceAll(RegExp(r'\s+'), ' ').trim();
+    }
+    if (best == null) return;
+    for (final l in lines) {
+      final s = l.toLogSet(isHold);
+      if (s.kg == best.kg && s.bar == best.bar && s.reps == best.reps && !l.note.contains('보조')) {
+        l.note = '${l.note} 최고'.trim();
+        return;
+      }
+    }
+  }
+
+  /// AI가 쓰기 전 설명과 표시로 되돌린다
+  void restoreText(LogRow old) {
+    desc = old.desc;
+    aiWritten = old.aiWritten;
+    for (final (i, l) in lines.indexed) {
+      if (i < old.lines.length) l.note = old.lines[i].note;
+    }
   }
 
   LogItem toItem() => LogItem.of(name, [for (final l in lines) l.toLogSet(isHold)], linked: linked, desc: desc.trim());

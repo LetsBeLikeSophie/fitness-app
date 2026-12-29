@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import '../../config.dart';
 import '../../data/exercise_match.dart';
 import '../../data/mock_data.dart';
+import '../../logic/log_ai.dart';
 import '../../logic/log_memo.dart';
+import '../../logic/pt_records.dart';
+import '../../services/pt_writer_service.dart';
 import '../../state/demo_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
@@ -177,7 +180,8 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     setState(() {
       rows
         ..clear()
-        ..addAll(logs.first.items.map(LogRow.fromItem));
+        // '최고'는 그날의 표시라 가져오지 않는다
+        ..addAll([for (final x in logs.first.items) LogRow.fromItem(x)..markBest(null)]);
       // 종목이 메모에서 온 것처럼 보이지 않게 정리 결과는 닫는다. 적은 메모는 남는다 (디자인 리뷰 12/29 #1)
       memoRead = null;
     });
@@ -264,12 +268,12 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
   }
 
   /// 메모를 종목으로 정리한다. 붙여 둔 영상은 이름이 같은 종목에 그대로 둔다
-  void _readMemo() {
+  bool _readMemo() {
     FocusManager.instance.primaryFocus?.unfocus();
     final read = parseLogMemo(memo);
     if (read.items.isEmpty) {
       toast(context, memo.trim().isEmpty ? '오늘 한 운동을 적어 주세요' : '운동을 찾지 못했어요. 예시처럼 적어 주세요');
-      return;
+      return false;
     }
     final before = [...rows];
     final (readBefore, textBefore) = (memoRead, memoReadText);
@@ -307,6 +311,70 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
                 });
               }
             : null);
+    return true;
+  }
+
+  /// AI가 쓰는 중인지. 그동안 보내기·복사를 막는다
+  bool writing = false;
+
+  /// 메모를 정리하고 바로 설명까지 쓴다
+  Future<void> _writeFromMemo() async {
+    if (_readMemo()) await _writeWithAi();
+  }
+
+  /// 비어 있는 종목 설명을 AI가 쓴다. 보내는 것은 늘 선생님이 누른다 (결정 d1118-ai1, 사용자 요청 2026-12-29)
+  Future<void> _writeWithAi() async {
+    if (writing || !await _checkMemo('쓰기') || !mounted || !_check()) return;
+    var targets = [for (final r in rows) if (r.desc.trim().isEmpty) r];
+    if (targets.isEmpty) {
+      final ok = await confirmDialog(context,
+          title: '설명을 모두 새로 쓸까요?', body: '지금 적힌 자세 설명이 AI가 쓴 글로 바뀌어요.', keepLabel: '그대로 두기', okLabel: '새로 쓰기');
+      if (!ok || !mounted) return;
+      targets = [...rows];
+    }
+    // 고치는 중인 일지는 지난 기록에서 빼야 자기 자신과 견주지 않는다
+    final past = [for (final log in demo.logsOf(member!)) if (!identical(log, editing)) log];
+    final (writer, items) = (member, _items);
+    final request = logAiRequest(items, past, member!);
+    final picked = [for (final r in targets) rows.indexOf(r)];
+    final records = {for (final i in picked) rows[i]: checkRecord(items[i], past)};
+    final asked = {for (final r in targets) r: r.fingerprint};
+    setState(() => writing = true);
+    final Map<int, String> descs;
+    try {
+      descs = await writeLogDescs([for (final i in picked) request[i]]);
+    } on PtWriterException catch (e) {
+      if (mounted) toast(context, e.message);
+      return;
+    } finally {
+      if (mounted) setState(() => writing = false);
+    }
+    // 기다리는 동안 회원을 바꿨으면 앞 회원의 기록으로 쓴 글을 넣지 않는다
+    if (!mounted || member != writer) return;
+    final before = <LogRow, LogRow>{};
+    setState(() {
+      for (final (n, r) in targets.indexed) {
+        final desc = descs[n]?.trim() ?? '';
+        // 기다리는 동안 빼거나 고친 종목에는 옛 기록으로 쓴 글을 넣지 않는다
+        if (desc.isEmpty || !rows.contains(r) || r.fingerprint != asked[r]) continue;
+        before[r] = r.copy();
+        r
+          ..desc = desc
+          ..aiWritten = true
+          ..folded = true
+          ..markBest(records[r]?.improved);
+      }
+    });
+    if (before.isEmpty) {
+      toast(context, 'AI가 글을 쓰지 못했어요. 다시 눌러 주세요');
+      return;
+    }
+    final left = targets.length - before.length;
+    toast(context, left == 0 ? '${before.length}종목 설명을 썼어요. 읽어 보고 보내 주세요' : '${before.length}종목만 썼어요. 나머지 $left종목은 다시 눌러 주세요',
+        actionLabel: '되돌리기', onAction: () {
+      if (!mounted) return;
+      setState(() => before.forEach((r, old) => r.restoreText(old)));
+    });
   }
 
   Future<void> _save() async {
@@ -494,6 +562,8 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
             onChanged: (v) => setState(() => memo = v),
             onRead: _readMemo,
             onReopen: () => setState(() => memoOpen = true),
+            onWrite: _writeFromMemo,
+            writing: writing,
           ),
         ),
       // 영상은 종목 칸에서 올리니 동의 안내를 첫 종목 위에 둔다. 문구는 그대로 (디자인 리뷰 11/07 #5)
@@ -521,6 +591,10 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
             onRemoveVideo: (j) => _removeVideo(rows[i], j),
           ),
       AppButton('+ 종목 추가', kind: ButtonKind.soft, top: 0, onPressed: () => setState(() => rows.add(LogRow()))),
+      // 메모를 정리한 뒤나 손으로 고른 종목에도 설명을 쓸 수 있게
+      if (rows.any((r) => r.hasInput) && (editing != null || memoRead == null || !memoOpen))
+        AppButton(writing ? 'AI가 쓰고 있어요' : 'AI로 자세 설명 쓰기',
+            kind: ButtonKind.soft, top: AppSpace.s, onPressed: writing ? null : _writeWithAi),
       const SizedBox(height: AppSpace.m),
       TextFormField(
         key: ValueKey('comment-$formVersion'),
@@ -552,8 +626,8 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       // 알림을 꺼 두면 '보낸다'로 읽히지 않게 스위치에 따라 문구를 바꾼다 (디자인 리뷰 11/10 #2)
       AppButton(
           editing == null ? '$member 회원님께 보내기' : (notifyAgain ? '고치고 $member 회원님께 다시 알리기' : '고친 내용 저장'),
-          onPressed: _save),
-      AppButton('카톡용으로 복사', kind: ButtonKind.soft, top: AppSpace.s, onPressed: _copyForKakao),
+          onPressed: writing ? null : _save),
+      AppButton('카톡용으로 복사', kind: ButtonKind.soft, top: AppSpace.s, onPressed: writing ? null : _copyForKakao),
       if (editing == null) AppButton('임시 저장', kind: ButtonKind.soft, top: AppSpace.s, onPressed: _saveDraft),
       if (editing == null && hasOwnDraft)
         Center(

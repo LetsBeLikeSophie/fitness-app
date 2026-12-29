@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/mock_data.dart';
+import '../../logic/log_ai.dart';
 import '../../routes.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
@@ -111,7 +112,10 @@ class LogRowCard extends StatelessWidget {
           maxLines: null,
           keyboardType: TextInputType.multiline,
           decoration: const InputDecoration(labelText: '자세 설명', hintText: '안 적어도 괜찮아요', floatingLabelBehavior: FloatingLabelBehavior.always),
-          onChanged: (v) => _set(() => r.desc = v),
+          onChanged: (v) => _set(() {
+            r.desc = v;
+            r.aiWritten = false;
+          }),
         ),
         for (var j = 0; j < r.videos.length; j++)
           LineRow(
@@ -213,13 +217,20 @@ class LogRowCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               WordText('$number. ${r.name}', style: AppText.bodyStrong),
               for (final line in doseLines([for (final l in r.lines) l.toLogSet(r.isHold)])) WordText(line),
-              if (r.desc.trim().isNotEmpty) Muted(r.desc.replaceAll(RegExp(r'\s+'), ' '), top: AppSpace.xs, bottom: 0, maxLines: 2),
+              if (!r.aiWritten && r.desc.trim().isNotEmpty)
+                Muted(r.desc.replaceAll(RegExp(r'\s+'), ' '), top: AppSpace.xs, bottom: 0, maxLines: 2),
               if (r.unsure) const Muted('묶은 종목의 세트를 짐작해서 나눴어요. 맞는지 봐 주세요', top: AppSpace.xs, bottom: 0),
               if (r.videos.isNotEmpty) Muted('영상 ${r.videos.length}개', top: AppSpace.xs, bottom: 0),
             ]),
           ),
           TextButton(onPressed: () => _set(() => r.folded = false), child: const Text('고치기')),
         ]),
+        // 회원에게 가는 글이라 보내기 전에 다 읽을 수 있게 줄이지 않고, 길어서 카드 폭을 다 쓴다
+        if (r.aiWritten) ...[
+          const SizedBox(height: AppSpace.s),
+          WordText(r.desc),
+          Muted(['AI가 쓴 설명이에요. 읽어 보고 보내 주세요', ...descProblems(r.desc)].join(' · '), top: AppSpace.xs, bottom: 0),
+        ],
       ]),
     );
   }

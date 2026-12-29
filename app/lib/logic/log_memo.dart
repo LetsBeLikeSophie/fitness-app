@@ -160,7 +160,7 @@ List<String> _titleParts(String line) => line
 
 /// '벤치프레스-숏바' → '벤치프레스 (숏바)'
 String _cleanName(String s) {
-  final t = s.replaceAll(RegExp(r'[\s:\-,/]+$'), '').trim();
+  final t = s.replaceAll(RegExp(r'[\s:\-,/]+$'), '').replaceAll('어시시트', '어시스트').trim();
   final m = RegExp(r'^([^(\-]{2,}?)\s*-\s*([^()\-]+)$').firstMatch(t);
   return m == null ? t : '${m[1]} (${m[2]!.trim()})';
 }
