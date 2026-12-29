@@ -5,6 +5,7 @@ import 'package:fitness_app/routes.dart';
 import 'package:fitness_app/screens/logbook/log_write_model.dart';
 import 'package:fitness_app/services/auth_service.dart';
 import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/widgets/common.dart';
 import 'package:fitness_app/widgets/streak_week.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,6 +111,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(findTextContaining('없으면 →'), findsWidgets);
     expect(findText('대체 음식 접기'), findsOneWidget);
+  });
+
+  testWidgets('홈에서 끼니 동그라미를 한 번 누르면 바로 기록된다', (tester) async {
+    await login(tester, 'a');
+    final meal = demo.todayMeals.first;
+    final check = find.byTooltip('${meal.title} 먹었어요');
+    await tester.scrollUntilVisible(check, 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(check);
+    await tester.pumpAndSettle();
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+    expect(demo.eatenAmount(meal.title), '다 먹음');
+    expect(demo.todayEatenKcal, meal.kcal);
+    expect(findText('양 고치기'), findsOneWidget);
+  });
+
+  testWidgets('식단 탭을 옆으로 밀면 다음 날 식단이 보인다', (tester) async {
+    await login(tester, 'a');
+    demo.update(() => demo.tab = 1);
+    await tester.pumpAndSettle();
+    final next = demo.mealsOn((demo.todayIndex + 1) % 7).first.foods.first.name;
+    if (demo.todayIndex == 6) return;
+    await tester.fling(find.byType(DaySwipe).first, const Offset(-250, 0), 1200);
+    await tester.pumpAndSettle();
+    expect(findText(next), findsWidgets);
+  });
+
+  testWidgets('로그인 창을 닫으면 보던 화면이 그대로다', (tester) async {
+    await login(tester, 'a');
+    demo.switchRole('guest');
+    await tester.pumpAndSettle();
+    demoNavigatorKey.currentState!.pushNamed(Routes.login);
+    await tester.pumpAndSettle();
+    expect(find.byType(CloseButton), findsOneWidget);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(CloseButton), findsNothing);
+    expect(findText('로그인 없이 둘러보는 중'), findsOneWidget);
   });
 
   test('임시 저장한 일지와 보낸 일지는 앱을 다시 열어도 남는다', () async {

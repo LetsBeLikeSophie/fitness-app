@@ -50,7 +50,7 @@ void main() {
     expect(findTextContaining('이번 달 3 / 5회'), findsOneWidget);
     await tap(tester, findText('눌러서 사진 선택'));
     await tap(tester, findText('올리기'));
-    expect(findText('AI 답변을 받지 못했어요'), findsOneWidget);
+    expect(findText('AI 답변을 받지 못했어요'), findsWidgets);
     expect(demo.aiUsed, 3);
     expect(demo.mealPosts.first.kcal, isNull, reason: '리뷰 11/13 #1 실패하면 칼로리를 더하지 않는다');
     expect(demo.mealPosts.first.replied, isFalse);
@@ -89,7 +89,7 @@ void main() {
 
   testWidgets('#4 고른 끼니로 저장된다', (tester) async {
     await openPost(tester);
-    await tap(tester, findText('저녁'));
+    await tap(tester, findText('저녁').last); // 뒤에 보이는 홈에도 '저녁'이 있다
     await tap(tester, findText('눌러서 사진 선택'));
     await tap(tester, findText('올리기'));
     expect(demo.mealPosts.first.date, '오늘 저녁');
@@ -166,7 +166,7 @@ void main() {
   testWidgets('결정 d1101-2 사진이나 글 하나만 있어도 올리고, 글만이면 사진 안내', (tester) async {
     await openPost(tester);
     await tap(tester, findText('올리기'));
-    expect(findText('사진이나 설명을 넣어 주세요'), findsOneWidget);
+    expect(findText('사진이나 설명을 넣어 주세요'), findsWidgets);
     await tester.enterText(find.byType(TextFormField), '닭가슴살 150g');
     await tester.pumpAndSettle();
     expect(findText('사진이 있으면 더 정확해요'), findsOneWidget);

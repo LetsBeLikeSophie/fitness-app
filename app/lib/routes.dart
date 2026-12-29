@@ -52,6 +52,7 @@ class Routes {
     ptCode: .7,
     subscribe: .85,
     exerciseDetail: .92,
+    exercisePick: .94,
   };
 
   /// 처음 입력할 때는 단계 화면, 내 정보에서 하나만 고칠 때(arguments: 'edit')는 창

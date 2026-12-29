@@ -111,7 +111,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       keepLabel: '계속 고르기',
       okLabel: '버리고 나가기',
       child: Scaffold(
-      appBar: AppBar(title: const Text('운동 추가하기')),
+      appBar: pageBar(context, '운동 추가하기'),
       body: TabBody(top: AppSpace.s, children: [
         const FieldLabel('운동 고르기'),
         PageTabs(options: const [_fitTab, _favoriteTab, _allTab], value: tab, onChanged: (v) => setState(() => tab = v)),
