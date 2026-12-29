@@ -82,9 +82,10 @@ class HomeTab extends StatelessWidget {
             name: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.local_fire_department, size: scaledIcon(context, 20, max: 32), color: AppColors.streakFire),
               const SizedBox(width: AppSpace.xsPlus),
-              Text('연속 ${demo.streak}일째', style: AppText.bodyStrong),
+              // 기록이 없는데 '연속 0일째'라고 하지 않는다
+              Text(demo.streak == 0 ? '오늘부터 시작해요' : '연속 ${demo.streak}일째', style: AppText.bodyStrong),
             ]),
-            note: demo.restMode ? '쉬기 모드 중' : (demo.recordedToday ? '오늘 기록 완료!' : '오늘 하나만 기록하면 ${demo.streak + 1}일'),
+            note: demo.restMode ? '쉬기 모드 중' : (demo.recordedToday ? '오늘 기록 완료!' : '오늘 기록하면 ${demo.streak + 1}일'),
           ),
           StreakWeek(),
         ]),
@@ -185,7 +186,7 @@ class HomeTab extends StatelessWidget {
   Widget _guestHome(BuildContext context, int target, WorkoutDay today) {
     return TabBody(children: [
       H1(demo.greeting),
-      const GuestBanner('로그인하면 내 몸에 맞춘 식단·운동 루틴을 AI가 만들고, 연속 기록도 쌓을 수 있어요.'),
+      const GuestBanner('로그인하면 내 몸에 맞게 만들어 드려요.'),
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('내 칼로리', style: AppText.bodyStrong),
@@ -197,7 +198,7 @@ class HomeTab extends StatelessWidget {
             Muted('${demo.goal} 목표 칼로리', bottom: AppSpace.xxs),
             BigNumber('${formatNumber(target)} kcal'),
           ] else
-            const Muted('몸 정보를 입력하면 하루 소비 칼로리와 목표 칼로리를 계산해 드려요.', bottom: 0),
+            const Muted('하루에 얼마나 먹으면 될지 알려 드려요.', bottom: 0),
           AppButton(demo.calorieCalculated ? '다시 계산하기' : '내 칼로리 계산하기',
               kind: demo.calorieCalculated ? ButtonKind.soft : ButtonKind.primary,
               onPressed: () => Navigator.pushNamed(context, Routes.body)),
@@ -205,7 +206,6 @@ class HomeTab extends StatelessWidget {
         ]),
       ),
       const H2('예시 식단', icon: Icons.restaurant_outlined),
-      const Muted('로그인하면 내 목표 칼로리에 맞춰 새로 만들어요.'),
       _TodayMealRows(),
       const H2('예시 운동', icon: Icons.fitness_center),
       _TodayWorkoutCard(today),
@@ -230,8 +230,8 @@ class _TodayMealRows extends StatelessWidget {
             left: Row(children: [
               IconBadge.meal(m.title),
               const SizedBox(width: AppSpace.sPlus),
-              // 음식 이름과 양 사이에서는 줄이 바뀌지 않게 붙여 쓴다
-              Expanded(child: TitleNote(m.title, m.foods.map((f) => '${f.name}\u00A0${f.grams}g').join(' · '), strong: true)),
+              // 홈에서는 무엇을 먹는지만. 양은 누르면 열리는 식단 탭에 있다
+              Expanded(child: TitleNote(m.title, m.foods.map((f) => f.name).join(' · '), strong: true)),
             ]),
             right: Text('${m.kcal} kcal', style: AppText.bodyStrong),
           ),
@@ -251,7 +251,7 @@ class _TodayWorkoutCard extends StatelessWidget {
           Text(today.title, style: AppText.bodyStrong),
           // 쉬는 날은 '0종목'이 아니라 쉬는 날 안내, '외'는 3개 이상일 때만 (리뷰 10/30 #4)
           if (today.isRest || today.items.isEmpty)
-            const Muted('오늘은 쉬는 날이에요 · 가벼운 걷기 30분 추천', bottom: 0)
+            const Muted('가벼운 걷기 30분 추천', bottom: 0)
           else ...[
             Muted(
                 '${today.items.length}종목 · ${today.items.take(2).map((e) => e.name).join(', ')}${today.items.length > 2 ? ' 외' : ''}',

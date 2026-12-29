@@ -205,7 +205,6 @@ class _GuestProfile extends StatelessWidget {
   Widget build(BuildContext context) {
     return TabBody(children: [
       const H1('내 정보'),
-      const Muted('로그인 없이 둘러보는 중'),
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('로그인하면 이런 걸 쓸 수 있어요', style: AppText.bodyStrong),
@@ -216,7 +215,7 @@ class _GuestProfile extends StatelessWidget {
         ]),
       ),
       _ConditionRows(),
-      const Muted('둘러보며 입력한 정보는 이 기기에만 저장돼요.', top: AppSpace.s, bottom: 0),
+      const Muted('입력한 정보는 이 기기에만 저장돼요.', top: AppSpace.s, bottom: 0),
       HelpRows(),
     ]);
   }

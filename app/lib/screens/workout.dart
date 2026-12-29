@@ -119,7 +119,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
       PlanOutdatedBanner(onRegenerate: () => openPlanMaker(context)),
       PlanPeriodBanner(onRegenerate: () => openPlanMaker(context), strong: !showStart),
       if (demo.isGuest)
-        const GuestBanner('로그인하면 내 운동 장소·장비·시간에 맞춘 루틴을 AI가 만들어요. 체크는 해 볼 수 있지만 저장되지 않아요.'),
+        const GuestBanner('체크해 볼 수 있지만 저장되지 않아요.'),
       Muted(demo.conditionText),
       // 요일이 다음 주에 바뀌는 까닭을 알린다 (결정 d1205-1)
       if (demo.inFirstWeek)
@@ -149,7 +149,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
       if (demo.beforeStart(weekday))
         AppCard(child: WordText('시작하기 전이에요. 첫 운동일은 ${dayLabels[demo.planStartedOn!.weekday - 1]}요일이에요.'))
       else if (day.isRest)
-        const AppCard(child: WordText('쉬는 날이에요. 쉬는 날도 기록으로 인정돼요. 가벼운 걷기 30분을 추천해요.'))
+        const AppCard(child: WordText('가벼운 걷기 30분을 추천해요.'))
       else
         for (var i = 0; i < day.items.length; i++)
           _ExerciseRow(

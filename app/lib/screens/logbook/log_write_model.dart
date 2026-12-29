@@ -8,15 +8,21 @@ import '../../logic/log_memo.dart';
 
 /// 회원에게 아직 보내지 않은 일지 (결정 d1102-2). 서버에 저장하기 전까지 이 기기에만 둔다 (demo.save)
 class LogDraft {
-  const LogDraft(this.date, this.rows, this.stamp, this.comment, {this.memo = ''});
+  const LogDraft(this.date, this.rows, this.stamp, this.comment, {this.memo = '', this.memoRead, this.memoReadText = ''});
   final DateTime date;
   final List<LogRow> rows;
   final String stamp;
   final String comment;
   final String memo;
 
+  /// 메모를 정리한 결과. 다시 열어도 다른 회원 이름·모르는 줄 안내가 남게 (리뷰 12/29 #1)
+  final MemoResult? memoRead;
+  final String memoReadText;
+
   Map<String, Object?> toJson() => {
         'date': date.toIso8601String(), 'stamp': stamp, 'comment': comment, 'memo': memo,
+        'memoReadText': memoReadText,
+        'memoRead': memoRead == null ? null : {'member': memoRead!.member, 'unknown': memoRead!.unknown},
         'rows': [for (final r in rows) r.toJson()],
       };
 
@@ -25,7 +31,16 @@ class LogDraft {
       [for (final r in j['rows'] as List) LogRow.fromJson(r as Map<String, dynamic>)],
       j['stamp'] as String,
       j['comment'] as String,
-      memo: j['memo'] as String);
+      memo: j['memo'] as String,
+      memoReadText: j['memoReadText'] as String? ?? '',
+      memoRead: _memoReadFrom(j['memoRead'] as Map<String, dynamic>?));
+
+  /// 다시 열었을 때 쓰는 것(적힌 회원 이름, 모르는 줄)만 되살린다. 종목은 이미 [rows]에 들어 있다
+  static MemoResult? _memoReadFrom(Map<String, dynamic>? j) => j == null
+      ? null
+      : (MemoResult()
+        ..member = j['member'] as String?
+        ..unknown.addAll([for (final u in j['unknown'] as List) u as String]));
 }
 
 final Map<String, LogDraft> logDrafts = {};
@@ -52,6 +67,9 @@ class LogLine {
   LogLine copy() => LogLine(kg: kg, reps: reps, sets: sets, bar: bar, perSide: perSide, note: note);
   String get fingerprint => [kg, reps, sets, bar, perSide, note].join(',');
 
+  /// 무게 없이 '한쪽'이면 한 팔·한 다리씩이라는 말이라, 메모처럼 덧붙인 말로 보낸다 (리뷰 12/29 #5)
+  bool get _sideNote => perSide && !bar && kg.trim().isEmpty;
+
   LogSet toLogSet(bool seconds) => LogSet(
         kg: bar ? '' : kg.trim(),
         reps: int.tryParse(reps.trim()) ?? 0,
@@ -59,7 +77,7 @@ class LogLine {
         seconds: seconds,
         bar: bar,
         perSide: perSide && !bar && kg.trim().isNotEmpty,
-        note: note,
+        note: [if (_sideNote) '한쪽', if (note.isNotEmpty) note].join(' '),
       );
 
   LogLine.from(LogSet s)
@@ -67,8 +85,11 @@ class LogLine {
         reps = s.reps == 0 ? '' : '${s.reps}',
         sets = '${s.sets}',
         bar = s.bar,
-        perSide = s.perSide,
-        note = s.note;
+        // 덧붙인 말 '한쪽'은 [한쪽] 칩으로 되돌려 같은 칩이 두 개 보이지 않게
+        perSide = s.perSide || _hasSideNote(s),
+        note = _hasSideNote(s) ? s.note.substring(2).trim() : s.note;
+
+  static bool _hasSideNote(LogSet s) => s.kg.isEmpty && !s.bar && (s.note == '한쪽' || s.note.startsWith('한쪽 '));
 }
 
 /// 일지의 종목 한 줄 (결정 dd1101-logwrite: '+ 종목 추가'로 줄을 늘린다)
@@ -100,6 +121,9 @@ class LogRow {
 
   /// 메모에서 정리한 종목은 접어서 짧게 보여 주고, 고칠 때만 펼친다
   bool folded = false;
+
+  /// 설명을 AI가 썼고 아직 선생님이 고치지 않았는지. 보내기 전에 다 읽을 수 있게 펼쳐 보인다
+  bool aiWritten = false;
 
   /// 앱이 짐작한 데가 있어 확인이 필요한지
   bool unsure = false;
@@ -144,7 +168,7 @@ class LogRow {
 
   Map<String, Object?> toJson() => {
         'exercise': exercise, 'custom': custom, 'customName': customName, 'seconds': seconds, 'linked': linked,
-        'desc': desc, 'folded': folded, 'unsure': unsure, 'videos': videos, 'lines': [for (final l in lines) l.toJson()],
+        'desc': desc, 'folded': folded, 'unsure': unsure, 'aiWritten': aiWritten, 'videos': videos, 'lines': [for (final l in lines) l.toJson()],
       };
 
   factory LogRow.fromJson(Map<String, dynamic> j) => LogRow()
@@ -158,6 +182,7 @@ class LogRow {
     ..desc = j['desc'] as String
     ..folded = j['folded'] == true
     ..unsure = j['unsure'] == true
+    ..aiWritten = j['aiWritten'] == true
     ..videos.addAll([for (final v in j['videos'] as List) v as String]);
 
   /// 임시 저장과 화면이 같은 줄을 쓰지 않게 복사한다 (리뷰 11/07 #4)
@@ -172,6 +197,7 @@ class LogRow {
     ..desc = desc
     ..folded = folded
     ..unsure = unsure
+    ..aiWritten = aiWritten
     ..videos.addAll(videos);
 
   /// 바뀌었는지 비교할 값
@@ -217,6 +243,30 @@ class LogRow {
       if (sets == null || sets < 1) return l.sets.trim().isEmpty ? '세트를 적어 주세요' : '세트는 1 이상으로 적어 주세요';
     }
     return null;
+  }
+
+  /// 늘어난 기록 줄에 '(최고)'를 붙인다. 이미 붙어 있던 것은 떼고 다시 본다
+  void markBest(LogSet? best) {
+    for (final l in lines) {
+      l.note = l.note.replaceAll('최고', '').replaceAll(RegExp(r'\s+'), ' ').trim();
+    }
+    if (best == null) return;
+    for (final l in lines) {
+      final s = l.toLogSet(isHold);
+      if (s.kg == best.kg && s.bar == best.bar && s.reps == best.reps && !l.note.contains('보조')) {
+        l.note = '${l.note} 최고'.trim();
+        return;
+      }
+    }
+  }
+
+  /// AI가 쓰기 전 설명과 표시로 되돌린다
+  void restoreText(LogRow old) {
+    desc = old.desc;
+    aiWritten = old.aiWritten;
+    for (final (i, l) in lines.indexed) {
+      if (i < old.lines.length) l.note = old.lines[i].note;
+    }
   }
 
   LogItem toItem() => LogItem.of(name, [for (final l in lines) l.toLogSet(isHold)], linked: linked, desc: desc.trim());

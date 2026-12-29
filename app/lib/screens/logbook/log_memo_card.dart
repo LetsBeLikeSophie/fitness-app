@@ -14,6 +14,8 @@ class LogMemoCard extends StatelessWidget {
     required this.onChanged,
     required this.onRead,
     required this.onReopen,
+    required this.onWrite,
+    required this.writing,
   });
   final String memo;
 
@@ -25,6 +27,10 @@ class LogMemoCard extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback onRead;
   final VoidCallback onReopen;
+
+  /// 종목으로 정리하고 AI가 설명까지 쓴다
+  final VoidCallback onWrite;
+  final bool writing;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +54,7 @@ class LogMemoCard extends StatelessWidget {
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const WordText('메모처럼 적기', style: AppText.bodyStrong),
-        const Muted('카톡에 적던 대로 쓰거나 붙여 넣으면 종목과 세트로 나눠 드려요.'),
+        const Muted('카톡에 적던 대로 쓰거나 붙여 넣으세요. AI가 종목마다 설명을 써서 일지로 만들어요.'),
         TextFormField(
           initialValue: memo,
           minLines: 4,
@@ -62,7 +68,9 @@ class LogMemoCard extends StatelessWidget {
               alignLabelWithHint: true),
           onChanged: onChanged,
         ),
-        AppButton('종목으로 정리하기', kind: ButtonKind.soft, top: AppSpace.s, onPressed: onRead),
+        AppButton(writing ? 'AI가 쓰고 있어요' : 'AI로 일지 쓰기', top: AppSpace.s, onPressed: writing ? null : onWrite),
+        // AI 없이 종목과 세트만 나눌 때
+        AppButton('종목으로 정리하기', kind: ButtonKind.soft, top: AppSpace.s, onPressed: writing ? null : onRead),
       ]),
     );
   }

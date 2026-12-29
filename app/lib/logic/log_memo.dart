@@ -43,8 +43,15 @@ class MemoResult {
 }
 
 final _number = RegExp(r'^(?:\(?\d{1,2}\s*[.)]\s*(?=\D)|[①-⑳]\s*|\d{1,2}\s+(?=[가-힣A-Za-z])(?!개|회|번|키로|킬로|kg|세트|셋|초|분|x|X))');
-final _doseWord = RegExp(r'^(?:\d|빈바|한쪽|양쪽|무게없이|맨몸|-?\s*보조)');
-final _doseInside = RegExp(r'(?<![(\d.])\d|\s(?:빈바|한쪽|양쪽|무게없이|맨몸)');
+
+/// 줄 앞에 붙인 '-', '•' 같은 기호
+final _bullet = RegExp(r'^[-–—•·∙▪◦‣▶*]+\s*');
+
+/// 앞 종목의 세트에 붙이는 말. '워밍업 10분'은 따로 한 운동이라 뺀다 (리뷰 12/29 #6)
+const _setLabel = r'(?:워밍업|웜업|본세트|메인세트|탑세트|드롭세트)(?=\s*(?:\d|빈바|한쪽|양쪽|무게없이|맨몸))(?!\s*\d+\s*분)';
+final _labelOnly = RegExp(r'^(?:워밍업|웜업|본세트|메인세트|탑세트|드롭세트)$');
+final _doseWord = RegExp(r'^(?:' + _setLabel + r'|\d|빈바|한쪽|양쪽|무게없이|맨몸|-?\s*보조)');
+final _doseInside = RegExp(r'(?<![(\d.])\d|\s' + _setLabel + r'|\s(?:빈바|한쪽|양쪽|무게없이|맨몸)');
 final _skip = RegExp(r'하셨던.*운동|고생\s*많|수고\s*많|^운동\s*일지|^수업\s*루틴|^개인\s*운동|(?:써|작성해|짜|해)\s*줘|^\d{1,2}월\s*\d{1,2}일');
 final _member = RegExp(r'^([가-힣A-Za-z]{2,10}?)\s*(?:회원)?\s*님(?:\s*\(.*\))?$');
 final _sentenceEnd = RegExp(r'[요다죠]\s*(?:[.!?~]|$)');
@@ -56,7 +63,7 @@ MemoResult parseLogMemo(String memo) {
   final lines = [
     for (final raw in memo.split('\n'))
       if (raw.trim().isNotEmpty)
-        raw.trim().replaceAll('，', ',').replaceAll(RegExp(r'빈\s+바(?![가-힣])'), '빈바').replaceAll(RegExp(r'무게\s+없이'), '무게없이'),
+        _tidyLabel(raw.trim().replaceFirst(_bullet, '')).replaceAll('，', ',').replaceAll(RegExp(r'빈\s+바(?![가-힣])'), '빈바').replaceAll(RegExp(r'무게\s+없이'), '무게없이'),
   ];
   // 지금 채우는 종목들. 슈퍼세트면 둘 이상
   var group = <MemoItem>[];
@@ -68,6 +75,11 @@ MemoResult parseLogMemo(String memo) {
     final prefix = _number.firstMatch(full);
     final line = prefix == null ? full : full.substring(prefix.end).trim();
     if (line.isEmpty) continue;
+    // '본세트'만 적은 줄은 바로 다음 세트 줄에 붙인다
+    if (prefix == null && group.isNotEmpty && _labelOnly.hasMatch(line) && n + 1 < lines.length && _doseWord.hasMatch(lines[n + 1])) {
+      lines[n + 1] = '$line ${lines[n + 1]}';
+      continue;
+    }
     if (prefix == null) {
       if (_skip.hasMatch(line)) continue;
       final who = _member.firstMatch(line);
@@ -116,6 +128,14 @@ MemoResult parseLogMemo(String memo) {
   return out;
 }
 
+/// '워밍업 세트:', '본 세트 -' → '워밍업 ', '본세트 '
+String _tidyLabel(String s) => s
+    .replaceAll(RegExp(r'(?<![가-힣])워밍\s*업(?:\s*세트)?(?![가-힣])'), '워밍업')
+    .replaceAll(RegExp(r'(?<![가-힣])웜\s*업(?:\s*세트)?(?![가-힣])'), '웜업')
+    .replaceAllMapped(RegExp(r'(?<![가-힣])(본|메인|탑|드롭)\s*세트(?![가-힣])'), (m) => '${m[1]}세트')
+    .replaceAllMapped(RegExp(r'(워밍업|웜업|본세트|메인세트|탑세트|드롭세트)\s*[:：\-]\s*'), (m) => '${m[1]} ')
+    .trim();
+
 bool _same(String a, String b) {
   if (a.replaceAll(' ', '') == b.replaceAll(' ', '')) return true;
   final x = matchExercise(a);
@@ -140,7 +160,7 @@ List<String> _titleParts(String line) => line
 
 /// '벤치프레스-숏바' → '벤치프레스 (숏바)'
 String _cleanName(String s) {
-  final t = s.replaceAll(RegExp(r'[\s:\-,]+$'), '').trim();
+  final t = s.replaceAll(RegExp(r'[\s:\-,/]+$'), '').replaceAll('어시시트', '어시스트').trim();
   final m = RegExp(r'^([^(\-]{2,}?)\s*-\s*([^()\-]+)$').firstMatch(t);
   return m == null ? t : '${m[1]} (${m[2]!.trim()})';
 }
@@ -192,6 +212,23 @@ List<MemoSet> parseDose(String text) {
   for (final chunk in text.split(RegExp(r'[,/]'))) {
     if (chunk.trim().isEmpty) continue;
     final s = _parseChunk(chunk);
+    if (out.isNotEmpty && !s.hasWeight) {
+      // '40kg / 10회 / 3세트'처럼 무게·횟수·세트를 나눠 적으면 한 세트 줄이다 (리뷰 12/29 #6)
+      if (s.reps == null && s.sets != null && s.note.isEmpty && out.last.sets == null) {
+        for (final x in out) {
+          x.sets ??= s.sets;
+        }
+        continue;
+      }
+      if (s.reps != null && out.last.hasWeight && out.last.reps == null) {
+        out.last
+          ..reps = s.reps
+          ..seconds = s.seconds
+          ..sets ??= s.sets
+          ..note = [out.last.note, s.note].where((x) => x.isNotEmpty).join(' ');
+        continue;
+      }
+    }
     // 뒤에 횟수만 적으면 앞과 같은 무게다
     if (out.isNotEmpty && !s.hasWeight) {
       s

@@ -319,7 +319,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       ),
       body: TabBody(top: AppSpace.xs, children: [
         // 끝까지 하고 나서야 저장 안 된다는 걸 알지 않게 처음부터 알린다 (리뷰 10/28 #6)
-        if (demo.isGuest) const GuestBanner('체크해 볼 수 있지만 저장되지 않아요. 로그인하면 기록이 쌓여요.'),
+        if (demo.isGuest) const GuestBanner('체크해 볼 수 있지만 저장되지 않아요.'),
         // 세트 칸이 위로 오게 그림을 작게 이름 옆에 (결정 dd1104-session-layout). 자세히는 '운동 방법'에서
         Row(children: [
           if (info != null) ...[

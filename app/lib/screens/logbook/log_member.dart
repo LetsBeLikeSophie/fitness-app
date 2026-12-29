@@ -104,16 +104,19 @@ class LogDetailScreen extends StatelessWidget {
   const LogDetailScreen({super.key});
 
   /// 종목 한 줄. 세트마다 다른 기록은 이름 아래에, 자세 설명은 그 밑에 다 보여 준다 (사용자 요청 2026-12-28)
-  List<Widget> _item(BuildContext context, LogItem item) {
+  Widget _item(BuildContext context, LogItem item) {
     final doses = doseLines(item.records);
-    // 여러 줄이거나 '12개, 12개, 10개'처럼 길면 이름 아래로
-    final below = doses.length > 1 || doses.first.length > 20;
-    return [
-      LineRow(
-        rightBelowOnLargeText: true,
-        showArrow: true,
-        onTap: () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: matchExercise(item.name)?.name ?? item.name),
-        left: Row(children: [
+    // 앱에 없는 종목은 볼 설명이 없어 누르는 표시를 붙이지 않는다 (디자인 리뷰 12/29 #5)
+    final known = matchExercise(item.name);
+    // 여러 줄이거나 '12개, 12개, 10개'처럼 길거나 설명이 있으면 이름 아래로
+    final below = doses.length > 1 || doses.first.length > 20 || item.desc.isNotEmpty ||
+        // 큰 글씨에서 어떤 줄은 그림 밑, 어떤 줄은 이름 밑이 되지 않게. LineRow와 같은 기준 (디자인 리뷰 12/29 #7)
+        MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    return LineRow(
+        showArrow: known != null,
+        onTap: known == null ? null : () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: known.name),
+        // 글이 길어도 그림은 이름 옆에
+        left: Row(crossAxisAlignment: doses.length > 1 || item.desc.isNotEmpty ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: [
           ExerciseThumb(item.name),
           const SizedBox(width: AppSpace.sPlus),
           Expanded(
@@ -121,14 +124,13 @@ class LogDetailScreen extends StatelessWidget {
               WordText(item.name),
               if (below)
                 for (final d in doses) Muted(d, bottom: 0),
+              // 다음 종목의 글로 보이지 않게 구분선 위, 이름과 같은 줄에 맞춘다 (디자인 리뷰 12/29 #3)
+              if (item.desc.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpace.xs), child: WordText(item.desc)),
             ]),
           ),
         ]),
         right: below ? null : Muted(item.dose, bottom: 0),
-      ),
-      if (item.desc.isNotEmpty)
-        Padding(padding: const EdgeInsets.symmetric(vertical: AppSpace.sPlus), child: WordText(item.desc)),
-    ];
+      );
   }
 
   @override
@@ -139,8 +141,18 @@ class LogDetailScreen extends StatelessWidget {
     String videoKey(int j) => '${log.date}-${log.title}-$j';
     return AppPage(title: '${log.date} · ${log.title}', children: [
       for (final (start, size) in groupsOf(log.items.length, (i) => log.items[i].linked)) ...[
-        if (size > 1) Muted(superSetLabel(size), top: AppSpace.sPlus, bottom: 0),
-        for (final item in log.items.sublist(start, start + size)) ..._item(context, item),
+        // 묶음이 어디서 끝나는지 보이게 카드 하나로 감싼다 (디자인 리뷰 12/29 #2)
+        if (size > 1) ...[
+          // 위 종목의 구분선에 붙지 않게
+          if (start > 0) const SizedBox(height: AppSpace.sPlus),
+          AppCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Muted(superSetLabel(size), bottom: 0),
+              for (final item in log.items.sublist(start, start + size)) _item(context, item),
+            ]),
+          ),
+        ] else
+          _item(context, log.items[start]),
       ],
       if (log.videos.isNotEmpty) ...[
         const H2('운동 영상'),

@@ -33,7 +33,7 @@ class RestModeSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SwitchRow(
         title: '쉬기 모드',
-        subtitle: '아프거나 다칠 때 켜 두세요. 연속 기록이 유지돼요 (최대 ${AppConfig.restModeMaxDays}일)',
+        subtitle: '아플 때 켜면 기록이 유지돼요 (최대 ${AppConfig.restModeMaxDays}일)',
         value: demo.restMode,
         onChanged: (v) {
           demo.setRestMode(v);

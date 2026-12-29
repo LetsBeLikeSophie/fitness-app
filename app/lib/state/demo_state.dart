@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config.dart';
 import '../data/food_calories.dart';
 import '../data/mock_data.dart';
+import '../data/mock_data.dart' as mock show dateOverride;
 import '../data/mock_stats.dart';
 import '../logic/format.dart';
 import '../logic/intensity.dart';
@@ -260,7 +261,7 @@ class DemoState extends ChangeNotifier {
   final Map<String, String> missions = {'김지아': '이번 주 운동 3회 + 단백질 챙기기'};
 
   /// 미션을 보낸 날. 몇 주 지난 미션이 '이번 주'로 보이지 않게 함께 보여 준다 (리뷰 11/30 #2)
-  final Map<String, DateTime> missionSentAt = {'김지아': demoTodayDate};
+  final Map<String, DateTime> missionSentAt = {'김지아': todayDate};
 
   /// '11/29 보냄'
   String? missionSentText(String member) => switch (missionSentAt[member]) {
@@ -476,12 +477,12 @@ class DemoState extends ChangeNotifier {
   List<WorkoutLog> logsOf(String member) => [
         ...?sentLogs[member],
         if (member == members.first) ...workoutLogs,
-      ]..sort((a, b) => logDateKey(b.date).compareTo(logDateKey(a.date)));
+      ]..sort((a, b) => logDateOf(b.date).compareTo(logDateOf(a.date)));
 
   /// 그 회원의 마지막 일지 날짜. 일지가 없으면 null
   String? lastLogOf(String member) {
     final dates = [?lastLogDates[member], for (final log in logsOf(member)) log.date]
-      ..sort((a, b) => logDateKey(b).compareTo(logDateKey(a)));
+      ..sort((a, b) => logDateOf(b).compareTo(logDateOf(a)));
     return dates.isEmpty ? null : dates.first;
   }
 
@@ -592,11 +593,9 @@ class DemoState extends ChangeNotifier {
   int get todayIndex => todayOverride ?? DateTime.now().weekday - 1;
 
   /// 오늘 날짜(시각 없이). 홈 최근 7일과 내 기록 요일·달력이 같이 쓴다 (리뷰 12/10 #1). 시험에서는 dateOverride로 고정
-  DateTime? dateOverride;
-  DateTime get today {
-    final n = dateOverride ?? DateTime.now();
-    return DateTime(n.year, n.month, n.day);
-  }
+  DateTime? get dateOverride => mock.dateOverride;
+  set dateOverride(DateTime? d) => mock.dateOverride = d;
+  DateTime get today => todayDate;
 
   /// 오늘 루틴
   WorkoutDay get todayWorkout => week[todayIndex];

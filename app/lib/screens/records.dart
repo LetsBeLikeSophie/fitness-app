@@ -31,7 +31,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
     if (!widget.asTab) return AppPage(title: '내 기록', children: children);
     return TabBody(children: [
       const H1('내 기록'),
-      if (demo.isGuest) const GuestBanner('예시 기록이에요. 로그인하면 내 식단·운동 기록이 여기에 쌓여요.'),
+      if (demo.isGuest) const GuestBanner('지금은 예시 기록이에요.'),
       ...children,
     ]);
   }
@@ -65,7 +65,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
       // 하루 빠지면 자동으로 쓰인다. 누를 버튼을 없앴다 (결정 d1103-1)
       LineRow(
         // 영어 '스트릭 프리즈' 대신 쉬운 이름 (리뷰 11/03 #5)
-        left: TitleNote('기록 지키기권', '하루 빠지면 자동으로 쓰여서 연속 기록을 지켜 줘요 · 이번 달 ${demo.freezesLeft}회 남음'),
+        left: TitleNote('기록 지키기권', '하루 빠져도 자동으로 유지 · ${demo.freezesLeft}회 남음'),
       ),
       const H2('배지'),
       // 줄마다 왼쪽 동그란 표시 + 이름·설명 (결정 dd1030-badge-look)
@@ -101,9 +101,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
               ],
             ),
           ),
-          // 뜻 중간에서 줄이 바뀌지 않게 두 줄로 (디자인 리뷰 12/19 #4)
-          const Muted('진한 색과 불꽃 = 운동한 날', top: AppSpace.s, bottom: AppSpace.xxs),
-          const Muted('연한 색 = 쉬는 날(기록으로 인정)', bottom: 0),
+          // 뜻 중간에서 줄이 바뀌지 않게 짧게 (디자인 리뷰 12/19 #4)
+          const Muted('불꽃 = 운동한 날 · 연한 색 = 쉬는 날', top: AppSpace.s, bottom: 0),
         ]),
       ),
       AppCard(
@@ -114,7 +113,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
             TextSpan(text: ' / ${demo.workoutDaysThisWeek}일 완료'),
           ])),
           ProgressBar(done / demo.workoutDaysThisWeek),
-          Muted('이번 주 루틴 ${demo.workoutDaysThisWeek}일 기준이에요. 휴식일과 쉬기 모드 기간은 빼고 계산해요.', bottom: 0),
+          const Muted('쉬는 날은 빼고 계산해요.', bottom: 0),
         ]),
       ),
       // demo 값이 바뀌면 다시 그리도록 const를 붙이지 않는다

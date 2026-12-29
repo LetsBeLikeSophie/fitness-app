@@ -1,4 +1,5 @@
 import 'package:fitness_app/data/mock_data.dart';
+import 'package:fitness_app/logic/log_memo.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/routes.dart';
 import 'package:fitness_app/screens/logbook/log_write_model.dart';
@@ -100,9 +101,21 @@ void main() {
     expect(demo.role, 'user');
   });
 
+  testWidgets('대체 음식은 접혀 있고, 누르면 모든 끼니에 보인다', (tester) async {
+    await login(tester, 'a');
+    demo.update(() => demo.tab = 1);
+    await tester.pumpAndSettle();
+    expect(findTextContaining('없으면 →'), findsNothing);
+    await tester.tap(findText('대체 음식 보기'));
+    await tester.pumpAndSettle();
+    expect(findTextContaining('없으면 →'), findsWidgets);
+    expect(findText('대체 음식 접기'), findsOneWidget);
+  });
+
   test('임시 저장한 일지와 보낸 일지는 앱을 다시 열어도 남는다', () async {
     final row = LogRow.fromItem(workoutLogs.first.items.first)..videos.add('바벨 스쿼트 영상 · 0:12');
-    logDrafts['박서연'] = LogDraft(DateTime(2026, 12, 7), [row], '꾸준해요', '좋아요', memo: '메모');
+    logDrafts['박서연'] = LogDraft(DateTime(2026, 12, 7), [row], '꾸준해요', '좋아요', memo: '메모', memoReadText: '메모', memoRead: MemoResult()..member = '박서연');
+    row.aiWritten = true;
     demo.sentLogs['이도현'] = [workoutLogs.first];
     await demo.save();
     final before = row.fingerprint;
@@ -111,6 +124,8 @@ void main() {
     await demo.load();
     expect(logDrafts['박서연']!.rows.single.fingerprint, before);
     expect(logDrafts['박서연']!.memo, '메모');
+    expect(logDrafts['박서연']!.memoRead!.member, '박서연');
+    expect(logDrafts['박서연']!.rows.single.aiWritten, isTrue);
     expect(demo.sentLogs['이도현']!.single.items.map((i) => i.dose), workoutLogs.first.items.map((i) => i.dose));
   });
 }

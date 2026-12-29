@@ -365,7 +365,7 @@ void main() {
     demoNavigatorKey.currentState!.pushNamed(Routes.records);
     await tester.pumpAndSettle();
     expect(findText('사용하기'), findsNothing);
-    expect(findTextContaining('자동으로 쓰여서'), findsOneWidget);
+    expect(findTextContaining('자동으로 유지'), findsOneWidget);
     demoNavigatorKey.currentState!.pop();
     await tester.pumpAndSettle();
 

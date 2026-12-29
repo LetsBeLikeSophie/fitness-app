@@ -63,7 +63,7 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         title('숨기기', true),
-        if (example) const Muted('몸무게를 두 번 이상 기록하면 내 그래프로 바뀌어요. 홈에서 일주일에 한 번 적을 수 있어요.'),
+        if (example) const Muted('두 번 이상 기록하면 내 그래프로 바뀌어요.'),
         BigNumber('${formatKg(logs[at ?? logs.length - 1].kg)}kg'),
         Muted(at == null ? _change(logs.first.day, logs.last.kg - logs.first.kg, '늘었어요', '줄었어요') : '${logs[at].date} 기록'),
         TrendLine(
@@ -127,7 +127,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         StatTitle(_exampleTitle('종목별 변화', example)),
-        if (example) const Muted('같은 운동을 두 번 이상 기록하면 내 그래프로 바뀌어요. [운동 시작]을 눌러 세트를 체크한 운동만 들어가요.'),
+        if (example) const Muted('[운동 시작]으로 두 번 이상 기록하면 내 그래프로 바뀌어요.'),
         ChipWrap([
           for (final n in names)
             SelectChip(n, selected: n == name, onSelected: (_) => setState(() {
