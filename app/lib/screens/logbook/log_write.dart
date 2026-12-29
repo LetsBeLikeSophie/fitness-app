@@ -148,6 +148,8 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       rows
         ..clear()
         ..addAll(logs.first.items.map(LogRow.fromItem));
+      // 종목이 메모에서 온 것처럼 보이지 않게 정리 결과는 닫는다. 적은 메모는 남는다 (디자인 리뷰 12/29 #1)
+      memoRead = null;
     });
     toast(context, '${logs.first.date} 수업을 불러왔어요. 오늘 값으로 고쳐 주세요');
   }
