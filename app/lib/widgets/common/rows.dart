@@ -207,18 +207,55 @@ class RollingNumber extends StatelessWidget {
       );
 }
 
-/// 처음 보일 때 0에서 1로 한 번 차오른다. 그래프가 자라나는 데 쓴다
-class GrowIn extends StatelessWidget {
+/// 화면에 들어올 때 0에서 1로 한 번 차오른다. 그래프가 자라나는 데 쓴다
+class GrowIn extends StatefulWidget {
   const GrowIn({super.key, required this.builder});
   final Widget Function(double) builder;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 700),
-        curve: Curves.easeOutCubic,
-        builder: (_, v, _) => builder(v),
-      );
+  State<GrowIn> createState() => _GrowInState();
+}
+
+class _GrowInState extends State<GrowIn> with SingleTickerProviderStateMixin {
+  late final _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+  late final _eased = CurvedAnimation(parent: _motion, curve: Curves.easeOutCubic);
+  ScrollPosition? _scroll;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _motion.value = 1;
+      return;
+    }
+    if (_motion.value > 0) return;
+    _scroll?.removeListener(_check);
+    _scroll = Scrollable.maybeOf(context)?.position;
+    _scroll?.addListener(_check);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  /// 목록은 화면 아래 내용도 미리 만들어 둔다. 실제로 보일 때 시작해야 움직임을 볼 수 있다
+  void _check() {
+    if (!mounted || _motion.value > 0 || _motion.isAnimating) return;
+    final box = context.findRenderObject() as RenderBox?;
+    final view = Scrollable.maybeOf(context)?.context.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return;
+    if (view != null && box.localToGlobal(Offset(0, box.size.height / 2), ancestor: view).dy > view.size.height) return;
+    _scroll?.removeListener(_check);
+    _motion.forward();
+  }
+
+  @override
+  void dispose() {
+    _scroll?.removeListener(_check);
+    _eased.dispose();
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(animation: _eased, builder: (_, _) => widget.builder(_eased.value));
 }
 
 /// 동그란 진행 막대. 값이 바뀌면 차오른다. 가운데에 [child]를 둔다

@@ -451,7 +451,8 @@ class _SlideOnChangeState extends State<SlideOnChange> with SingleTickerProvider
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: _eased,
         builder: (_, child) => Opacity(
-          opacity: _eased.value,
+          // 완전히 비었다 나타나면 깜빡여 보여서 반쯤 보이는 데서 시작한다
+          opacity: .5 + _eased.value / 2,
           child: Transform.translate(offset: Offset(_from * (1 - _eased.value), 0), child: child),
         ),
         child: widget.child,
