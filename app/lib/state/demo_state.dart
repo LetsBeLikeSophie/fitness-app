@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config.dart';
 import '../data/food_calories.dart';
 import '../data/mock_data.dart';
+import '../data/mock_data.dart' as mock show dateOverride;
 import '../data/mock_stats.dart';
 import '../logic/format.dart';
 import '../logic/intensity.dart';
@@ -577,11 +578,9 @@ class DemoState extends ChangeNotifier {
   int get todayIndex => todayOverride ?? DateTime.now().weekday - 1;
 
   /// 오늘 날짜(시각 없이). 홈 최근 7일과 내 기록 요일·달력이 같이 쓴다 (리뷰 12/10 #1). 시험에서는 dateOverride로 고정
-  DateTime? dateOverride;
-  DateTime get today {
-    final n = dateOverride ?? DateTime.now();
-    return DateTime(n.year, n.month, n.day);
-  }
+  DateTime? get dateOverride => mock.dateOverride;
+  set dateOverride(DateTime? d) => mock.dateOverride = d;
+  DateTime get today => todayDate;
 
   /// 오늘 루틴
   WorkoutDay get todayWorkout => week[todayIndex];

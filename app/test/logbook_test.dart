@@ -94,10 +94,10 @@ void main() {
     await tester.enterText(field('횟수'), '8');
     await tester.pumpAndSettle();
     await tap(tester, findTextContaining('회원님께 보내기'));
-    expect(demo.lastLogOf('박서연'), '10월 12일');
+    expect(demo.lastLogOf('박서연'), '12월 7일');
     demo.update(() => demo.tab = 3);
     await tester.pumpAndSettle();
-    expect(findText('마지막 일지 10월 12일'), findsOneWidget);
+    expect(findText('마지막 일지 12월 7일'), findsOneWidget);
     // 김지아에게 쓰면 PT 회원 화면의 목록 맨 위에 보인다
     demoNavigatorKey.currentState!.pushNamed(Routes.logWrite, arguments: '김지아');
     await tester.pumpAndSettle();
@@ -109,25 +109,27 @@ void main() {
     await tester.pumpAndSettle();
     demo.update(() => demo.tab = 3);
     await tester.pumpAndSettle();
-    expect(findTextContaining('10월 12일 · '), findsOneWidget);
-    expect(demo.logsOf('김지아').first.date, '10월 12일');
+    expect(findTextContaining('12월 7일 · '), findsOneWidget);
+    expect(demo.logsOf('김지아').first.date, '12월 7일');
   });
 
   testWidgets('11/04 #4 수업 날짜를 고르면 그 날짜로 저장되고, 옛날 날짜여도 마지막 일지는 최신을 유지', (tester) async {
     await openRoute(tester, Routes.logWrite, args: '김지아');
-    expect(findText('10월 12일 (월) · 오늘'), findsOneWidget);
+    expect(findText('12월 7일 (월) · 오늘'), findsOneWidget);
     expect(findText('이 날짜에 출석 도장이 찍혀요'), findsOneWidget);
-    await tap(tester, findText('10월 12일 (월) · 오늘'));
-    await tap(tester, findText('5'));
+    await tap(tester, findText('12월 7일 (월) · 오늘'));
+    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.pumpAndSettle();
+    await tap(tester, findText('30'));
     await tap(tester, findText('확인'));
-    expect(findText('10월 5일 (월)'), findsOneWidget);
+    expect(findText('11월 30일 (월)'), findsOneWidget);
     await pick(tester);
     await tester.enterText(field('횟수'), '8');
     await tester.pumpAndSettle();
     await tap(tester, findTextContaining('회원님께 보내기'));
-    expect(demo.sentLogs['김지아']!.single.date, '10월 5일');
-    expect(demo.lastLogOf('김지아'), '10월 6일');
-    expect(demo.logsOf('김지아').map((l) => l.date).take(2), ['10월 6일', '10월 5일']);
+    expect(demo.sentLogs['김지아']!.single.date, '11월 30일');
+    expect(demo.lastLogOf('김지아'), '12월 1일');
+    expect(demo.logsOf('김지아').map((l) => l.date).take(2), ['12월 1일', '11월 30일']);
   });
 
   testWidgets('11/04 #6 틀린 코드는 이유를 알려 주고 코드를 지우지 않으며 연결하지 않는다', (tester) async {
@@ -157,7 +159,7 @@ void main() {
     demo.update(() => demo.tab = 3);
     await tester.pumpAndSettle();
     expect(findText('새 일지'), findsOneWidget);
-    await tap(tester, findTextContaining('10월 6일 · '));
+    await tap(tester, findTextContaining('12월 1일 · '));
     demoNavigatorKey.currentState!.pop();
     await tester.pumpAndSettle();
     expect(findText('새 일지'), findsNothing);
@@ -251,7 +253,7 @@ void main() {
     expect(demo.ptEnded, isTrue);
     demo.update(() => demo.tab = 3);
     await tester.pumpAndSettle();
-    expect(findTextContaining('10월 6일 · '), findsOneWidget);
+    expect(findTextContaining('12월 1일 · '), findsOneWidget);
     expect(findTextContaining('계속 볼 수 있어요'), findsOneWidget);
   });
 
@@ -290,7 +292,7 @@ void main() {
   });
 
   testWidgets('결정 d1104-3 보낸 일지를 고치면 수정됨이 붙고, 지울 수 있다', (tester) async {
-    demo.sentLogs['박서연'] = [const WorkoutLog('10월 11일', '수업', [LogItem('TRX 로우', '체중', '8개', 3)], [], '좋아요', '꾸준해요')];
+    demo.sentLogs['박서연'] = [const WorkoutLog('12월 6일', '수업', [LogItem('TRX 로우', '체중', '8개', 3)], [], '좋아요', '꾸준해요')];
     await openRoute(tester, Routes.logWrite, args: LogEditArgs('박서연', demo.sentLogs['박서연']!.single));
     await tester.enterText(field('횟수'), '12');
     await tester.pumpAndSettle();
@@ -299,7 +301,7 @@ void main() {
     final edited = demo.sentLogs['박서연']!.single;
     expect(edited.edited, isTrue);
     expect(edited.items.single.reps, '12개');
-    expect(edited.date, '10월 11일');
+    expect(edited.date, '12월 6일');
     demo.update(() => demo.tab = 3);
     await tester.pumpAndSettle();
     await tap(tester, find.byTooltip('박서연 회원 더 보기'));
@@ -457,11 +459,11 @@ void main() {
     await tester.pumpAndSettle();
     final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
     await tester.scrollUntilVisible(findText('아직 쓴 일지가 없어요'), 200, scrollable: page);
-    expect(findText('마지막 일지 10월 6일'), findsOneWidget);
-    expect(findText('마지막 일지 10월 2일'), findsOneWidget);
+    expect(findText('마지막 일지 12월 1일'), findsOneWidget);
+    expect(findText('마지막 일지 11월 27일'), findsOneWidget);
   });
   testWidgets('리뷰 11/08 #1 보낸 일지를 고칠 때는 임시 저장을 불러오지도 지우지도 않는다', (tester) async {
-    demo.sentLogs['박서연'] = [const WorkoutLog('10월 11일', '수업', [LogItem('TRX 로우', '체중', '8개', 3)], [], '좋아요', '꾸준해요')];
+    demo.sentLogs['박서연'] = [const WorkoutLog('12월 6일', '수업', [LogItem('TRX 로우', '체중', '8개', 3)], [], '좋아요', '꾸준해요')];
     await openRoute(tester, Routes.logWrite, args: '박서연');
     await pick(tester);
     await tester.enterText(field('횟수'), '9');
@@ -527,7 +529,7 @@ void main() {
       demo.tab = 3;
       demo.ptView = '운동일지';
     });
-    demo.sentLogs[demo.memberName] = [WorkoutLog('10월 12일', '하체', const [LogItem('바벨 스쿼트', '60kg', '8개', 4)], const [], long, '참 잘했어요')];
+    demo.sentLogs[demo.memberName] = [WorkoutLog('12월 7일', '하체', const [LogItem('바벨 스쿼트', '60kg', '8개', 4)], const [], long, '참 잘했어요')];
     await tester.pumpAndSettle();
     final preview = find.byWidgetPredicate((w) => w is Text && w.maxLines == 2 && (w.semanticsLabel ?? '').startsWith('1종목 · 1. 오늘'));
     expect(preview, findsOneWidget);
@@ -613,7 +615,7 @@ void main() {
     expect(b.style!.backgroundColor!.resolve({}), AppColors.primarySoft);
   });
   testWidgets('결정 d1108-1 고친 일지는 체크해야 다시 알린다', (tester) async {
-    demo.sentLogs['박서연'] = [const WorkoutLog('10월 11일', '수업', [LogItem('TRX 로우', '체중', '8개', 3)], [], '좋아요', '꾸준해요')];
+    demo.sentLogs['박서연'] = [const WorkoutLog('12월 6일', '수업', [LogItem('TRX 로우', '체중', '8개', 3)], [], '좋아요', '꾸준해요')];
     await openRoute(tester, Routes.logWrite, args: LogEditArgs('박서연', demo.sentLogs['박서연']!.single));
     await tap(tester, findText('고친 내용 저장'));
     expect(demo.unseenLogs.contains(demo.sentLogs['박서연']!.single), isFalse);
@@ -626,7 +628,7 @@ void main() {
     expect(findTextContaining('고치고 다시 알렸어요'), findsOneWidget);
   });
   testWidgets('결정 d1108-2 보낸 일지를 지울 때 출석 도장도 지워진다고 알린다', (tester) async {
-    demo.sentLogs['박서연'] = [const WorkoutLog('10월 11일', '수업', [LogItem('TRX 로우', '체중', '8개', 3)], [], '좋아요', '꾸준해요')];
+    demo.sentLogs['박서연'] = [const WorkoutLog('12월 6일', '수업', [LogItem('TRX 로우', '체중', '8개', 3)], [], '좋아요', '꾸준해요')];
     await openRoute(tester, Routes.logWrite, args: '김지아');
     demoNavigatorKey.currentState!.pop();
     demo.update(() => demo.tab = 3);
@@ -636,7 +638,7 @@ void main() {
     expect(findTextContaining('그날 출석 도장도 함께 지워져요'), findsOneWidget);
   });
   testWidgets('결정 d1108-3 고친 일지의 원래 영상은 남은 기간 그대로, 새 영상만 30일', (tester) async {
-    demo.sentLogs['박서연'] = [const WorkoutLog('10월 11일', '수업', [LogItem('TRX 로우', '체중', '8개', 3)], [LogVideo('TRX 로우 영상 · 0:11', 12)], '좋아요', '꾸준해요')];
+    demo.sentLogs['박서연'] = [const WorkoutLog('12월 6일', '수업', [LogItem('TRX 로우', '체중', '8개', 3)], [LogVideo('TRX 로우 영상 · 0:11', 12)], '좋아요', '꾸준해요')];
     await openRoute(tester, Routes.logWrite, args: LogEditArgs('박서연', demo.sentLogs['박서연']!.single));
     await tap(tester, findText('영상 추가'));
     await tap(tester, findText('촬영하기'));
@@ -648,7 +650,7 @@ void main() {
     tester.view.physicalSize = const Size(1200, 3000);
     addTearDown(tester.view.reset);
     demo.sentLogs['박서연'] = [
-      const WorkoutLog('10월 11일', '하체', [LogItem('바벨 스쿼트', '60kg', '8개', 4), LogItem('루마니안 데드리프트', '50kg', '10개', 3)],
+      const WorkoutLog('12월 6일', '하체', [LogItem('바벨 스쿼트', '60kg', '8개', 4), LogItem('루마니안 데드리프트', '50kg', '10개', 3)],
           [LogVideo('루마니안 데드리프트 · 0:09', 12)], '좋아요', '꾸준해요')
     ];
     await openRoute(tester, Routes.logWrite, args: LogEditArgs('박서연', demo.sentLogs['박서연']!.single));
@@ -659,7 +661,7 @@ void main() {
     tester.view.physicalSize = const Size(1200, 3000);
     addTearDown(tester.view.reset);
     demo.sentLogs['박서연'] = [
-      const WorkoutLog('10월 11일', '하체', [LogItem('바벨 스쿼트', '40kg', '10개', 2), LogItem('바벨 스쿼트', '60kg', '8개', 4)],
+      const WorkoutLog('12월 6일', '하체', [LogItem('바벨 스쿼트', '40kg', '10개', 2), LogItem('바벨 스쿼트', '60kg', '8개', 4)],
           [LogVideo('바벨 스쿼트 영상 · 0:12', 12, row: 1)], '좋아요', '꾸준해요')
     ];
     await openRoute(tester, Routes.logWrite, args: LogEditArgs('박서연', demo.sentLogs['박서연']!.single));

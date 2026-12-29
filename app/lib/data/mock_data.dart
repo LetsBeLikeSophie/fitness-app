@@ -427,13 +427,13 @@ class InviteCode {
 
 const members = ['김지아', '이도현', '박서연'];
 
-/// 오늘 날짜. 테스트에서는 [testToday]로 바꾼다 (리뷰 12/29 #3)
+/// 오늘 날짜(시각 없이). 앱의 모든 화면이 같이 쓴다. 시험에서는 [dateOverride]로 고정한다 (리뷰 12/29 #3)
 DateTime get todayDate {
-  final n = testToday ?? DateTime.now();
+  final n = dateOverride ?? DateTime.now();
   return DateTime(n.year, n.month, n.day);
 }
 
-DateTime? testToday;
+DateTime? dateOverride;
 
 /// '10월 6일'
 String logDateLabel(DateTime d) => '${d.month}월 ${d.day}일';
