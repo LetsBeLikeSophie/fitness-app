@@ -34,7 +34,7 @@ void main() {
     expect(findText('완료'), findsOneWidget);
     await tester.tap(findText('이번 주 몸무게 기록'));
     await tester.pumpAndSettle();
-    expect(findTextContaining('72kg'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '72'), findsOneWidget);
   });
 
   test('d1227-2 쉬는 중에는 기간이 끝났다고 알리지 않고, 쉰 날만큼 뒤에 알린다', () {

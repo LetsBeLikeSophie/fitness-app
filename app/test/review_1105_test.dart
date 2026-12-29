@@ -101,7 +101,7 @@ void main() {
     AuthService.onAuthChange(AuthChangeEvent.signedOut, null);
     await tester.pumpAndSettle();
     expect(demo.isGuest, isTrue);
-    expect(findText('로그인이 끊겼어요. 다시 로그인해 주세요'), findsOneWidget);
+    expect(findText('로그인이 끊겼어요. 다시 로그인해 주세요'), findsWidgets);
     expect(find.widgetWithText(AppBar, '로그인'), findsOneWidget);
   });
   testWidgets('결정 dd1030-calendar-done 운동한 날의 불꽃이 숫자를 가리지 않는다', (tester) async {

@@ -142,12 +142,7 @@ class _MealReplyScreenState extends State<MealReplyScreen> {
       ),
     );
     if (value == null || !mounted) return;
-    final before = demo.mealPosts[index];
-    demo.update(() => demo.mealPosts[index] = before.withKcal(value));
-    // 잘못 고쳐도 원래 값(AI 값)으로 돌아갈 수 있게 (리뷰 11/29 #5)
-    toast(context, '$value kcal로 고쳤어요. 홈 칼로리에도 반영돼요', actionLabel: '되돌리기', onAction: () {
-      if (index < demo.mealPosts.length && demo.mealPosts[index].date == before.date) demo.update(() => demo.mealPosts[index] = before);
-    });
+    demo.update(() => demo.mealPosts[index] = demo.mealPosts[index].withKcal(value));
   }
 
   @override
@@ -188,12 +183,11 @@ class _MealReplyScreenState extends State<MealReplyScreen> {
         LineRow(
           onTap: () => _editKcal(index),
           // 고친 뒤에는 AI 값처럼 보이지 않게 (리뷰 11/12 #1)
-          left: WordText(post.kcalEdited ? '${post.kcal} kcal (내가 고친 값)' : '약 ${post.kcal} kcal로 계산했어요(AI 추정)'),
+          left: WordText(post.kcalEdited ? '${post.kcal} kcal (내가 고친 값)' : '약 ${post.kcal} kcal (AI 추정)'),
           right: Text('고치기', style: AppText.bodyStrongAccent),
           // 큰 글씨에서 긴 문장이 좁은 칸에 눌리지 않게 '고치기'는 아래로 (디자인 리뷰 12/05 #1)
           rightBelowOnLargeText: true,
         ),
-        const Muted('홈의 오늘 먹은 칼로리에 더해져요.', top: AppSpace.xs),
       ],
       // AI가 만든 답변임과 의료 조언이 아님을 알린다. 문구는 약관 검토 대기라 동의 화면 것 그대로 (리뷰 11/29 #1, 인공지능기본법)
       if (!waiting && !failed)

@@ -194,6 +194,11 @@ void main() {
       await tester.tap(findText('+8회 넣기'));
       await tester.pumpAndSettle();
       expect(demo.ptLeft['김지아'], left + 17);
+      // PT 횟수는 돈과 관련 있어 잘못 눌러도 바로 되돌릴 수 있게 한다 (사용자 결정 2026-12-29)
+      expect(findTextContaining('PT 8회를 추가했어요'), findsOneWidget);
+      await tester.tap(findText('되돌리기'));
+      await tester.pumpAndSettle();
+      expect(demo.ptLeft['김지아'], left + 9);
       await tester.scrollUntilVisible(findText('수업 일정'), -300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
       await tester.tap(findText('수업 일정'));

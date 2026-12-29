@@ -49,10 +49,10 @@ void main() {
     demo.favorites.add('deadlift');
     await open(tester);
     expect(value(tester), '내 조건 맞춤');
-    expect(findTextContaining('기준이에요'), findsOneWidget);
+    expect(findText(demo.conditionText), findsOneWidget);
     await tapTab(tester, '즐겨찾기');
     expect(value(tester), '즐겨찾기');
-    expect(findTextContaining('기준이에요'), findsNothing);
+    expect(findText(demo.conditionText), findsNothing);
     expect(findText('운동 1개'), findsOneWidget);
     await tapTab(tester, '전체');
     expect(findText('운동 71개'), findsOneWidget);

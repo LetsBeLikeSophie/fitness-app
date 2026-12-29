@@ -7,6 +7,7 @@ import '../state/demo_state.dart';
 import '../state/main_tabs.dart';
 import '../theme/app_theme.dart';
 import 'logbook.dart';
+import 'meal.dart';
 import '../config.dart';
 import '../widgets/common.dart';
 import '../widgets/pt_cards.dart';
@@ -82,9 +83,11 @@ class HomeTab extends StatelessWidget {
             name: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.local_fire_department, size: scaledIcon(context, 20, max: 32), color: AppColors.streakFire),
               const SizedBox(width: AppSpace.xsPlus),
-              Text('연속 ${demo.streak}일째', style: AppText.bodyStrong),
+              // 기록이 없는데 '연속 0일째'라고 하지 않는다
+              Text(demo.streak == 0 ? '오늘부터 시작해요' : '연속 ${demo.streak}일째', style: AppText.bodyStrong),
             ]),
-            note: demo.restMode ? '쉬기 모드 중' : (demo.recordedToday ? '오늘 기록 완료!' : '오늘 하나만 기록하면 ${demo.streak + 1}일'),
+            // 오늘 기록했는지는 아래 동그라미로 보인다
+            note: demo.restMode ? '쉬기 모드 중' : '',
           ),
           StreakWeek(),
         ]),
@@ -111,7 +114,7 @@ class HomeTab extends StatelessWidget {
       ] else ...[
         const H2('오늘의 작은 목표', top: AppSpace.m, icon: Icons.flag_outlined),
         for (final g in goals)
-          _GoalRow(g.$1, done: g.$2, onTap: g.$2 ? null : g.$3, right: g.$2 ? const Muted('완료', bottom: 0) : null),
+          _GoalRow(g.$1, done: g.$2, onTap: g.$2 ? null : g.$3),
         _WeightGoal(),
       ],
       const SizedBox(height: AppSpace.mPlus),
@@ -125,19 +128,7 @@ class HomeTab extends StatelessWidget {
               if (demo.missionSentText(demo.memberName) case final sent?) Muted(sent, top: AppSpace.xxs, bottom: 0),
           ]),
         ),
-      AppCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Muted('오늘 먹은 칼로리', bottom: AppSpace.xxs),
-          Text.rich(TextSpan(children: [
-            TextSpan(text: formatNumber(demo.todayEatenKcal), style: AppText.number),
-            TextSpan(text: ' / ${formatNumber(target)} kcal'),
-          ])),
-          ProgressBar(demo.todayEatenKcal / target),
-          // 목표를 넘으면 막대만 꽉 차지 않게 한 줄로 알린다 (겁주지 않는 말투, 리뷰 10/30 #7)
-          if (demo.todayEatenKcal > target)
-            Muted('목표보다 ${formatNumber(demo.todayEatenKcal - target)} kcal 더 드셨어요. 내일 조금 가볍게 맞춰 봐요.', bottom: 0),
-        ]),
-      ),
+      _TodayKcalCard(target),
       const H2('오늘 식단', icon: Icons.restaurant_outlined),
       _TodayMealRows(),
       const H2('오늘 운동', icon: Icons.fitness_center),
@@ -188,27 +179,26 @@ class HomeTab extends StatelessWidget {
   Widget _guestHome(BuildContext context, int target, WorkoutDay today) {
     return TabBody(children: [
       H1(demo.greeting),
-      const GuestBanner('로그인하면 내 몸에 맞춘 식단·운동 루틴을 AI가 만들고, 연속 기록도 쌓을 수 있어요.'),
+      const GuestBanner(),
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('내 칼로리', style: AppText.bodyStrong),
-          const SizedBox(height: AppSpace.s),
           if (demo.calorieCalculated) ...[
+            const Text('내 칼로리', style: AppText.bodyStrong),
+            const SizedBox(height: AppSpace.s),
             const Muted('하루에 쓰는 칼로리', bottom: AppSpace.xxs),
             BigNumber('${formatNumber(demo.tdee.tdee)} kcal'),
             const SizedBox(height: AppSpace.s),
             Muted('${demo.goal} 목표 칼로리', bottom: AppSpace.xxs),
             BigNumber('${formatNumber(target)} kcal'),
-          ] else
-            const Muted('몸 정보를 입력하면 하루 소비 칼로리와 목표 칼로리를 계산해 드려요.', bottom: 0),
+          ],
           AppButton(demo.calorieCalculated ? '다시 계산하기' : '내 칼로리 계산하기',
+              top: demo.calorieCalculated ? 12 : 0,
               kind: demo.calorieCalculated ? ButtonKind.soft : ButtonKind.primary,
               onPressed: () => Navigator.pushNamed(context, Routes.body)),
           if (demo.calorieCalculated) AppButton('식단·운동 루틴 만들기', onPressed: () => openPlanMaker(context)),
         ]),
       ),
       const H2('예시 식단', icon: Icons.restaurant_outlined),
-      const Muted('로그인하면 내 목표 칼로리에 맞춰 새로 만들어요.'),
       _TodayMealRows(),
       const H2('예시 운동', icon: Icons.fitness_center),
       _TodayWorkoutCard(today),
@@ -217,7 +207,40 @@ class HomeTab extends StatelessWidget {
   }
 }
 
-/// 오늘 식단 줄. 누르면 식단 탭으로 간다 (디자인 리뷰 10/29 #2)
+/// 오늘 먹은 칼로리. 아래 끼니의 동그라미를 누르면 고리가 차오른다
+class _TodayKcalCard extends StatelessWidget {
+  const _TodayKcalCard(this.target);
+  final int target;
+
+  @override
+  Widget build(BuildContext context) {
+    final eaten = demo.todayEatenKcal;
+    final over = eaten > target;
+    return AppCard(
+      child: Row(children: [
+        ProgressRing(
+          eaten / target,
+          size: scaledIcon(context, 76, max: 110),
+          child: Text('${(eaten / target * 100).round()}%', style: AppText.bodyStrongAccent),
+        ),
+        const SizedBox(width: AppSpace.l),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Muted('오늘 먹은 칼로리', bottom: AppSpace.xxs),
+            Text.rich(TextSpan(children: [
+              TextSpan(text: formatNumber(eaten), style: AppText.number),
+              TextSpan(text: ' / ${formatNumber(target)} kcal'),
+            ])),
+            // 목표를 넘으면 고리만 꽉 차지 않게 한 줄로 알린다 (겁주지 않는 말투, 리뷰 10/30 #7)
+            if (over) Muted('${formatNumber(eaten - target)} kcal 더 드셨어요. 내일은 조금 가볍게!', bottom: 0),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// 오늘 식단 줄. 누르면 식단 탭으로 가고, 오른쪽 동그라미를 누르면 바로 먹은 것으로 기록한다 (디자인 리뷰 10/29 #2)
 class _TodayMealRows extends StatelessWidget {
   /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
   // ignore: prefer_const_constructors_in_immutables
@@ -228,16 +251,31 @@ class _TodayMealRows extends StatelessWidget {
         for (final m in demo.todayMeals)
           LineRow(
             rightBelowOnLargeText: true,
-            showArrow: true,
+            showArrow: demo.isGuest,
             onTap: () => demo.update(() => demo.tab = 1),
-            left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(m.title, style: AppText.bodyStrong),
-              Muted(m.foods.map((f) => '${f.name} ${f.grams}g').join(' · '), bottom: 0),
+            left: Row(children: [
+              IconBadge.meal(m.title),
+              const SizedBox(width: AppSpace.sPlus),
+              // 홈에서는 무엇을 먹는지만. 양은 누르면 열리는 식단 탭에 있다
+              Expanded(child: TitleNote(m.title, _foodsShort(m), strong: true)),
             ]),
-            right: Muted('${m.kcal} kcal', bottom: 0),
+            right: demo.isGuest
+                ? Text('${m.kcal} kcal', style: AppText.bodyStrong)
+                : Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text('${m.kcal} kcal', style: AppText.bodyStrong),
+                    IconButton(
+                      tooltip: '${m.title} 먹었어요',
+                      onPressed: () => openOrLogMeal(context, m),
+                      icon: CheckCircle(demo.eatenMeals.contains(m.title) || demo.postedToday(m.title)),
+                    ),
+                  ]),
           ),
       ]);
 }
+
+/// 홈에서는 두 가지만 적어 한 줄로. 나머지는 식단 탭에 있다
+String _foodsShort(Meal m) =>
+    m.foods.take(2).map((f) => f.name).join(' · ') + (m.foods.length > 2 ? ' 외 ${m.foods.length - 2}' : '');
 
 /// 오늘 운동 카드. 누르면 운동 탭으로 간다
 class _TodayWorkoutCard extends StatelessWidget {
@@ -252,11 +290,9 @@ class _TodayWorkoutCard extends StatelessWidget {
           Text(today.title, style: AppText.bodyStrong),
           // 쉬는 날은 '0종목'이 아니라 쉬는 날 안내, '외'는 3개 이상일 때만 (리뷰 10/30 #4)
           if (today.isRest || today.items.isEmpty)
-            const Muted('오늘은 쉬는 날이에요 · 가벼운 걷기 30분 추천', bottom: 0)
+            const Muted('가벼운 걷기 30분 추천', bottom: 0)
           else ...[
-            Muted(
-                '${today.items.length}종목 · ${today.items.take(2).map((e) => e.name).join(', ')}${today.items.length > 2 ? ' 외' : ''}',
-                bottom: AppSpace.s),
+            Muted('${today.items.length}종목', bottom: AppSpace.s),
             // 좁은 폰에서 줄이 넘어가도 그림끼리 붙지 않게
             Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xsPlus, children: [for (final e in today.items) ExerciseThumb(e.name)]),
           ],

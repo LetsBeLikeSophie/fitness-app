@@ -11,18 +11,15 @@ import '../common.dart';
 
 /// 켜고 끄는 스위치가 있는 줄. 스위치 색은 테마(switchTheme)에서 정한다 (디자인 리뷰 11/02 #2)
 class SwitchRow extends StatelessWidget {
-  const SwitchRow({super.key, required this.title, required this.subtitle, required this.value, required this.onChanged});
+  const SwitchRow({super.key, required this.title, this.subtitle, required this.value, required this.onChanged});
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) => LineRow(
-        left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          WordText(title),
-          Muted(subtitle, bottom: 0),
-        ]),
+        left: subtitle == null ? WordText(title) : TitleNote(title, subtitle!),
         right: Switch(value: value, onChanged: onChanged),
       );
 }
@@ -36,12 +33,9 @@ class RestModeSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SwitchRow(
         title: '쉬기 모드',
-        subtitle: '아프거나 다칠 때 켜 두세요. 연속 기록이 유지돼요 (최대 ${AppConfig.restModeMaxDays}일)',
+        subtitle: '아플 때 켜요. 기록은 유지, 알림은 멈춤 · 최대 ${AppConfig.restModeMaxDays}일',
         value: demo.restMode,
-        onChanged: (v) {
-          demo.setRestMode(v);
-          toast(context, v ? '쉬기 모드를 켰어요. 알림이 멈추고 기록이 유지돼요' : '쉬기 모드를 껐어요');
-        },
+        onChanged: demo.setRestMode,
       );
 }
 
@@ -58,6 +52,7 @@ class NameNoteRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (note.isEmpty) return name;
     if (MediaQuery.textScalerOf(context).scale(1) >= 1.3) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [name, Muted(note, bottom: 0)]);
     }
@@ -67,6 +62,29 @@ class NameNoteRow extends StatelessWidget {
       Expanded(child: Muted(note, bottom: 0, align: noteAlign)),
     ]);
   }
+}
+
+/// 누르면 다른 화면이 열린다는 오른쪽 화살표. 목록 줄·카드가 같은 크기와 색을 쓴다
+class RowArrow extends StatelessWidget {
+  const RowArrow({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub);
+}
+
+/// 제목 한 줄 + 아래 회색 설명. LineRow의 왼쪽 칸에 쓴다. [strong]이면 제목을 굵게
+class TitleNote extends StatelessWidget {
+  const TitleNote(this.title, this.note, {super.key, this.strong = false});
+  final String title;
+  final String note;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        WordText(title, style: strong ? AppText.bodyStrong : null),
+        Muted(note, bottom: 0),
+      ]);
 }
 
 /// 아래 구분선이 있는 한 줄
@@ -103,7 +121,7 @@ class LineRow extends StatelessWidget {
             if (right != null && !below) ...[const SizedBox(width: AppSpace.sPlus), right!],
             if (showArrow) ...[
               const SizedBox(width: AppSpace.xs),
-              Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
+              const RowArrow(),
             ],
           ],
         ),
@@ -172,6 +190,40 @@ class NumField extends StatelessWidget {
       onChanged: onChanged,
     );
   }
+}
+
+/// 동그란 진행 막대. 값이 바뀌면 차오른다. 가운데에 [child]를 둔다
+class ProgressRing extends StatelessWidget {
+  const ProgressRing(this.value, {super.key, required this.size, this.stroke = 8, this.color = AppColors.primary, required this.child});
+  final double value;
+  final double size;
+  final double stroke;
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(end: value.clamp(0, 1).toDouble()),
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 500),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, inner) => SizedBox.square(
+          dimension: size,
+          child: Stack(alignment: Alignment.center, children: [
+            Positioned.fill(
+              child: CircularProgressIndicator(
+                value: v,
+                strokeWidth: stroke,
+                strokeAlign: BorderSide.strokeAlignInside,
+                strokeCap: StrokeCap.round,
+                color: color,
+                backgroundColor: AppColors.track,
+              ),
+            ),
+            inner!,
+          ]),
+        ),
+        child: child,
+      );
 }
 
 class ProgressBar extends StatelessWidget {

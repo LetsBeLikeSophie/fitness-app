@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../config.dart';
@@ -33,7 +31,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
     if (!widget.asTab) return AppPage(title: '내 기록', children: children);
     return TabBody(children: [
       const H1('내 기록'),
-      if (demo.isGuest) const GuestBanner('예시 기록이에요. 로그인하면 내 식단·운동 기록이 여기에 쌓여요.'),
+      if (demo.isGuest) const GuestBanner('지금은 예시 기록이에요.'),
       ...children,
     ]);
   }
@@ -41,24 +39,25 @@ class _RecordsScreenState extends State<RecordsScreen> {
   List<Widget> _streak(BuildContext context) {
     // 고정 숫자 대신 데이터에서 계산한다 (리뷰 11/03 #7)
     final today = demo.today;
-    final extra = [for (var d = 1; d < today.day; d++) if (!recentDoneDaysAgo.contains(today.day - d) && demo.didWorkoutOn(DateTime(today.year, today.month, d))) d];
-    final monthCount = recentDoneDaysAgo.where((ago) => ago < today.day).length + extra.length + (demo.workoutDone ? 1 : 0);
-    final longest = math.max(pastLongestStreak, demo.streak);
+    // 달력과 같은 계산으로 센다
+    final monthCount = [for (var ago = 0; ago < today.day; ago++) dayMarkAgo(ago)].where((m) => m == DayMark.workout).length;
+    final longest = demo.longestStreak;
     final badges = [
-      ('첫 식단', demo.mealPosts.isNotEmpty, '식단을 처음 올리면 받아요'),
-      ('7일 연속', demo.streak >= 7, '연속 7일을 기록하면 받아요'),
+      ('첫 식단', demo.mealPosts.isEmpty ? 0 : 1, 1),
+      ('7일 연속', demo.streak, 7),
       // 1차 일반 회원은 받을 수 없는 배지라 숨긴다. 데모의 PT 회원 화면에는 그대로 (리뷰 12/01 #1)
-      if (AppConfig.trainerFeatures || demo.role == 'member') ('첫 PT 일지 확인', demo.firstLogSeen, 'PT 일지를 처음 열어 보면 받아요'),
-      ('한 달 운동 20회', monthCount >= 20, '이번 달 $monthCount / 20회'),
+      if (AppConfig.trainerFeatures || demo.role == 'member') ('첫 PT 일지 확인', demo.firstLogSeen ? 1 : 0, 1),
+      ('한 달 운동 20회', monthCount, 20),
     ];
     return [
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Muted('현재 연속 기록', bottom: AppSpace.xxs),
-          BigNumber('${demo.streak}일'),
-          Muted('최장 기록 $longest일${demo.restMode ? ' · 쉬기 모드 중이라 기록이 유지돼요' : ''}', bottom: AppSpace.sPlus),
-          // 제목처럼 줄 위에 (디자인 리뷰 11/11 #3)
-          const Muted('최근 7일', bottom: AppSpace.xs),
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Expanded(child: BigNumber('연속 ${demo.streak}일')),
+            Muted('최장 $longest일', bottom: AppSpace.xxs),
+          ]),
+          if (demo.restMode) const Muted('쉬기 모드 중', bottom: 0),
+          const SizedBox(height: AppSpace.sPlus),
           // 홈과 같은 동그라미를 그대로 쓴다. 계산도 그림도 한 곳 (디자인 리뷰 12/14 #1)
           StreakWeek(top: 0),
         ]),
@@ -66,15 +65,11 @@ class _RecordsScreenState extends State<RecordsScreen> {
       RestModeSwitch(),
       // 하루 빠지면 자동으로 쓰인다. 누를 버튼을 없앴다 (결정 d1103-1)
       LineRow(
-        left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // 영어 '스트릭 프리즈' 대신 쉬운 이름 (리뷰 11/03 #5)
-          const Text('기록 지키기권'),
-          Muted('하루 빠지면 자동으로 쓰여서 연속 기록을 지켜 줘요 · 이번 달 ${demo.freezesLeft}회 남음', bottom: 0),
-        ]),
+        // 영어 '스트릭 프리즈' 대신 쉬운 이름 (리뷰 11/03 #5)
+        left: TitleNote('기록 지키기권', '하루 빠져도 유지 · ${demo.freezesLeft}회 남음'),
       ),
       const H2('배지'),
-      // 줄마다 왼쪽 동그란 표시 + 이름·설명 (결정 dd1030-badge-look)
-      for (final b in badges) _BadgeRow(b),
+      _BadgeGrid(badges),
     ];
   }
 
@@ -97,6 +92,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 6,
+              // 정사각형 칸은 줄 사이가 너무 벌어져 한 달이 한눈에 안 들어온다
+              childAspectRatio: 1.2,
               children: [
                 for (final d in dayLabels)
                   Center(child: Text(d, style: AppText.smallSub)),
@@ -104,9 +101,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
               ],
             ),
           ),
-          // 뜻 중간에서 줄이 바뀌지 않게 두 줄로 (디자인 리뷰 12/19 #4)
-          const Muted('진한 색과 불꽃 = 운동한 날', top: AppSpace.s, bottom: AppSpace.xxs),
-          const Muted('연한 색 = 쉬는 날(기록으로 인정)', bottom: 0),
+          // 뜻 중간에서 줄이 바뀌지 않게 짧게 (디자인 리뷰 12/19 #4)
+          const Muted('불꽃 = 운동한 날 · 연한 색 = 쉬는 날', top: AppSpace.s, bottom: 0),
         ]),
       ),
       AppCard(
@@ -117,7 +113,6 @@ class _RecordsScreenState extends State<RecordsScreen> {
             TextSpan(text: ' / ${demo.workoutDaysThisWeek}일 완료'),
           ])),
           ProgressBar(done / demo.workoutDaysThisWeek),
-          Muted('이번 주 루틴 ${demo.workoutDaysThisWeek}일 기준이에요. 휴식일과 쉬기 모드 기간은 빼고 계산해요.', bottom: 0),
         ]),
       ),
       // demo 값이 바뀌면 다시 그리도록 const를 붙이지 않는다
@@ -126,7 +121,6 @@ class _RecordsScreenState extends State<RecordsScreen> {
       // ignore: prefer_const_constructors
       ExerciseTrendCard(),
       PartSetsCard(),
-      const Muted('통계는 나에게만 보여요.'),
     ];
   }
 }
@@ -178,33 +172,41 @@ class _CalendarDay extends StatelessWidget {
   }
 }
 
-/// 배지 한 줄: 받음은 청록 체크, 아직은 회색 자물쇠
-class _BadgeRow extends StatelessWidget {
-  const _BadgeRow(this.badge);
-  final (String, bool, String) badge;
+/// 배지. 얼마나 남았는지 글 대신 고리로 보인다. 큰 글씨에서는 한 줄에 하나씩
+class _BadgeGrid extends StatelessWidget {
+  const _BadgeGrid(this.badges);
+
+  /// 이름, 지금, 받는 데 필요한 수
+  final List<(String, int, int)> badges;
 
   @override
   Widget build(BuildContext context) {
-    final (name, earned, how) = badge;
-    // 글씨 크기를 따라 동그라미와 아이콘도 커지게 (디자인 리뷰 12/02 #3)
-    final circle = scaledIcon(context, 36, max: 56);
-    return LineRow(
-      left: Row(children: [
-        Container(
-          width: circle,
-          height: circle,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: earned ? AppColors.primary : AppColors.track),
-          child: Icon(earned ? Icons.check : Icons.lock_outline,
-              size: scaledIcon(context, 20, max: 32), color: earned ? Colors.white : AppColors.textSub),
-        ),
-        const SizedBox(width: AppSpace.m),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name, style: AppText.bodyStrong),
-            Muted(earned ? '받았어요' : how, bottom: 0),
-          ]),
-        ),
-      ]),
+    final cells = [for (final b in badges) _cell(context, b)];
+    if (isLargeText(context)) return Column(children: cells);
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final c in cells) Expanded(child: c)]);
+  }
+
+  Widget _cell(BuildContext context, (String, int, int) badge) {
+    final (name, now, goal) = badge;
+    final earned = now >= goal;
+    return Semantics(
+      label: earned ? '$name 배지, 받았어요' : '$name 배지, $goal 중 $now',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
+        child: Column(children: [
+          ProgressRing(
+            now / goal,
+            size: scaledIcon(context, 64, max: 96),
+            stroke: 5,
+            child: IconBadge(earned ? Icons.check : Icons.lock_outline,
+                background: earned ? AppColors.primary : AppColors.surface, color: earned ? Colors.white : AppColors.textSub),
+          ),
+          const SizedBox(height: AppSpace.s),
+          WordText(name, textAlign: TextAlign.center, style: AppText.bodyStrong),
+          if (!earned) Text('$now / $goal', style: AppText.smallSub),
+        ]),
+      ),
     );
   }
 }

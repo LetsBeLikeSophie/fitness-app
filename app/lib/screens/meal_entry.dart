@@ -84,9 +84,7 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
       return;
     }
     demo.setEaten(slot, customAmount, foods: foods);
-    final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
-    toastOn(messenger, '$slot을 약 ${formatNumber(eatenFoodsKcal(foods))} kcal로 기록했어요');
   }
 
   @override
@@ -100,15 +98,12 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
       keepLabel: '계속 고르기',
       okLabel: '버리고 나가기',
       child: Scaffold(
-        appBar: AppBar(title: Text('$slot 직접 입력')),
+        appBar: pageBar(context, '$slot 직접 입력'),
         body: TabBody(top: AppSpace.s, children: [
-          const Muted('먹은 음식을 고르면 칼로리를 대략 계산해요.'),
-          const FieldLabel('음식 찾기'),
-          const SizedBox(height: AppSpace.xs),
           TextField(
             controller: search,
             decoration: InputDecoration(
-              hintText: '예: 김치찌개',
+              hintText: '음식 찾기 (예: 김치찌개)',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: searching
                   ? IconButton(tooltip: '지우기', icon: const Icon(Icons.close), onPressed: () => setState(search.clear))
@@ -121,7 +116,7 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
             ChipWrap([
               for (final g in foodGroups) SelectChip(g, selected: g == group, onSelected: (_) => setState(() => group = g)),
             ]),
-          if (list.isEmpty) const Muted('목록에 없는 음식이에요. 아래에서 직접 넣어 주세요.', top: AppSpace.s),
+          if (list.isEmpty) const Muted('목록에 없어요. 직접 넣어 주세요.', top: AppSpace.s),
           for (final f in list)
             LineRow(
               onTap: () => _add(EatenFood(f.name, f.unit, f.kcal)),
@@ -132,7 +127,7 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
               right: _AddMark(_picked(f)),
             ),
           AppButton('목록에 없는 음식 넣기', kind: ButtonKind.soft, onPressed: _addOwn),
-          const Muted('음식 칼로리는 대략적인 값이라 양과 조리법에 따라 달라요.', top: AppSpace.s),
+          const Muted('칼로리는 양과 조리법에 따라 달라요.', top: AppSpace.s),
         ]),
         bottomNavigationBar: BottomActionBar(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -266,7 +261,7 @@ class _OwnFoodDialogState extends State<_OwnFoodDialog> {
             onChanged: (v) => setState(() => kcal = v),
             onSubmitted: (_) => _done(),
           ),
-          const Muted('포장지나 메뉴판에 적힌 칼로리를 적으면 돼요.', top: AppSpace.s, bottom: 0),
+          const Muted('포장지·메뉴판의 칼로리를 적어요.', top: AppSpace.s, bottom: 0),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('그만두기')),

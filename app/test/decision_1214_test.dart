@@ -47,7 +47,7 @@ void main() {
     demoNavigatorKey.currentState!.pushNamed(Routes.mealPost);
     await tester.pumpAndSettle();
     final slot = demo.todayMeals.first.title;
-    await tester.tap(findText(slot).first);
+    await tester.tap(findText(slot).last);
     await tester.enterText(find.byType(TextFormField), '샐러드');
     await tester.pumpAndSettle();
     final go = findText('기록만 하기');

@@ -82,7 +82,7 @@ void main() {
     demo.mealPosts.insert(0, const MealPost('오늘 점심', '비빔밥', '좋아요', isToday: true, kcal: 520));
     addTearDown(() => demo.mealPosts.removeAt(0));
     await open(tester, 2.0, Routes.mealReply, arguments: const MealReplyArgs(0));
-    final text = findText('약 520 kcal로 계산했어요(AI 추정)');
+    final text = findText('약 520 kcal (AI 추정)');
     await tester.ensureVisible(text);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

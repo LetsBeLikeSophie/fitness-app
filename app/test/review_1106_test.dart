@@ -58,8 +58,8 @@ void main() {
     await start(tester);
     await open(tester, Routes.records);
     expect(tester.takeException(), isNull);
-    await tester.scrollUntilVisible(findText('PT 일지를 처음 열어 보면 받아요'), 200, scrollable: find.byType(Scrollable).first);
-    expect(findText('PT 일지를 처음 열어 보면 받아요'), findsOneWidget);
+    await tester.scrollUntilVisible(findText('첫 PT 일지 확인'), 200, scrollable: find.byType(Scrollable).first);
+    expect(findText('0 / 1'), findsOneWidget, reason: '아직 안 받은 배지');
     await tester.scrollUntilVisible(findText('통계'), -200, scrollable: find.byType(Scrollable).first);
     await tester.tap(findText('통계'));
     await tester.pumpAndSettle();

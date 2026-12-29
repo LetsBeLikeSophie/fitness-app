@@ -25,10 +25,7 @@ class HelpRows extends StatelessWidget {
       // 화면 맨 위에 있던 줄을 옮겼다 (상사 의견 12/21). 선생님도 남길 수 있다
       if (AppConfig.feedbackRow)
         LineRow(
-          left: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            WordText('테스트 버전 의견 남기기'),
-            Muted('불편한 점, 헷갈린 점 무엇이든', bottom: 0),
-          ]),
+          left: const WordText('테스트 버전 의견 남기기'),
           showArrow: true,
           onTap: () => showFeedbackSheet(context),
         ),
@@ -74,10 +71,7 @@ class _InquiryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LineRow(
         // PT를 받지 않는 회원도 여기로 물어보면 된다고 알린다 (결정 d1223-3)
-        left: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('문의하기'),
-          Muted('PT·앱 이용 모두 카카오톡으로', bottom: 0),
-        ]),
+        left: const TitleNote('문의하기', 'PT·앱 이용 모두 카카오톡으로'),
         showArrow: true,
         onTap: () => openKakaoChannel(context),
       );

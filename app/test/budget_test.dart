@@ -107,7 +107,7 @@ void main() {
     expect(findText('3만 원'), findsNothing, reason: '결정 d1223-1 맞출 수 없는 금액은 버튼에 없다');
     await tap(tester, '11만 원');
     expect(findTextContaining('가장 저렴한 재료로 바꿔도'), findsNothing);
-    expect(findTextContaining('한 끼에 약 5,200원'), findsOneWidget);
+    expect(findTextContaining('한 끼 약 5,200원'), findsOneWidget);
     await tap(tester, '이 예산으로 맞추기');
     expect(demo.weeklyBudget, 110000);
     // 디자인 리뷰 12/22 #5 바꾼 음식이 있을 때만 '정리했어요'

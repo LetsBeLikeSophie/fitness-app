@@ -6,7 +6,7 @@ import '../../data/exercise_match.dart';
 import '../../data/mock_data.dart';
 import '../../logic/log_memo.dart';
 
-/// 회원에게 아직 보내지 않은 일지 (결정 d1102-2). 목업이라 메모리에만 둔다
+/// 회원에게 아직 보내지 않은 일지 (결정 d1102-2). 서버에 저장하기 전까지 이 기기에만 둔다 (demo.save)
 class LogDraft {
   const LogDraft(this.date, this.rows, this.stamp, this.comment, {this.memo = '', this.memoRead, this.memoReadText = ''});
   final DateTime date;
@@ -18,6 +18,29 @@ class LogDraft {
   /// 메모를 정리한 결과. 다시 열어도 다른 회원 이름·모르는 줄 안내가 남게 (리뷰 12/29 #1)
   final MemoResult? memoRead;
   final String memoReadText;
+
+  Map<String, Object?> toJson() => {
+        'date': date.toIso8601String(), 'stamp': stamp, 'comment': comment, 'memo': memo,
+        'memoReadText': memoReadText,
+        'memoRead': memoRead == null ? null : {'member': memoRead!.member, 'unknown': memoRead!.unknown},
+        'rows': [for (final r in rows) r.toJson()],
+      };
+
+  factory LogDraft.fromJson(Map<String, dynamic> j) => LogDraft(
+      DateTime.parse(j['date'] as String),
+      [for (final r in j['rows'] as List) LogRow.fromJson(r as Map<String, dynamic>)],
+      j['stamp'] as String,
+      j['comment'] as String,
+      memo: j['memo'] as String,
+      memoReadText: j['memoReadText'] as String? ?? '',
+      memoRead: _memoReadFrom(j['memoRead'] as Map<String, dynamic>?));
+
+  /// 다시 열었을 때 쓰는 것(적힌 회원 이름, 모르는 줄)만 되살린다. 종목은 이미 [rows]에 들어 있다
+  static MemoResult? _memoReadFrom(Map<String, dynamic>? j) => j == null
+      ? null
+      : (MemoResult()
+        ..member = j['member'] as String?
+        ..unknown.addAll([for (final u in j['unknown'] as List) u as String]));
 }
 
 final Map<String, LogDraft> logDrafts = {};
@@ -34,6 +57,12 @@ class LogLine {
   bool bar;
   bool perSide;
   String note;
+
+  Map<String, Object?> toJson() => {'kg': kg, 'reps': reps, 'sets': sets, 'bar': bar, 'perSide': perSide, 'note': note};
+
+  factory LogLine.fromJson(Map<String, dynamic> j) => LogLine(
+      kg: j['kg'] as String, reps: j['reps'] as String, sets: j['sets'] as String,
+      bar: j['bar'] == true, perSide: j['perSide'] == true, note: j['note'] as String);
 
   LogLine copy() => LogLine(kg: kg, reps: reps, sets: sets, bar: bar, perSide: perSide, note: note);
   String get fingerprint => [kg, reps, sets, bar, perSide, note].join(',');
@@ -136,6 +165,25 @@ class LogRow {
   }
 
   LogRow();
+
+  Map<String, Object?> toJson() => {
+        'exercise': exercise, 'custom': custom, 'customName': customName, 'seconds': seconds, 'linked': linked,
+        'desc': desc, 'folded': folded, 'unsure': unsure, 'aiWritten': aiWritten, 'videos': videos, 'lines': [for (final l in lines) l.toJson()],
+      };
+
+  factory LogRow.fromJson(Map<String, dynamic> j) => LogRow()
+    ..exercise = j['exercise'] as String?
+    ..custom = j['custom'] == true
+    ..customName = j['customName'] as String
+    ..lines.clear()
+    ..lines.addAll([for (final l in j['lines'] as List) LogLine.fromJson(l as Map<String, dynamic>)])
+    ..seconds = j['seconds'] == true
+    ..linked = j['linked'] == true
+    ..desc = j['desc'] as String
+    ..folded = j['folded'] == true
+    ..unsure = j['unsure'] == true
+    ..aiWritten = j['aiWritten'] == true
+    ..videos.addAll([for (final v in j['videos'] as List) v as String]);
 
   /// 임시 저장과 화면이 같은 줄을 쓰지 않게 복사한다 (리뷰 11/07 #4)
   LogRow copy() => LogRow()

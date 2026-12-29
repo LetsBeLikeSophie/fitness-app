@@ -88,7 +88,7 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
     // 무료 취소 기한이 이미 지난 칸이면 승인 뒤 취소가 차감된다는 걸 미리 알린다 (리뷰 11/19 #2)
     final late = start.difference(now) < const Duration(hours: AppConfig.ptFreeCancelHours);
     final forMakeup = makeup;
-    // 신청 종류를 한 번 정하고 제목·안내·알림 띠 문구를 함께 고른다 (디자인 리뷰 11/24 #3)
+    // 신청 종류를 한 번 정하고 제목·안내를 함께 고른다 (디자인 리뷰 11/24 #3)
     final kind = from != null ? _RequestKind.change : (forMakeup != null ? _RequestKind.makeup : _RequestKind.normal);
     final title = switch (kind) {
       _RequestKind.change => '${ptWhen(start)}(으)로 바꿔 달라고 신청할까요?',
@@ -116,22 +116,13 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
       changing = null;
       makeup = null;
     });
-    toast(
-        context,
-        switch (kind) {
-          _RequestKind.change => '시간 바꾸기를 신청했어요. 선생님이 답하면 알려 드릴게요',
-          _RequestKind.makeup => '보강을 신청했어요. 선생님이 답하면 알려 드릴게요',
-          _RequestKind.normal => '신청했어요. 선생님이 답하면 알려 드릴게요',
-        });
   }
 
   Future<void> _cancel(PtBooking b) async {
     final now = DateTime.now();
     final status = ptStatusAt(b, now);
     if (status == PtStatus.requested) {
-      final undo = demo.ptUndo(b);
       demo.update(() => b.status = PtStatus.cancelled);
-      toast(context, '신청을 취소했어요', actionLabel: '되돌리기', onAction: undo);
       return;
     }
     // 24시간 전까지는 무료, 지나면 1회 차감 (결정 d1117-pt2·pt3)
@@ -156,7 +147,6 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
       }
       if (changing == b) changing = null;
     });
-    toast(context, free ? '수업을 취소했어요' : '수업을 취소했어요. PT 1회가 차감됐어요');
   }
 
   /// 취소 상자 아래 한 줄 안내 (디자인 리뷰 11/27 #4)
@@ -221,7 +211,7 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
             AppButton('보강 신청하기', kind: ButtonKind.soft, top: AppSpace.xs, onPressed: () => _startMakeup(b)),
           const SizedBox(height: AppSpace.s),
         ],
-      if (upcoming.isEmpty) const Muted('잡힌 수업이 없어요. 아래에서 시간을 골라 신청해 보세요.'),
+      if (upcoming.isEmpty) const Muted('잡힌 수업이 없어요.'),
       for (final b in upcoming)
         MyBookingCard(
           b,
@@ -255,7 +245,7 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
       if (slots.isEmpty && opened.isNotEmpty)
         const SlotEmpty.passed()
       else if (slots.isEmpty)
-        const SlotEmpty('이날은 선생님이 수업 시간을 열지 않았어요. 다른 날을 골라 주세요.')
+        const SlotEmpty('이날은 열린 수업이 없어요.')
       else
         SlotGrid(children: [
           for (final s in slots) MemberSlot(start: s, now: now, me: me, onRequest: () => _request(s)),
@@ -275,8 +265,7 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
           ),
       ],
       const SizedBox(height: AppSpace.l),
-      Muted('수업 ${AppConfig.ptFreeCancelHours}시간 전까지는 무료로 취소할 수 있어요. 그 뒤에 취소하거나 오지 않으면 PT 1회가 차감돼요. '
-          '사정이 있으면 선생님이 차감을 빼 줄 수 있어요.'),
+      Muted('수업 ${AppConfig.ptFreeCancelHours}시간 전까지 무료 취소 · 그 뒤 취소하거나 오지 않으면 PT 1회 차감'),
     ];
     return widget.embedded
         ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)

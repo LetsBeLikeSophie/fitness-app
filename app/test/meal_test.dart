@@ -50,7 +50,7 @@ void main() {
     expect(findTextContaining('이번 달 3 / 5회'), findsOneWidget);
     await tap(tester, findText('눌러서 사진 선택'));
     await tap(tester, findText('올리기'));
-    expect(findText('AI 답변을 받지 못했어요'), findsOneWidget);
+    expect(findText('AI 답변을 받지 못했어요'), findsWidgets);
     expect(demo.aiUsed, 3);
     expect(demo.mealPosts.first.kcal, isNull, reason: '리뷰 11/13 #1 실패하면 칼로리를 더하지 않는다');
     expect(demo.mealPosts.first.replied, isFalse);
@@ -89,7 +89,7 @@ void main() {
 
   testWidgets('#4 고른 끼니로 저장된다', (tester) async {
     await openPost(tester);
-    await tap(tester, findText('저녁'));
+    await tap(tester, findText('저녁').last); // 뒤에 보이는 홈에도 '저녁'이 있다
     await tap(tester, findText('눌러서 사진 선택'));
     await tap(tester, findText('올리기'));
     expect(demo.mealPosts.first.date, '오늘 저녁');
@@ -158,7 +158,7 @@ void main() {
       demoNavigatorKey.currentState!.pop();
       await tester.pumpAndSettle();
     }
-    expect(findTextContaining('AI 답변 없이 저장했어요'), findsOneWidget);
+    expect(findTextContaining('AI 답변 없이 기록했어요'), findsOneWidget);
     expect(demo.postedRecordOnly(post.date.substring(3)), isTrue);
     expect(demo.postedUnreplied(post.date.substring(3)), isFalse);
     demo.mealPosts.removeAt(0);
@@ -188,7 +188,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(demo.mealPostedToday, isFalse);
     await tap(tester, findText('먹었어요').first);
-    // 먹은 양을 고르면 체크된다 (결정 d1112-2)
+    // 한 번 누르면 바로 '다 먹음'. 다시 누르면 양을 고친다 (결정 d1112-2)
+    expect(demo.eatenAmount(demo.eatenMeals.first), '다 먹음');
+    await tap(tester, findText('먹었어요 · 다 먹음').first);
     await tap(tester, findTextContaining('조금 · 약'));
     expect(demo.eatenMeals, isNotEmpty);
     expect(demo.eatenAmount(demo.eatenMeals.first), '조금');

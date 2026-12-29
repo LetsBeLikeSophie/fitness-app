@@ -113,6 +113,10 @@ class MoreLink extends StatelessWidget {
       ]);
 }
 
+/// 고르는 부품(Seg·칩·요일)의 글씨. 고른 것은 청록 굵게
+TextStyle _pickStyle(bool selected) => TextStyle(
+    color: selected ? AppColors.primaryDark : AppColors.text, fontWeight: selected ? FontWeight.w700 : FontWeight.w400);
+
 /// 여러 개 중 하나 고르기 (예: 남/여, 상/중/하)
 class Seg extends StatelessWidget {
   const Seg({super.key, required this.options, required this.value, required this.onChanged});
@@ -230,9 +234,7 @@ class _SegButton extends StatelessWidget {
             child: Center(
               child: WordText(label,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: selected ? AppColors.primaryDark : AppColors.text,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400)),
+                  style: _pickStyle(selected)),
             ),
           ),
         ),
@@ -255,9 +257,7 @@ class SelectChip extends StatelessWidget {
         materialTapTargetSize: MaterialTapTargetSize.padded,
         visualDensity: VisualDensity.standard,
         selected: selected,
-        labelStyle: TextStyle(
-            color: selected ? AppColors.primaryDark : AppColors.text,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w400),
+        labelStyle: _pickStyle(selected),
         onSelected: onSelected,
       );
 }
@@ -273,22 +273,49 @@ class ChipWrap extends StatelessWidget {
       Wrap(spacing: AppSpace.s, runSpacing: isLargeText(context) ? AppSpace.s : 0, children: children);
 }
 
-/// 가로로 스크롤되는 날짜·요일 칩
+/// 옆으로 밀어 전날·다음 날로 옮긴다. 요일 칩을 정확히 누르지 않아도 되게
+class DaySwipe extends StatelessWidget {
+  const DaySwipe({super.key, required this.day, required this.onChanged, required this.child});
+  final int day;
+  final ValueChanged<int> onChanged;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onHorizontalDragEnd: (d) {
+          final v = d.primaryVelocity ?? 0;
+          // 세로로 스크롤하다 살짝 비낀 것은 넘기지 않는다
+          if (v.abs() < 300) return;
+          final next = day + (v < 0 ? 1 : -1);
+          if (next >= 0 && next < 7) onChanged(next);
+        },
+        child: child,
+      );
+}
+
+/// 날짜·요일 칩. 일주일(7칸)은 한눈에 보이게 화면 폭에 나누고, 더 많거나 글씨가 크면 가로로 스크롤한다
 class DayChips extends StatelessWidget {
-  /// 두 줄 칩: 위는 요일, 아래는 작은 글씨로 '오늘'/'휴식' (결정 dd1031-daychip).
-  /// labels의 '화 휴식'을 나눠 쓴다. 칩 높이가 같게 아랫줄이 비어도 자리를 둔다
-  Widget _label(int i) {
+  /// '화 휴식'을 요일과 작은 글('오늘', '휴식')로 나눈다
+  (String, List<String>) _parts(int i) {
     // 첫 빈칸에서만 나눈다. '시작 전'이 '시작·전'이 되지 않게 (디자인 리뷰 12/21 #5)
     final cut = labels[i].indexOf(' ');
-    final day = cut < 0 ? labels[i] : labels[i].substring(0, cut);
-    final notes = [if (i == today) '오늘', if (cut >= 0) labels[i].substring(cut + 1)];
+    return (
+      cut < 0 ? labels[i] : labels[i].substring(0, cut),
+      [if (i == today) '오늘', if (cut >= 0) labels[i].substring(cut + 1)],
+    );
+  }
+
+  /// 두 줄 칩: 위는 요일, 아래는 작은 글씨로 '오늘'/'휴식' (결정 dd1031-daychip).
+  /// 칩 높이가 같게 아랫줄이 비어도 자리를 둔다
+  Widget _label(int i) {
+    final (day, notes) = _parts(i);
     final on = i == selected;
     // 칩 폭이 들쭉날쭉하지 않게 최소 폭. '오늘·휴식'처럼 길어질 수 있어 고정 폭은 쓰지 않는다
     return ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(day, style: TextStyle(color: on ? AppColors.primaryDark : AppColors.text, fontWeight: on ? FontWeight.w700 : FontWeight.w400)),
-      Text(notes.isEmpty ? ' ' : notes.join('·'), style: AppText.small.copyWith(color: on ? AppColors.primaryDark : AppColors.textSub)),
+        Text(day, style: _pickStyle(on)),
+        Text(notes.isEmpty ? ' ' : notes.join('·'), style: AppText.small.copyWith(color: on ? AppColors.primaryDark : AppColors.textSub)),
       ]),
     );
   }
@@ -301,8 +328,56 @@ class DayChips extends StatelessWidget {
   /// 오늘인 칸. 주면 그 칩 아랫줄에 '오늘'을 써서 식단·운동 탭이 같은 모양이 된다 (리뷰 11/01 #6)
   final int? today;
 
+  /// 일주일 칸 하나: 요일 네모 + 아래 작은 글. 글이 네모 밖에 있어 글이 없는 요일도 가운데가 맞는다
+  Widget _weekCell(int i) {
+    final (day, notes) = _parts(i);
+    final on = i == selected;
+    final radius = BorderRadius.circular(AppRadius.box);
+    return Semantics(
+      button: true,
+      selected: on,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () => onSelect(i),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxs),
+              child: Ink(
+                height: 40,
+                decoration: BoxDecoration(
+                  color: on ? AppColors.primarySoft : AppColors.surface,
+                  borderRadius: radius,
+                  border: Border.all(color: on ? AppColors.primary : AppColors.surface, width: 1.5),
+                ),
+                child: Center(child: Text(day, style: _pickStyle(on))),
+              ),
+            ),
+            const SizedBox(height: AppSpace.xxs),
+            // 좁은 폰에서 '오늘·휴식'이 옆 칸을 넘지 않게
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(notes.isEmpty ? ' ' : notes.join('·'), style: i == today ? AppText.smallAccent : AppText.smallSub),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // 큰 글씨 기준은 LineRow와 같은 1.3배
+    if (labels.length == 7 && MediaQuery.textScalerOf(context).scale(1) < 1.3) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpace.s),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (var i = 0; i < labels.length; i++) Expanded(child: _weekCell(i)),
+        ]),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.m),
       child: SingleChildScrollView(
@@ -329,6 +404,52 @@ class DayChips extends StatelessWidget {
   }
 }
 
+/// 톡 튀어나오는 움직임. 완료·선택을 알림 띠 대신 누른 자리에서 알린다.
+/// [on]을 주면 꺼짐에서 켜짐으로 바뀔 때, 안 주면 처음 나타날 때 한 번 움직인다. 폰에서 동작 줄이기를 켰으면 움직이지 않는다
+class PopIn extends StatefulWidget {
+  const PopIn({super.key, this.on, required this.child});
+  final bool? on;
+  final Widget child;
+
+  @override
+  State<PopIn> createState() => _PopInState();
+}
+
+class _PopInState extends State<PopIn> with SingleTickerProviderStateMixin {
+  late final _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 350), value: 1);
+  late final _scale = TweenSequence([
+    TweenSequenceItem(tween: Tween(begin: .6, end: 1.25).chain(CurveTween(curve: Curves.easeOut)), weight: 55),
+    TweenSequenceItem(tween: Tween(begin: 1.25, end: 1.0).chain(CurveTween(curve: Curves.easeInOut)), weight: 45),
+  ]).animate(_motion);
+  bool _shown = false;
+
+  void _play() {
+    if (!MediaQuery.disableAnimationsOf(context)) _motion.forward(from: 0);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_shown && widget.on == null) _play();
+    _shown = true;
+  }
+
+  @override
+  void didUpdateWidget(PopIn old) {
+    super.didUpdateWidget(old);
+    if (widget.on == true && old.on == false) _play();
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ScaleTransition(scale: _scale, child: widget.child);
+}
+
 class CheckCircle extends StatelessWidget {
   const CheckCircle(this.on, {super.key});
   final bool on;
@@ -337,7 +458,10 @@ class CheckCircle extends StatelessWidget {
   Widget build(BuildContext context) {
     // 글씨 크기를 따라 커지고, 안 고른 테두리도 잘 보이게 (디자인 리뷰 12/02-2 #2)
     final size = scaledIcon(context, 22, max: 36);
-    return Container(
+    return PopIn(
+      on: on,
+      child: AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -346,6 +470,7 @@ class CheckCircle extends StatelessWidget {
         border: Border.all(color: on ? AppColors.primary : AppColors.controlBorder, width: 2),
       ),
       child: on ? Icon(Icons.check, size: scaledIcon(context, 14, max: 24), color: Colors.white) : null,
+      ),
     );
   }
 }

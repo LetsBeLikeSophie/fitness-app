@@ -53,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('운동 시작'), findsOneWidget);
     expect(demo.workoutDaysThisWeek, 1);
-    expect(findTextContaining('다음 주부터는 월·수·금요일에 운동해요'), findsOneWidget);
+    expect(findTextContaining('다음 주부터는 월·수·금요일에 해요'), findsOneWidget);
 
     demo.dateOverride = DateTime(2026, 12, 14);
     expect(demo.inFirstWeek, isFalse);

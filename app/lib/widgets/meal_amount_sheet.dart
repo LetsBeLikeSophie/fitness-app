@@ -8,7 +8,14 @@ import '../routes.dart';
 import '../state/demo_state.dart';
 import 'common.dart';
 
-/// '먹었어요'를 누르면 먹은 양을 고른다. 이미 고른 끼니는 양을 바꾸거나 되돌릴 수 있다 (결정 d1112-2)
+/// 한 번 누르면 바로 '다 먹음'으로 기록한다. 양이 달랐으면 다시 눌러서 고친다.
+/// 동그라미와 칼로리 고리가 움직여 알림은 띄우지 않는다
+Future<void> logMeal(BuildContext context, String slot, int planKcal) async {
+  if (demo.eatenMeals.contains(slot)) return pickMealAmount(context, slot, planKcal);
+  demo.setEaten(slot, '다 먹음');
+}
+
+/// 먹은 양을 고르는 창. 이미 고른 끼니는 양을 바꾸거나 되돌릴 수 있다 (결정 d1112-2)
 /// AI 답변 없이 기록만 한 끼니도 이 창으로 양을 골라 식단표 칼로리로 센다 (결정 d1212-1)
 /// 식단표와 다르게 먹었으면 '직접 입력'으로 먹은 음식을 고른다 (사용자 요청 2026-12-28)
 Future<void> pickMealAmount(BuildContext context, String slot, int planKcal) async {
@@ -28,7 +35,6 @@ Future<void> pickMealAmount(BuildContext context, String slot, int planKcal) asy
     builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       SheetTitle('$slot, 얼마나 먹었어요?'),
       // 쉬운 말로, 고르기 전에 칼로리를 보여 준다 (리뷰 11/17 #6)
-      const Muted('고른 양에 맞춰 오늘 먹은 칼로리를 대략 계산해요.'),
       for (final amount in AppConfig.mealAmountFactors.keys)
         AppButton('$amount · 약 ${formatNumber(amountKcal(planKcal, amount))} kcal',
             kind: eaten && demo.eatenAmount(slot) == amount ? ButtonKind.primary : ButtonKind.soft,

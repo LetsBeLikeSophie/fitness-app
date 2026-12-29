@@ -31,6 +31,41 @@ class ExerciseThumb extends StatelessWidget {
   }
 }
 
+/// 끼니 이름에 맞는 아이콘. 홈 식단 줄과 식단 탭 카드가 같이 쓴다
+IconData mealIcon(String slot) => switch (slot) {
+      '아침' => Icons.wb_twilight,
+      '점심' => Icons.wb_sunny_outlined,
+      '간식' => Icons.cookie_outlined,
+      '저녁' => Icons.nightlight_outlined,
+      _ => Icons.restaurant_outlined,
+    };
+
+/// 줄 앞에 두는 동그란 아이콘 (끼니, 배지). 글씨 크기를 따라 커진다
+class IconBadge extends StatelessWidget {
+  const IconBadge(this.icon, {super.key, this.background = AppColors.primarySoft, this.color = AppColors.primaryDark});
+
+  IconBadge.meal(String slot, {super.key})
+      : icon = mealIcon(slot),
+        background = AppColors.primarySoft,
+        color = AppColors.primaryDark;
+
+  final IconData icon;
+  final Color background;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = scaledIcon(context, 36, max: 56);
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: background),
+      child: Icon(icon, size: scaledIcon(context, 20, max: 32), color: color),
+    );
+  }
+}
+
 /// 누를 수 없는 작은 정보 표시: 회색 알약, 주의할 내용만 주황 (결정 dd1101-infotag)
 class InfoTag extends StatelessWidget {
   const InfoTag(this.text, {super.key, this.caution = false});
@@ -179,9 +214,9 @@ class MealPostStatus extends StatelessWidget {
 
 /// 굵은 제목 + 회색 설명 + 버튼으로 된 알림 카드. 홈·식단·운동 탭이 같이 쓴다 (디자인 리뷰 12/27 #6)
 class NoticeCard extends StatelessWidget {
-  const NoticeCard({super.key, required this.title, required this.body, required this.action, this.accent = false});
+  const NoticeCard({super.key, required this.title, this.body, required this.action, this.accent = false});
   final String title;
-  final String body;
+  final String? body;
 
   /// 아래에 놓는 버튼(AppButton 또는 ButtonPair)
   final Widget action;
@@ -192,7 +227,7 @@ class NoticeCard extends StatelessWidget {
         accent: accent,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           WordText(title, style: AppText.bodyStrong),
-          Muted(body, bottom: 0),
+          if (body case final b?) Muted(b, bottom: 0),
           action,
         ]),
       );
@@ -209,9 +244,6 @@ class PlanExampleBanner extends StatelessWidget {
     return NoticeCard(
       accent: true,
       title: '아직 예시예요',
-      body: demo.calorieCalculated
-          ? '만들기를 누르면 적어 주신 몸 정보에 맞춰 만들어요.'
-          : '몸 정보를 적으면 내 것으로 만들어요. 못 먹는 음식과 아픈 부위도 그때 빼 드려요.',
       action: AppButton('식단·운동 루틴 만들기', onPressed: onMake),
     );
   }
@@ -263,14 +295,11 @@ class PlanPeriodBanner extends StatelessWidget {
     return NoticeCard(
       accent: true,
       title: '${month ? '한 달이' : '일주일이'} 지났어요. 새로 만들까요?',
-      body: '$cost 지금 식단·루틴을 한 번 더 해도 돼요.',
+      body: cost,
       action: ButtonPair(
         // 무료 횟수를 다 썼으면 눌러도 만들 수 없으니 '한 번 더 하기'를 진하게 권한다 (리뷰 12/27 #4)
         left: AppButton('한 번 더 하기', kind: demo.quotaExhausted ? main : other, onPressed: () {
-          final from = demo.planPeriodFrom;
           demo.update(() => demo.planPeriodFrom = demo.today);
-          toast(context, '지금 식단·루틴으로 ${month ? '한 달' : '일주일'} 더 해요',
-              actionLabel: '되돌리기', onAction: () => demo.update(() => demo.planPeriodFrom = from));
         }),
         right: AppButton('새로 만들기', kind: demo.quotaExhausted ? other : main, onPressed: onRegenerate),
       ),

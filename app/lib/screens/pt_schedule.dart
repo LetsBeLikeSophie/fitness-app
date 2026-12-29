@@ -53,7 +53,7 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
       // 시간 바꾸기를 승인하면 원래 예약은 자동으로 취소 (차감 없음). 거절하면 원래 예약이 그대로 (결정 d1122-2)
       if (approve && b.replaces != null && ptHoldsSlot(b.replaces!.status)) b.replaces!.status = PtStatus.cancelled;
     });
-    toast(context, '${b.member} 님 ${ptWhen(b.start)} 신청을 ${approve ? '승인' : '거절'}했어요. 회원에게 알려 드려요',
+    toast(context, '${b.member} 님 ${ptWhen(b.start)} 신청을 ${approve ? '승인' : '거절'}했어요',
         actionLabel: '되돌리기', onAction: undo);
   }
 
@@ -65,7 +65,7 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
       // 0 아래로는 내려가지 않게 (리뷰 11/22 #1)
       demo.ptLeft[b.member] = ((demo.ptLeft[b.member] ?? 0) - 1).clamp(0, 999);
     });
-    toast(context, result == PtStatus.done ? '${b.member} 님 수업을 기록했어요. PT 1회가 차감됐어요' : '${b.member} 님이 오지 않은 것으로 기록했어요. PT 1회가 차감됐어요',
+    toast(context, result == PtStatus.done ? '${b.member} 님 PT 1회를 차감했어요' : '${b.member} 님 결석 · PT 1회를 차감했어요',
         actionLabel: '되돌리기', onAction: undo);
   }
 
@@ -77,13 +77,11 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
       demo.ptLeft[b.member] = (demo.ptLeft[b.member] ?? 0) + 1;
     });
     // 다른 처리처럼 잘못 눌렀을 때 되돌릴 수 있게 (디자인 리뷰 11/19 #2)
-    toast(context, '${b.member} 님 차감을 이번만 빼 줬어요', actionLabel: '되돌리기', onAction: undo);
+    toast(context, '${b.member} 님 PT 1회를 돌려줬어요', actionLabel: '되돌리기', onAction: undo);
   }
 
   void _settle(PtBooking b) {
-    final undo = demo.ptUndo(b);
     demo.update(() => b.settled = true);
-    toast(context, '${b.member} 님 차감을 그대로 두었어요', actionLabel: '되돌리기', onAction: undo);
   }
 
   void _toggle(DateTime start, DateTime now) {
@@ -108,12 +106,12 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
               ? (b.replaces != null
                   ? '시간 바꾸기 신청이에요. 승인하면 원래 예약(${ptWhen(b.replaces!.start)})은 자동으로 취소돼요.'
                   : b.makeupFor != null
-                      ? '취소했던 ${ptWhen(b.makeupFor!.start)} 수업의 보강 신청이에요. 승인하거나 거절해 주세요.'
+                      ? '취소했던 ${ptWhen(b.makeupFor!.start)} 수업의 보강 신청이에요.'
                       : b.urgent
-                          ? '곧 시작하는 급한 신청이에요. 승인하거나 거절해 주세요.'
-                          : '답을 기다리는 신청이에요. 승인하거나 거절해 주세요.')
+                          ? '곧 시작하는 급한 신청이에요.'
+                          : '답을 기다리는 신청이에요.')
               // '닫기' 버튼과 헷갈리지 않게 시간 칸 이야기는 '취소'로 (디자인 리뷰 11/23 #4)
-              : '${b.makeupFor != null ? '보강 수업이에요. ' : ''}확정된 수업이에요. 수업이 끝나면 지난 수업 처리에서 기록해요. 이 시간을 닫으려면 먼저 수업을 취소해 주세요.',
+              : '${b.makeupFor != null ? '보강 수업이에요. ' : ''}확정된 수업이에요. 이 시간을 닫으려면 먼저 수업을 취소해 주세요.',
           top: AppSpace.xs,
         ),
         if (requested)
@@ -162,7 +160,7 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
         c.replaces = null;
       }
     });
-    toast(context, '${b.member} 님 ${ptWhen(b.start)} 수업을 취소하고 알렸어요. 횟수는 줄지 않아요', actionLabel: '되돌리기', onAction: undo);
+    toast(context, '${b.member} 님 ${ptWhen(b.start)} 수업을 취소하고 알렸어요', actionLabel: '되돌리기', onAction: undo);
   }
 
   @override
@@ -195,7 +193,7 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
           AppCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               WordText('${b.member} · ${ptWhen(b.start)}', style: AppText.bodyStrong),
-              const Muted('수업을 했는지 기록해 주세요. 어느 쪽이든 PT 1회가 차감돼요.', bottom: 0),
+              const Muted('어느 쪽이든 PT 1회가 차감돼요.', bottom: 0),
               ButtonPair(
                 left: AppButton('수업 했어요', onPressed: () => _finish(b, PtStatus.done)),
                 right: AppButton('안 왔어요', kind: ButtonKind.quiet, onPressed: () => _finish(b, PtStatus.noShow)),
@@ -216,7 +214,7 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
           ),
       ],
       const H2('수업 시간 열기'),
-      const Muted('눌러서 회원이 신청할 수 있는 시간을 열고 닫아요.'),
+      const Muted('눌러서 열고 닫아요.'),
       DayChips(labels: ptDayChipLabels(days), selected: day, today: 0, onSelect: (i) => setState(() => day = i)),
       if (hours.isEmpty)
         const SlotEmpty.passed()

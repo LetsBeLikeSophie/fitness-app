@@ -18,6 +18,11 @@ enum DayMark { workout, rest, none }
 /// [ago]일 전이 어떤 날인지. 최근 7일 동그라미와 내 기록 달력이 같은 계산을 쓴다 (결정 dd1215-restday)
 DayMark dayMarkAgo(int ago) {
   final date = demo.today.subtract(Duration(days: ago));
+  // 실제 회원은 폰에 남은 내 기록만. 아래의 예시 날짜는 둘러보기·데모용
+  if (demo.usesRealRecords) {
+    if (ago == 0 ? demo.workoutDone : ago > 0 && demo.didWorkoutOn(date)) return DayMark.workout;
+    return ago > 0 && demo.isRealRestDay(date) ? DayMark.rest : DayMark.none;
+  }
   // 어제 하던 운동을 나중에 기록으로 남긴 날도 운동한 날 (결정 d1211-1)
   if (recentDoneDaysAgo.contains(ago) || (ago == 0 && demo.workoutDone) || (ago > 0 && demo.didWorkoutOn(date))) {
     return DayMark.workout;
@@ -25,8 +30,12 @@ DayMark dayMarkAgo(int ago) {
   return recentRestDaysAgo.contains(ago) ? DayMark.rest : DayMark.none;
 }
 
-/// 최근 7일 칸의 표시. 오늘은 식단만 올려도 연속 기록에 들어가서 채운다
-DayMark recentDayMark(int k) => k == 0 && demo.recordedToday ? DayMark.workout : dayMarkAgo(k);
+/// 최근 7일 칸의 표시. 식단만 올려도 연속 기록에 들어가서 채운다
+DayMark recentDayMark(int k) {
+  if (k == 0 && demo.recordedToday) return DayMark.workout;
+  if (demo.usesRealRecords && k > 0 && demo.recordedMealAgo(k)) return DayMark.workout;
+  return dayMarkAgo(k);
+}
 
 /// 홈의 연속 기록을 최근 7일 동그라미로 보여 준다 (사용자 요청 2026-12-07).
 /// 운동한 날은 진한 청록에 불꽃, 쉬는 날은 달력처럼 연한 청록에 '쉼', 안 한 날은 회색, 오늘은 테두리 (결정 dd1215-restday).
@@ -84,7 +93,10 @@ class _Day extends StatelessWidget {
   Widget build(BuildContext context) {
     final done = mark == DayMark.workout, rest = mark == DayMark.rest;
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      Container(
+      // 오늘 기록하면 불꽃이 톡 켜진다
+      PopIn(
+        on: done,
+        child: Container(
         width: size,
         height: size,
         alignment: Alignment.center,
@@ -102,6 +114,7 @@ class _Day extends StatelessWidget {
                     child: Text('쉼', style: AppText.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700)),
                   )
                 : null,
+        ),
       ),
       const SizedBox(height: AppSpace.xxs),
       FittedBox(

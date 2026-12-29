@@ -8,6 +8,25 @@ import '../../theme/app_theme.dart';
 import '../common.dart';
 
 /// 탭 밖의 화면 (뒤로가기 있는 화면)
+/// 화면이 아래에서 올라온 창 안에 있는지 알린다 (routes.dart)
+class SheetScope extends InheritedWidget {
+  const SheetScope({super.key, required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<SheetScope>() != null;
+
+  @override
+  bool updateShouldNotify(SheetScope oldWidget) => false;
+}
+
+/// 화면 위 제목 줄. 창 안에서는 뒤로 가기 대신 오른쪽에 닫기를 둔다
+AppBar pageBar(BuildContext context, String title) => SheetScope.of(context)
+    ? AppBar(
+        automaticallyImplyLeading: false,
+        title: Text(title),
+        actions: const [CloseButton(), SizedBox(width: AppSpace.xs)],
+      )
+    : AppBar(title: Text(title));
+
 class AppPage extends StatelessWidget {
   const AppPage({super.key, this.title, this.controller, required this.children});
 
@@ -20,7 +39,7 @@ class AppPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: title == null ? null : AppBar(title: Text(title!)),
+      appBar: title == null ? null : pageBar(context, title!),
       body: TabBody(controller: controller, children: children),
     );
   }
@@ -68,13 +87,16 @@ class BottomActionBar extends StatelessWidget {
 }
 
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.onTap, this.accent = false, this.showArrow = false});
+  const AppCard({super.key, required this.child, this.onTap, this.accent = false, this.showArrow = false, this.padding = const EdgeInsets.all(AppSpace.mPlus)});
   final Widget child;
   final VoidCallback? onTap;
   final bool accent;
 
   /// 눌리는 카드임을 알리는 오른쪽 화살표. LineRow와 같은 모양 (디자인 리뷰 11/05 #6)
   final bool showArrow;
+
+  /// 안쪽 여백. 접는 줄(FoldTile)만 든 카드처럼 줄에 이미 여백이 있을 때 줄인다
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -93,12 +115,12 @@ class AppCard extends StatelessWidget {
                     border: Border(
                         left: BorderSide(color: AppColors.primary, width: 4)))
                 : null,
-            padding: const EdgeInsets.all(AppSpace.mPlus),
+            padding: padding,
             child: showArrow
                 ? Row(children: [
                     Expanded(child: child),
                     const SizedBox(width: AppSpace.xs),
-                    Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
+                    const RowArrow(),
                   ])
                 : child,
           ),
@@ -121,8 +143,11 @@ class FoldTile extends StatelessWidget {
         child: ExpansionTile(
           title: title,
           subtitle: subtitle,
+          // 한 줄짜리 제목이 필요 이상으로 높지 않게, 누르기에는 충분하게
+          minTileHeight: 48,
           tilePadding: EdgeInsets.zero,
           childrenPadding: EdgeInsets.zero,
+          expandedAlignment: Alignment.centerLeft,
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: children,
         ),
@@ -188,7 +213,7 @@ class HighlightCard extends StatelessWidget {
               // 누를 곳이 없는 알림 카드에는 화살표를 붙이지 않는다
               if (onTap != null) ...[
                 const SizedBox(width: AppSpace.xs),
-                Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
+                const RowArrow(),
               ],
             ]),
           ),
@@ -200,8 +225,9 @@ class HighlightCard extends StatelessWidget {
 
 /// 게스트 모드 안내 (탭 화면 위쪽)
 class GuestBanner extends StatelessWidget {
-  const GuestBanner(this.text, {super.key});
-  final String text;
+  // ignore: use_key_in_widget_constructors
+  const GuestBanner([this.text]);
+  final String? text;
 
   @override
   Widget build(BuildContext context) {
@@ -209,9 +235,13 @@ class GuestBanner extends StatelessWidget {
       accent: true,
       onTap: () => Navigator.pushNamed(context, Routes.login),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('로그인 없이 둘러보는 중', style: AppText.bodyStrong),
-        Muted(text, bottom: AppSpace.xs),
-        const MoreLink('로그인하기'),
+        // 모든 탭 맨 위에 나오는 안내라 본문을 덜 밀어내게, 로그인 링크를 제목과 같은 줄에 둔다
+        const Row(children: [
+          Expanded(child: WordText('로그인 없이 둘러보는 중', style: AppText.bodyStrong)),
+          SizedBox(width: AppSpace.s),
+          MoreLink('로그인하기'),
+        ]),
+        if (text case final t?) Muted(t, top: AppSpace.xxs, bottom: 0),
       ]),
     );
   }

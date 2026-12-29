@@ -33,32 +33,40 @@ class _MealTabState extends State<MealTab> {
   int day = demo.todayIndex;
   int _openedOn = demo.todayIndex;
 
+  /// 음식마다 '없으면 →' 줄까지 보일지. 평소에는 접어 두어 먹을 것과 양만 보이게 한다
+  bool showAlt = false;
+
+  void _setDay(int i) => setState(() => day = i);
+
   @override
   Widget build(BuildContext context) {
     // 켜 둔 채 날짜가 바뀌면 새 오늘 칸으로 (리뷰 12/19 #2)
     if (_openedOn != demo.todayIndex) day = _openedOn = demo.todayIndex;
     final meals = demo.mealsOn(day);
     final total = meals.fold<int>(0, (sum, m) => sum + m.kcal);
+    final altToggle = _AltToggle(open: showAlt, onTap: () => setState(() => showAlt = !showAlt));
     if (demo.isGuest) {
-      return TabBody(children: [
+      return DaySwipe(day: day, onChanged: _setDay, child: TabBody(children: [
         const H1('예시 식단'),
-        const GuestBanner('로그인하면 내 목표 칼로리에 맞춘 식단을 만들고, 먹은 식단을 올려 AI 답변을 받을 수 있어요.'),
-        DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: (i) => setState(() => day = i)),
-        for (final m in meals) _MealCard(m),
+        const GuestBanner(),
+        DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: _setDay),
+        altToggle,
+        for (final m in meals) _MealCard(m, showAlt: showAlt),
         AppButton('오늘 식단 올리기',
             onPressed: () => requireLogin(context, '식단 사진은 내 계정에만 안전하게 보관하고, AI 답변은 횟수 관리가 필요해서 로그인 후에 쓸 수 있어요.')),
         const Disclaimer(text: '예시 식단은 의료 조언이 아닙니다.'),
-      ]);
+      ]));
     }
-    return TabBody(children: [
+    return DaySwipe(day: day, onChanged: _setDay, child: TabBody(children: [
       const H1('식단'),
       PlanExampleBanner(onMake: () => openPlanMaker(context)),
       PlanOutdatedBanner(onRegenerate: () => openPlanMaker(context)),
       PlanPeriodBanner(onRegenerate: () => openPlanMaker(context)),
       BudgetCard(),
-      DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: (i) => setState(() => day = i)),
-      const Muted("g(그램) 수와 칼로리는 AI가 추정한 값이에요. 같은 음식이 없으면 '없으면 →' 뒤의 음식으로 바꿔 드세요.", bottom: AppSpace.sPlus),
-      for (final m in meals) _MealCard(m, canCheck: day == demo.todayIndex),
+      DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: _setDay),
+      // 예산을 쓸 때는 값을 견줘 볼 수 있게 대체 음식이 늘 보인다
+      if (demo.usesBudget) const Muted(_estimateNote) else altToggle,
+      for (final m in meals) _MealCard(m, canCheck: day == demo.todayIndex, showAlt: showAlt),
       LineRow(
         left: const Text('합계', style: AppText.bodyStrong),
         // 목표와 비교할 수 있게 (리뷰 11/01 #7)
@@ -73,7 +81,7 @@ class _MealTabState extends State<MealTab> {
           rightBelowOnLargeText: true,
         ),
       const H2('내가 올린 식단'),
-      if (demo.mealPosts.isEmpty) const Muted('아직 올린 식단이 없어요. 아래 버튼으로 첫 끼니를 올려 보세요.'),
+      if (demo.mealPosts.isEmpty) const Muted('아직 올린 식단이 없어요.'),
       for (var i = 0; i < demo.mealPosts.length; i++)
         AppCard(
           // 기록만 한 글은 AI 답변 대신 올린 사진·메모를 보고 지울 수 있는 창을 연다 (결정 d1201-1, 리뷰 12/10 #3)
@@ -99,7 +107,7 @@ class _MealTabState extends State<MealTab> {
         ),
       AppButton('오늘 식단 올리기', onPressed: () => Navigator.pushNamed(context, Routes.mealPost)),
       const Disclaimer(),
-    ]);
+    ]));
   }
 }
 
@@ -135,7 +143,7 @@ void _openRecordOnly(BuildContext context, MealPost post) {
       if (post.isToday) ...[
         // 횟수를 다 썼으면 누르기 전에 알리고 버튼을 옅게, PT 무료 회원은 횟수를 세지 않으니 '1회'를 뺀다 (디자인 리뷰 12/17 #3)
         // 다 썼으면 버튼 글자도 안내와 맞추고, 안내와 버튼을 한 묶음으로 붙인다 (디자인 리뷰 12/18 #1)
-        if (demo.quotaExhausted) const Muted('이번 달 무료 횟수를 다 써서 지금은 답변을 받을 수 없어요', top: AppSpace.s, bottom: AppSpace.xs),
+        if (demo.quotaExhausted) const Muted('이번 달 무료 횟수를 다 썼어요', top: AppSpace.s, bottom: AppSpace.xs),
         AppButton(demo.quotaExhausted ? 'AI 답변 받는 방법 보기' : (demo.ptFree ? 'AI 답변 받기' : 'AI 답변 받기 · 1회'),
             kind: demo.quotaExhausted ? ButtonKind.soft : ButtonKind.primary, onPressed: () {
           Navigator.pop(sheetContext);
@@ -185,21 +193,46 @@ void _openRecordOnly(BuildContext context, MealPost post) {
   );
 }
 
+const _estimateNote = '양·칼로리는 AI 추정값';
+
+/// 없는 재료 대신 먹을 음식을 펼치고 접는 줄
+class _AltToggle extends StatelessWidget {
+  const _AltToggle({required this.open, required this.onTap});
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        Expanded(child: demo.isGuest ? const SizedBox.shrink() : const Muted(_estimateNote, bottom: 0)),
+        TextButton.icon(
+          onPressed: onTap,
+          icon: Icon(open ? Icons.expand_less : Icons.swap_horiz, size: scaledIcon(context, 20, max: 32)),
+          label: Text(open ? '대체 음식 접기' : '대체 음식 보기'),
+        ),
+      ]);
+}
+
 class _MealCard extends StatelessWidget {
-  const _MealCard(this.meal, {this.canCheck = false});
+  const _MealCard(this.meal, {this.canCheck = false, this.showAlt = false});
   final Meal meal;
 
   /// 오늘 식단이면 끼니마다 '먹었어요'를 누를 수 있다 (결정 d1101-3)
   final bool canCheck;
+
+  /// 음식마다 대신 먹을 음식을 보일지
+  final bool showAlt;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
       child: Column(children: [
         Row(children: [
+          // 음식이 한눈에 많이 보여야 하는 카드라 줄 높이를 늘리지 않는 작은 아이콘
+          Icon(mealIcon(meal.title), size: scaledIcon(context, 20, max: 32), color: AppColors.primary),
+          const SizedBox(width: AppSpace.xsPlus),
           Expanded(child: Text(meal.title, style: AppText.bodyStrong)),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Muted('${meal.kcal} kcal', bottom: 0),
+            Text('${meal.kcal} kcal', style: AppText.bodyStrongAccent),
             if (demo.usesBudget) Muted(costOf([meal]).text, bottom: 0),
           ]),
         ]),
@@ -212,12 +245,16 @@ class _MealCard extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text.rich(TextSpan(children: [
-                  TextSpan(text: '${f.name} '),
-                  TextSpan(text: '${f.grams}g', style: AppText.bodyStrong),
-                ])),
+                // 양을 오른쪽 끝에 맞춰 세로로 훑어보기 쉽게
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: WordText(f.name)),
+                  const SizedBox(width: AppSpace.s),
+                  Text('${f.grams}g', style: AppText.bodyStrong),
+                ]),
                 // 장 볼 때 보는 정보라 50대 이상도 읽기 쉽게 본문 크기로 (리뷰 11/06 #5, 사용자 선택 14px)
-                Padding(
+                // 예산에 맞춰 바꾼 음식은 바뀐 줄 알 수 있게 접지 않는다
+                if (showAlt || demo.usesBudget || f.cheaper)
+                  Padding(
                   padding: const EdgeInsets.only(top: AppSpace.xxs),
                   child: WordText('${f.cheaper ? '예산에 맞춰 바꿨어요 · 원래는' : '없으면 →'} ${f.altName} ${f.altGrams}g${_altExtra(meal, f)}', style: AppText.bodySub),
                 ),
@@ -230,17 +267,7 @@ class _MealCard extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadius.small),
               // 올린 끼니는 칼로리를 보고 고칠 수 있는 AI 답변 화면을 연다 (리뷰 11/12 #2)
-              onTap: () {
-                final posted = demo.mealPosts.indexWhere((p) => p.isToday && p.date == '오늘 ${meal.title}');
-                if (posted >= 0 && demo.mealPosts[posted].recordOnly) {
-                  // 기록만 한 끼니는 AI 답변 화면 대신 사진·메모 보기 창 (리뷰 12/12 #1)
-                  _openRecordOnly(context, demo.mealPosts[posted]);
-                } else if (posted >= 0) {
-                  Navigator.pushNamed(context, Routes.mealReply, arguments: MealReplyArgs(posted));
-                } else {
-                  pickMealAmount(context, meal.title, meal.kcal);
-                }
-              },
+              onTap: () => openOrLogMeal(context, meal),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -256,13 +283,27 @@ class _MealCard extends StatelessWidget {
                     child: WordText(_checkLabel(meal.title), textAlign: TextAlign.end),
                   ),
                   // 누르면 화면이 열리는 줄이라 화살표로 알린다
-                  if (demo.postedToday(meal.title)) Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
+                  if (demo.postedToday(meal.title)) const RowArrow(),
                 ]),
               ),
             ),
           ),
       ]),
     );
+  }
+}
+
+/// 끼니의 동그라미를 눌렀을 때. 올린 글이 있으면 그 글을 열고, 없으면 바로 먹은 것으로 기록한다.
+/// 홈과 식단 탭이 같이 쓴다
+void openOrLogMeal(BuildContext context, Meal meal) {
+  final posted = demo.mealPosts.indexWhere((p) => p.isToday && p.date == '오늘 ${meal.title}');
+  if (posted >= 0 && demo.mealPosts[posted].recordOnly) {
+    // 기록만 한 끼니는 AI 답변 화면 대신 사진·메모 보기 창 (리뷰 12/12 #1)
+    _openRecordOnly(context, demo.mealPosts[posted]);
+  } else if (posted >= 0) {
+    Navigator.pushNamed(context, Routes.mealReply, arguments: MealReplyArgs(posted));
+  } else {
+    logMeal(context, meal.title, meal.kcal);
   }
 }
 

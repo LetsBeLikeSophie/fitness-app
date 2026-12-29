@@ -8,6 +8,7 @@ import 'services/auth_service.dart';
 import 'services/food_price_service.dart';
 import 'state/demo_state.dart';
 import 'theme/app_theme.dart';
+import 'widgets/common.dart';
 import 'widgets/demo_bar.dart';
 import 'widgets/failure.dart';
 
@@ -36,9 +37,10 @@ class FitnessApp extends StatelessWidget {
       supportedLocales: const [Locale('ko')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       navigatorKey: demoNavigatorKey,
+      scaffoldMessengerKey: rootMessengerKey,
       // 전에 앱 안에 들어온 적이 있으면 시작 화면을 건너뛴다
       initialRoute: demo.entered ? Routes.main : Routes.start,
-      routes: Routes.table,
+      onGenerateRoute: Routes.onGenerate,
       // 웹 미리보기: 위에 역할 전환 바, 가운데 폰 크기 화면
       // 아이폰 숫자판에는 완료 키가 없어서, 빈 곳을 누르면 키보드가 닫히게 한다 (디자인 리뷰 11/04 #1)
       builder: (context, child) => GestureDetector(

@@ -65,10 +65,7 @@ class ProfileTab extends StatelessWidget {
         // 로그인한 회원 화면에 둔다. 둘러보기는 위 로그인 카드가 같은 역할 (디자인 리뷰 11/12 #1)
         // 조건을 고친 뒤 '나중에'를 눌렀거나 횟수를 다 썼을 때 다시 만들 곳 (리뷰 11/11 #2)
         LineRow(
-          left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const WordText('식단·루틴 새로 만들기'),
-            Muted(demo.aiUsageText, bottom: 0),
-          ]),
+          left: TitleNote('식단·루틴 새로 만들기', demo.aiUsageText),
           showArrow: true,
           onTap: () => openPlanMaker(context),
         ),
@@ -76,7 +73,6 @@ class ProfileTab extends StatelessWidget {
       const H2('알림'),
       SwitchRow(
         title: '매일 알림',
-        subtitle: '식단·운동 확인 리마인더',
         value: demo.pushOn,
         onChanged: (v) => demo.update(() => demo.pushOn = v),
       ),
@@ -126,7 +122,7 @@ class ProfileTab extends StatelessWidget {
         ),
       // 알림 스위치 값은 그대로 두고, 쉬는 동안 멈춘다는 것만 알린다 (리뷰 11/03 #4)
       if (role != 'trainer' && demo.restMode && demo.pushOn)
-        const Muted('쉬기 모드 중이라 알림이 잠시 멈췄어요', top: AppSpace.s, bottom: 0),
+        const Muted('쉬기 모드 중에는 알림이 멈춰요', top: AppSpace.s, bottom: 0),
       if (role != 'trainer') ...[
         const H2('기록'),
         RestModeSwitch(),
@@ -186,14 +182,12 @@ class _ViewSwitch extends StatelessWidget {
   Widget build(BuildContext context) => AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('화면 바꿔 보기', style: AppText.bodyStrong),
-          const Muted('선생님 계정에만 보여요. 회원 화면은 예시로 채워져 있어요.', bottom: AppSpace.xs),
+          const Muted('선생님에게만 보여요 · 회원 화면은 예시', bottom: AppSpace.xs),
           ChipWrap([
             for (final (role, name) in const [('trainer', '선생님'), ('user', '일반 회원'), ('member', 'PT 회원')])
               SelectChip(name, selected: demo.role == role, onSelected: (_) {
                 if (demo.role == role) return;
                 demo.viewAs(role);
-                final nav = demoNavigatorKey.currentContext;
-                if (nav != null) toast(nav, '$name 화면이에요. 내 정보에서 다시 바꿀 수 있어요');
               }),
           ]),
         ]),
@@ -208,7 +202,6 @@ class _GuestProfile extends StatelessWidget {
   Widget build(BuildContext context) {
     return TabBody(children: [
       const H1('내 정보'),
-      const Muted('로그인 없이 둘러보는 중'),
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('로그인하면 이런 걸 쓸 수 있어요', style: AppText.bodyStrong),
@@ -219,7 +212,7 @@ class _GuestProfile extends StatelessWidget {
         ]),
       ),
       _ConditionRows(),
-      const Muted('둘러보며 입력한 정보는 이 기기에만 저장돼요.', bottom: 0),
+      const Muted('입력한 정보는 이 기기에만 저장돼요.', top: AppSpace.s, bottom: 0),
       HelpRows(),
     ]);
   }
@@ -289,23 +282,18 @@ class _ConditionRows extends StatelessWidget {
       // 큰 글씨에서 낱자가 다음 줄로 넘어가지 않게 (디자인 리뷰 11/11 #1)
       LineRow(left: const WordText('몸 정보 수정'), showArrow: true, onTap: () => Navigator.pushNamed(context, Routes.body, arguments: 'edit')),
       LineRow(
-        left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const WordText('운동 장소·장비 수정'),
-          Muted(demo.conditionText, bottom: 0),
-        ]),
+        left: TitleNote('운동 장소·장비 수정', demo.conditionText),
         showArrow: true,
         onTap: () => Navigator.pushNamed(context, Routes.condition, arguments: 'edit'),
       ),
       LineRow(
-        left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const WordText('못 먹는 음식·아픈 부위 수정'),
-          Muted(
-              [
-                demo.allergies.isEmpty && demo.allergyNote.isEmpty ? '못 먹는 음식 없음' : '못 먹는 음식 ${demo.allergies.length + (demo.allergyNote.isEmpty ? 0 : 1)}개',
-                demo.painAreas.isEmpty ? '아픈 부위 없음' : demo.painAreas.join(', '),
-              ].join(' · '),
-              bottom: 0),
-        ]),
+        left: TitleNote(
+          '못 먹는 음식·아픈 부위 수정',
+          [
+            demo.allergies.isEmpty && demo.allergyNote.isEmpty ? '못 먹는 음식 없음' : '못 먹는 음식 ${demo.allergies.length + (demo.allergyNote.isEmpty ? 0 : 1)}개',
+            demo.painAreas.isEmpty ? '아픈 부위 없음' : demo.painAreas.join(', '),
+          ].join(' · '),
+        ),
         showArrow: true,
         onTap: () => Navigator.pushNamed(context, Routes.condition2, arguments: 'edit'),
       ),
@@ -336,7 +324,7 @@ class _PtCodeScreenState extends State<PtCodeScreen> {
   @override
   Widget build(BuildContext context) {
     return AppPage(title: 'PT 코드 입력', children: [
-      const Muted('선생님께 받은 6자리 코드를 입력하면 운동일지가 열려요.'),
+      const Muted('선생님께 받은 6자리 코드를 입력해 주세요.'),
       // 모르는 사이에 식단이 공유되지 않게 연결 전에 알린다 (결정 d1129-1). 문구는 약관 검토 대기
       const WarningBox('연결하면 선생님이 내 식단 기록(사진·메모·AI 답변·칼로리)을 볼 수 있어요', top: 0, caution: true),
       const SizedBox(height: AppSpace.m),
@@ -360,7 +348,9 @@ class _PtCodeScreenState extends State<PtCodeScreen> {
       ),
       // 6자리가 되기 전에는 버튼을 흐리게
       AppButton('연결하기', onPressed: code.length < 6 ? null : () {
-        final problem = _codeErrors[demo.failMode];
+        // 코드를 확인할 서버가 아직 없다. 실제 회원이 아무 숫자로 연결돼 예시 일지를 보지 않게 막는다.
+        // 서버 연결은 docs/선생님_전달사항.md 2번. 둘러보기·데모 화면에서는 전처럼 미리 볼 수 있다
+        final problem = demo.usesRealRecords ? 'PT 코드 연결은 아직 준비 중이에요. 조금만 기다려 주세요' : _codeErrors[demo.failMode];
         if (problem != null) {
           setState(() => error = problem);
           return;
@@ -380,7 +370,7 @@ class _PtCodeScreenState extends State<PtCodeScreen> {
             needsBody
                 // 알림이 몸 정보 화면을 덮지 않게 짧게. 식단 공유는 바로 앞 주황 상자에서 알렸다 (디자인 리뷰 12/24 #5)
                 ? 'PT 회원으로 연결됐어요. 이어서 몸 정보를 적어 주세요'
-                : 'PT 회원으로 연결됐어요. 운동일지가 열렸고, 선생님이 내 식단 기록을 볼 수 있어요');
+                : 'PT 회원으로 연결됐어요. 선생님이 내 식단 기록을 볼 수 있어요');
       }),
     ]);
   }
@@ -408,7 +398,7 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
           child: BulletList(
               ['AI 사용 한 달 ${AppConfig.freeMonthlyAiLimit}회 → ${AppConfig.subscribedMonthlyAiLimit}회 (식단·운동 루틴 생성, AI 식단 답변)', '기록 지키기권 추가'])),
       // 구독 횟수 확정 (결정 d1201-2)
-      Muted('AI 사용은 식단·운동 루틴 생성과 식단 답변을 합쳐 세요. 매월 1일에 다시 채워져요.', bottom: AppSpace.m),
+      Muted('루틴 만들기와 식단 답변을 합친 횟수 · 매월 1일에 채워져요', bottom: AppSpace.m),
       Seg(options: ['월', _yearLabel], value: bill, onChanged: (v) => setState(() => bill = v)),
       BigNumber(bill == '월' ? '월 ${formatNumber(AppConfig.monthlyPrice)}원' : '연 ${formatNumber(AppConfig.yearlyPrice)}원'),
       // 가격 판단에 중요한 월 환산은 회색 안내와 구분되게 굵은 청록 글씨로 (디자인 리뷰 11/03 #3, 글자 대비 11/22 #3)

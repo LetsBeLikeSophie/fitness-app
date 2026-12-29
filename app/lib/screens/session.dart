@@ -96,12 +96,12 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       maxHeightFactor: .7,
       builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             const SheetTitle('운동 대체'),
-            Muted('${current.name} 대신 할 수 있는 ${info?.part ?? ''} 운동이에요. 내 조건에 맞는 것만 보여 줘요.'),
+            Muted('내 조건에 맞는 ${info?.part ?? ''} 운동'),
             if (options.isEmpty) const Muted('바꿀 수 있는 운동이 없어요.'),
             for (final e in options)
               LineRow(
                 onTap: () async {
-                  // 체크한 세트가 있으면 사라진다고 먼저 묻고, 바꾼 뒤에도 되돌릴 수 있게 한다 (리뷰 10/28 #1)
+                  // 체크한 세트가 있으면 사라진다고 먼저 묻는다 (리뷰 10/28 #1). 바뀐 이름이 바로 보여 알림은 띄우지 않는다
                   final doneCount = current.sets.where((s) => s.done).length;
                   if (doneCount > 0) {
                     // 체크한 세트가 지워지니 빨간 글씨로 (디자인 리뷰 11/02 #1)
@@ -116,10 +116,6 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                     ..originName = before.originName
                     ..prefillKg(demo.lastWeights[e.name] ?? ''));
                   Navigator.pop(sheet);
-                  if (!mounted) return;
-                  toast(context, '${e.name}(으)로 바꿨어요', actionLabel: '되돌리기', onAction: () {
-                    if (mounted) setState(() => session.items[at] = before);
-                  });
                 },
                 left: Row(children: [
                   ExerciseFigureView(e.id, size: 44, radius: AppRadius.small),
@@ -151,7 +147,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.sheet),
-                child: Muted('총 ${session.items.length}개 · ${session.doneSets}/${session.totalSets}세트 · 오른쪽 손잡이를 끌어 순서를 바꿔요.'),
+                child: Muted('총 ${session.items.length}개 · ${session.doneSets}/${session.totalSets}세트'),
               ),
               Flexible(
                 child: ReorderableListView(
@@ -201,7 +197,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       return;
     }
     if (demo.isGuest) {
-      requireLogin(context, '운동 기록과 연속 기록은 로그인한 뒤부터 쌓여요. 기록은 지금 이 폰에만 저장돼요.');
+      requireLogin(context, '로그인하면 운동 기록이 쌓여요. 기록은 이 폰에만 저장돼요.');
       return;
     }
     // 일부만 했으면 끝내기 전에 묻고, 한 운동만 체크한다. 연속 기록은 인정 (결정 d1028-partial-finish)
@@ -214,8 +210,6 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           okLabel: '이대로 끝내기');
       if (!ok || !mounted) return;
     }
-    final minutes = DateTime.now().difference(session.startedAt).inMinutes;
-    final sets = session.doneSets;
     // 어제 시작해 12시를 넘겨 끝냈으면 시작한 날의 기록으로. 오늘 완료·체크는 건드리지 않는다 (리뷰 12/20 #3)
     if (demo.staleSession) {
       demo.startNewDay();
@@ -225,15 +219,11 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       demo.keepStaleSession();
       final messenger = ScaffoldMessenger.of(context);
       Navigator.pop(context);
-      toastOn(messenger, '어제 운동으로 기록했어요. 총 $sets세트 · $minutes분',
+      toastOn(messenger, '어제 운동으로 기록했어요',
           actionLabel: '되돌리기', onAction: () => demo.undoKeepSession(s, hadRecord: had, weights: weights));
       return;
     }
     final todayItems = demo.todayWorkout.items;
-    // 다음 운동으로 알고 잘못 눌렀을 때 되돌릴 수 있게 지금 상태를 기억한다 (리뷰 12/06 #3)
-    final beforeChecked = {...demo.checked};
-    final beforeAdded = {...demo.checkedAdded};
-    final beforeWeights = {...demo.lastWeights};
     _finished = session;
     demo.update(() {
       // 다음 운동에 미리 채울 무게
@@ -245,22 +235,8 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       demo.checked.addAll([for (final x in todayItems) if (doneNames.contains(x.name)) x.name]);
       demo.checkedAdded.addAll(demo.addedExercises.where(doneNames.contains));
     });
-    final messenger = ScaffoldMessenger.of(context);
+    // 운동 탭의 완료 카드에서 연속 기록을 보고 '완료 취소'로 되돌린다
     Navigator.pop(context);
-    toastOn(messenger, '오늘 운동 완료! 총 $sets세트 · $minutes분 · 연속 ${demo.streak}일째예요',
-        actionLabel: '되돌리기',
-        onAction: () => demo.update(() {
-              demo.unmarkWorkoutDone();
-              demo.checked
-                ..clear()
-                ..addAll(beforeChecked);
-              demo.checkedAdded
-                ..clear()
-                ..addAll(beforeAdded);
-              demo.lastWeights
-                ..clear()
-                ..addAll(beforeWeights);
-            }));
   }
 
   @override
@@ -286,6 +262,8 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       final number = ex.sets.length;
       final removed = ex.sets.last;
       setState(() => ex.sets.removeLast());
+      // 빈 세트는 줄이 사라지는 것으로 충분하다. 체크한 기록이 지워질 때만 되돌릴 길을 준다
+      if (!removed.done) return;
       toast(context, '$number세트를 지웠어요', actionLabel: '되돌리기', onAction: () {
         if (mounted) setState(() => ex.sets.add(removed));
       });
@@ -319,7 +297,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       ),
       body: TabBody(top: AppSpace.xs, children: [
         // 끝까지 하고 나서야 저장 안 된다는 걸 알지 않게 처음부터 알린다 (리뷰 10/28 #6)
-        if (demo.isGuest) const GuestBanner('체크해 볼 수 있지만 저장되지 않아요. 로그인하면 기록이 쌓여요.'),
+        if (demo.isGuest) const GuestBanner('체크해 볼 수 있지만 저장되지 않아요.'),
         // 세트 칸이 위로 오게 그림을 작게 이름 옆에 (결정 dd1104-session-layout). 자세히는 '운동 방법'에서
         Row(children: [
           if (info != null) ...[
@@ -353,10 +331,10 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
         // 세트 칸이 화면 위쪽에 오도록 그림을 줄이고, 무게 고르는 법은 쉬운 말과 본문 글씨로 (리뷰 10/28 #7)
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s),
-          child: WordText('목표 ${ex.target}${ex.bodyweight ? '' : '\n무게: 마지막 세트를 끝냈을 때 ${_rule.repsInReserve}쯤 더 할 수 있는 무게'}',
+          child: WordText('목표 ${ex.target}${ex.bodyweight ? '' : '\n무게: 마지막에 ${_rule.repsInReserve} 더 할 수 있을 만큼'}',
               style: AppText.body),
         ),
-        if (ex.hasSuggestedKg) const Muted('회색 무게는 지난번 기록이에요(추천). 오늘 다르면 고쳐 주세요.'),
+        if (ex.hasSuggestedKg) const Muted('회색은 지난번 무게예요.'),
         for (var i = 0; i < ex.sets.length; i++)
           _SetRow(
             key: ValueKey('${ex.name}-$i'),

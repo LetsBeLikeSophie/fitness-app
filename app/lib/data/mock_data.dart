@@ -285,6 +285,13 @@ class LogSet {
   /// '보조'처럼 덧붙인 말
   final String note;
 
+  Map<String, Object?> toJson() =>
+      {'kg': kg, 'reps': reps, 'sets': sets, 'seconds': seconds, 'bar': bar, 'perSide': perSide, 'note': note};
+
+  factory LogSet.fromJson(Map<String, dynamic> j) => LogSet(
+      kg: j['kg'] as String, reps: j['reps'] as int, sets: j['sets'] as int, seconds: j['seconds'] == true,
+      bar: j['bar'] == true, perSide: j['perSide'] == true, note: j['note'] as String);
+
   String get amount => !seconds ? '$reps개' : (reps >= 60 && reps % 60 == 0 ? '${reps ~/ 60}분' : '$reps초');
   String get weight => bar ? '빈 바' : (kg.isEmpty ? '체중' : '${perSide ? '한쪽 ' : ''}${kg}kg');
 
@@ -337,6 +344,16 @@ class LogItem {
   /// 이 종목의 자세 설명
   final String desc;
 
+  Map<String, Object?> toJson() => {
+        'name': name, 'weight': weight, 'reps': reps, 'sets': sets, 'linked': linked, 'desc': desc,
+        'lines': [for (final l in lines) l.toJson()],
+      };
+
+  factory LogItem.fromJson(Map<String, dynamic> j) => LogItem(
+      j['name'] as String, j['weight'] as String, j['reps'] as String, j['sets'] as int,
+      lines: [for (final l in j['lines'] as List) LogSet.fromJson(l as Map<String, dynamic>)],
+      linked: j['linked'] == true, desc: j['desc'] as String);
+
   /// 세트 줄. 예전 방식(한 줄)으로 적은 일지도 같은 모양으로 읽는다
   List<LogSet> get records => lines.isNotEmpty
       ? lines
@@ -360,6 +377,10 @@ class LogVideo {
 
   /// 일지의 몇 번째 줄(0부터)에 붙은 영상인지. 같은 종목을 두 줄로 적어도 제자리에 붙게 (리뷰 11/29 #2)
   final int? row;
+
+  Map<String, Object?> toJson() => {'name': name, 'daysLeft': daysLeft, 'row': row};
+
+  factory LogVideo.fromJson(Map<String, dynamic> j) => LogVideo(j['name'] as String, j['daysLeft'] as int, row: j['row'] as int?);
 }
 
 class WorkoutLog {
@@ -374,6 +395,20 @@ class WorkoutLog {
 
   /// 보낸 뒤 선생님이 고쳤는지 (결정 d1104-3)
   final bool edited;
+
+  Map<String, Object?> toJson() => {
+        'date': date, 'title': title, 'comment': comment, 'stamp': stamp, 'edited': edited,
+        'items': [for (final i in items) i.toJson()], 'videos': [for (final v in videos) v.toJson()],
+      };
+
+  factory WorkoutLog.fromJson(Map<String, dynamic> j) => WorkoutLog(
+      j['date'] as String,
+      j['title'] as String,
+      [for (final i in j['items'] as List) LogItem.fromJson(i as Map<String, dynamic>)],
+      [for (final v in j['videos'] as List) LogVideo.fromJson(v as Map<String, dynamic>)],
+      j['comment'] as String,
+      j['stamp'] as String,
+      edited: j['edited'] == true);
 }
 
 /// 예시 일지. 날짜는 앱을 연 날에서 거꾸로 센다 (리뷰 12/29 #3)

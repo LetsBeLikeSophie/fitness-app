@@ -237,7 +237,6 @@ void main() {
     expect(findText('박서연 회원과 연결을 끊을까요?'), findsOneWidget);
     await tap(tester, findText('연결 끊기').last);
     expect(demo.activeMembers, isNot(contains('박서연')));
-    expect(findTextContaining('연결을 끊고 알렸어요'), findsOneWidget);
   });
 
   testWidgets('결정 d1104-1 회원이 연결을 끊어도 받은 일지를 계속 본다', (tester) async {
@@ -272,7 +271,7 @@ void main() {
   testWidgets('결정 d1106-2 시간 운동을 고르면 칸 이름이 시간(초)로 바뀐다', (tester) async {
     await openRoute(tester, Routes.logWrite, args: '박서연');
     await tap(tester, findText('종목을 골라 주세요'));
-    await tester.enterText(find.byType(TextField).first, '플랭크');
+    await tester.enterText(find.byType(TextField).last, '플랭크'); // 뒤에 일지 화면의 칸이 있다
     await tester.pumpAndSettle();
     await tester.tap(findText('코어 · 맨몸').first);
     await tester.pumpAndSettle();
@@ -551,7 +550,6 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, '예: 김지아 회원님'), '최민수');
     await tester.pumpAndSettle();
     await tap(tester, findText('초대 코드 만들기'));
-    expect(findText("'최민수' 초대 코드를 만들었어요. 바로 아래에 있어요"), findsOneWidget);
     await tap(tester, findText('지우기'));
     await tap(tester, findText('지우기').last);
     expect(demo.inviteCodes, isEmpty);
