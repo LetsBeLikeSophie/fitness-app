@@ -12,6 +12,7 @@ import '../logic/format.dart';
 import '../logic/intensity.dart';
 import '../logic/meal_cost.dart';
 import '../logic/pt_booking.dart';
+import '../logic/pt_routine.dart';
 import '../logic/routine.dart';
 import '../logic/tdee.dart';
 import '../routes.dart';
@@ -464,6 +465,42 @@ class DemoState extends ChangeNotifier {
         if (member == members.first) ...workoutLogs,
       ]..sort((a, b) => logDateOf(b.date).compareTo(logDateOf(a.date)));
 
+  /// 회원별 개인운동 루틴 (그 주 월요일 → 루틴). 짜 둔 것과 회원에게 보낸 것을 나눠, 고치는 중인 내용이 회원에게 보이지 않게 한다
+  final Map<String, Map<DateTime, PtRoutine>> routineDrafts = {};
+  final Map<String, Map<DateTime, PtRoutine>> sentRoutines = {};
+  final Map<String, RoutinePrefs> _routinePrefs = {};
+  String routineNotice = '';
+  RoutinePrefs routinePrefsOf(String member) => _routinePrefs[member] ??= RoutinePrefs();
+
+  /// 연결을 끊은 회원의 것을 지운다. 보낸 루틴은 회원의 것이라 남긴다
+  void clearRoutines(String member) {
+    routineDrafts.remove(member);
+    _routinePrefs.remove(member);
+  }
+
+  void resetRoutines() {
+    routineDrafts.clear();
+    sentRoutines.clear();
+    _routinePrefs.clear();
+    routineNotice = '';
+  }
+
+  /// 지난번에 짠 루틴. 비슷하게 짜지 않으려고 본다
+  PtRoutine? lastRoutineBefore(String member, DateTime week) => ([
+        for (final r in {...?sentRoutines[member], ...?routineDrafts[member]}.values)
+          if (r.week.isBefore(week)) r,
+      ]..sort((a, b) => b.week.compareTo(a.week)))
+          .firstOrNull;
+
+  /// 그 주에 확정된 수업 요일 (1=월)
+  Set<int> bookedWeekdays(String member, DateTime monday) {
+    final end = DateTime(monday.year, monday.month, monday.day + 6);
+    return {
+      for (final b in ptBookings)
+        if (b.member == member && (b.status == PtStatus.approved || b.status == PtStatus.done) && !b.start.isBefore(monday) && b.start.isBefore(end)) b.start.weekday,
+    };
+  }
+
   /// 그 회원의 마지막 일지 날짜. 일지가 없으면 null
   String? lastLogOf(String member) {
     final dates = [?lastLogDates[member], for (final log in logsOf(member)) log.date]
@@ -835,6 +872,7 @@ class DemoState extends ChangeNotifier {
     missions.clear();
     missionSentAt.clear();
     sentLogs.clear();
+    resetRoutines();
     inviteCodes.clear();
     removedMembers.clear();
     switchRole('guest');

@@ -39,6 +39,7 @@ class Routes {
   static const session = '/workout/session'; // S23
   static const ptBooking = '/pt/booking'; // S24 수업 예약 (연습용)
   static const ptSchedule = '/pt/schedule'; // S25 수업 일정 (연습용)
+  static const routineWrite = '/routine/write'; // S26 개인운동 루틴 짜기 (선생님)
 
   static final table = <String, WidgetBuilder>{
     start: (_) => watch(() => StartScreen()),
@@ -63,5 +64,6 @@ class Routes {
     session: (_) => watch(() => WorkoutSessionScreen()),
     ptBooking: (_) => watch(() => PtBookingScreen()),
     ptSchedule: (_) => watch(() => PtScheduleScreen()),
+    routineWrite: (_) => watch(() => RoutineWriteScreen()),
   };
 }
