@@ -31,7 +31,7 @@ void main() {
     demoNavigatorKey.currentState!.pushNamed(Routes.session);
     await tester.pumpAndSettle();
     expect(findText('벤치프레스'), findsOneWidget);
-    await tester.flingFrom(const Offset(300, 420), const Offset(-250, 0), 1200);
+    await tester.fling(findText('벤치프레스'), const Offset(-250, 0), 1200);
     await tester.pumpAndSettle();
     expect(findText('랫 풀다운'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(RegExp('^1번째 벤치프레스')));

@@ -215,6 +215,24 @@ class _AltToggle extends StatelessWidget {
       ]);
 }
 
+/// 펼치면 아래로 부드럽게 늘어나는 줄. 폰에서 동작 줄이기를 켰으면 바로 바뀐다
+class _Folding extends StatelessWidget {
+  const _Folding({required this.open, required this.child});
+  final bool open;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = SizedBox(
+      width: double.infinity,
+      child: open ? Padding(padding: const EdgeInsets.only(top: AppSpace.xxs), child: child) : null,
+    );
+    // 시간이 0인 AnimatedSize는 그리는 중에 오류가 나서 아예 쓰지 않는다
+    if (MediaQuery.disableAnimationsOf(context)) return body;
+    return AnimatedSize(duration: const Duration(milliseconds: 200), curve: Curves.easeOutCubic, alignment: Alignment.topLeft, child: body);
+  }
+}
+
 class _MealCard extends StatelessWidget {
   const _MealCard(this.meal, {this.canCheck = false, this.showAlt = false});
   final Meal meal;
@@ -257,18 +275,7 @@ class _MealCard extends StatelessWidget {
                 // 장 볼 때 보는 정보라 50대 이상도 읽기 쉽게 본문 크기로 (리뷰 11/06 #5, 사용자 선택 14px)
                 // 예산에 맞춰 바꾼 음식은 바뀐 줄 알 수 있게 접지 않는다
                 // 펼치고 접을 때 높이가 부드럽게 바뀐다
-                AnimatedSize(
-                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topLeft,
-                  child: !(showAlt || demo.usesBudget || f.cheaper)
-                      ? const SizedBox(width: double.infinity)
-                      : Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.only(top: AppSpace.xxs),
-                  child: WordText('${f.cheaper ? '예산에 맞춰 바꿨어요 · 원래는' : '없으면 →'} ${f.altName} ${f.altGrams}g${_altExtra(meal, f)}', style: AppText.bodySub),
-                      ),
-                ),
+                _Folding(open: showAlt || demo.usesBudget || f.cheaper, child: WordText('${f.cheaper ? '예산에 맞춰 바꿨어요 · 원래는' : '없으면 →'} ${f.altName} ${f.altGrams}g${_altExtra(meal, f)}', style: AppText.bodySub)),
               ]),
             ),
           ),
