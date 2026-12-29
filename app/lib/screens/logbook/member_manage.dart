@@ -11,6 +11,7 @@ import '../../widgets/common.dart';
 import '../../widgets/pt_cards.dart';
 import 'log_write.dart';
 import 'pt_left.dart';
+import 'routine_days.dart';
 import '../pt_booking.dart';
 
 /// 회원 한 줄: 마지막 일지 날짜와 일지 작성 버튼. 회원 관리와 선생님 홈이 같이 쓴다
@@ -118,7 +119,7 @@ void showMemberSheet(BuildContext context, String member) {
           // 회원과 선생님 모두 끊을 수 있고 상대에게 알린다 (결정 d1104-2)
           final ok = await confirmDialog(sheet,
               title: '$member 회원과 연결을 끊을까요?',
-              body: '${demo.ptDisconnectLine(member, DateTime.now())}\n\n더 이상 이 회원의 일지를 볼 수 없어요. 회원님께 알림이 가요. 보낸 미션과 임시 저장한 일지도 함께 지워져요. 다시 이으려면 새 PT 코드를 만들어 회원님께 드려야 해요.',
+              body: '${demo.ptDisconnectLine(member, DateTime.now())}\n\n더 이상 이 회원의 일지를 볼 수 없어요. 회원님께 알림이 가요. 보낸 미션, 짜 둔 루틴, 임시 저장한 일지도 함께 지워져요. 다시 이으려면 새 PT 코드를 만들어 회원님께 드려야 해요.',
               keepLabel: '그대로 두기',
               okLabel: '연결 끊기',
               danger: true);
@@ -129,6 +130,7 @@ void showMemberSheet(BuildContext context, String member) {
             demo.missionSentAt.remove(member);
             // 다시 이어졌을 때 옛 임시 저장이 뜨지 않게 (리뷰 11/08 #4)
             clearLogDraft(member);
+            demo.clearRoutines(member);
           });
           Navigator.pop(sheet);
         },
@@ -267,6 +269,8 @@ class _MemberManageTabState extends State<MemberManageTab> {
         ]),
       ),
       const SizedBox(height: AppSpace.s),
+      // 미션 카드 위에 두면 홈에서 미션으로 바로 내려갈 때 카드가 아직 안 그려진다
+      if (member != null) const RoutineEntryCard(),
       // 재등록 때만 쓰니 매일 쓰는 일지·미션 아래, 가끔 쓰는 초대 위에
       PtLeftList(),
       // 회원 이름(또는 메모)을 먼저 적고 만든다. 어느 코드가 누구 것인지 헷갈리지 않게 (결정 d1102-3)

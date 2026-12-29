@@ -29,6 +29,20 @@ int _compare(LogSet a, LogSet b, bool assisted) {
 LogSet? _bestOf(Iterable<LogSet> sets, bool assisted) =>
     sets.isEmpty ? null : sets.reduce((a, b) => _compare(b, a, assisted) > 0 ? b : a);
 
+/// 한쪽 무게와 전체 무게, 초와 횟수는 서로 견줄 수 없다. 맨몸·빈 바는 0kg이라 어느 쪽과도 견준다
+bool _sameKind(LogSet a, LogSet b) => a.seconds == b.seconds && (a.kg.isEmpty || b.kg.isEmpty || a.perSide == b.perSide);
+
+/// 그 종목의 최고 기록과, 선생님이 도와준 세트뿐인지. [newestFirst]는 최근 세트가 앞
+/// 재는 방법(한쪽·전체 무게, 초·횟수)이 섞여 있으면 최근 방법으로 고른다. 횟수가 없는 줄은 뺀다
+({LogSet set, bool helped})? bestRecord(String name, Iterable<LogSet> newestFirst) {
+  final all = newestFirst.where((s) => s.reps > 0).toList();
+  if (all.isEmpty) return null;
+  final alone = all.where((s) => !s.note.contains('보조')).toList();
+  final pool = alone.isEmpty ? all : alone;
+  final kind = pool.firstWhere((s) => s.kg.isNotEmpty, orElse: () => pool.first);
+  return (set: _bestOf(pool.where((s) => _sameKind(s, kind)), isAssisted(name)) ?? pool.first, helped: alone.isEmpty);
+}
+
 class RecordCheck {
   const RecordCheck({required this.first, this.improved, this.before});
 
@@ -53,9 +67,7 @@ RecordCheck checkRecord(LogItem today, List<WorkoutLog> past) {
   final assisted = isAssisted(today.name);
   // 선생님이 도와준 세트는 최고 기록으로 치지 않는다
   final mine = _bestOf(today.records.where((s) => !s.note.contains('보조')), assisted);
-  // 한쪽 무게와 전체 무게, 초와 횟수는 서로 견줄 수 없다. 맨몸·빈 바는 0kg이라 어느 쪽과도 견준다
-  bool sameKind(LogSet a, LogSet b) => a.seconds == b.seconds && (a.kg.isEmpty || b.kg.isEmpty || a.perSide == b.perSide);
-  final before = _bestOf(mine == null ? old : old.where((s) => sameKind(s, mine)), assisted);
+  final before = _bestOf(mine == null ? old : old.where((s) => _sameKind(s, mine)), assisted);
   final better = mine != null && before != null && _compare(mine, before, assisted) > 0;
   return RecordCheck(first: false, improved: better ? mine : null, before: before);
 }

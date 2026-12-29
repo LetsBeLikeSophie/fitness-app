@@ -4,3 +4,5 @@ library;
 export 'logbook/log_member.dart';
 export 'logbook/log_write.dart';
 export 'logbook/member_manage.dart';
+export 'logbook/routine_days.dart';
+export 'logbook/routine_write.dart';

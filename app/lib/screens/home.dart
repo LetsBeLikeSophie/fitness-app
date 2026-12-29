@@ -149,6 +149,8 @@ class HomeTab extends StatelessWidget {
       ] else ...[
       const H2('일지 쓸 회원', top: AppSpace.xs, icon: Icons.edit_note_outlined),
       for (final m in demo.activeMembers) MemberLogRow(m),
+      const SizedBox(height: AppSpace.l),
+      const RoutineEntryCard(),
       const H2('이번 주 미션', icon: Icons.emoji_events_outlined),
       for (final m in demo.activeMembers)
         LineRow(
