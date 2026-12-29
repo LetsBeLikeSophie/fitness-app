@@ -109,9 +109,10 @@ class LogDetailScreen extends StatelessWidget {
     // 앱에 없는 종목은 볼 설명이 없어 누르는 표시를 붙이지 않는다 (디자인 리뷰 12/29 #5)
     final known = matchExercise(item.name);
     // 여러 줄이거나 '12개, 12개, 10개'처럼 길거나 설명이 있으면 이름 아래로
-    final below = doses.length > 1 || doses.first.length > 20 || item.desc.isNotEmpty;
+    final below = doses.length > 1 || doses.first.length > 20 || item.desc.isNotEmpty ||
+        // 큰 글씨에서 어떤 줄은 그림 밑, 어떤 줄은 이름 밑이 되지 않게. LineRow와 같은 기준 (디자인 리뷰 12/29 #7)
+        MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     return LineRow(
-        rightBelowOnLargeText: true,
         showArrow: known != null,
         onTap: known == null ? null : () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: known.name),
         left: Row(children: [

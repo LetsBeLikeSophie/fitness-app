@@ -95,17 +95,15 @@ class LogRowCard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.m),
         for (var i = 0; i < r.lines.length; i++) _line(context, r.lines[i], i),
-        Row(children: [
-          const Expanded(child: Muted('맨몸이면 무게 칸을 비워 두세요', bottom: 0)),
-          TextButton(
-            // 앞 줄과 같은 무게로 시작해 달라진 숫자만 고친다
-            onPressed: () => _set(() => r.lines.add(r.lines.last.copy()
-              ..reps = ''
-              ..sets = '1'
-              ..note = '')),
-            child: const Text('+ 세트 줄 추가'),
-          ),
-        ]),
+        // 큰 글씨에서 안내가 좁은 칸에 꺾이지 않게 한 줄을 다 쓴다 (디자인 리뷰 12/29 #7)
+        if (isLargeText(context)) ...[
+          const SizedBox(width: double.infinity, child: Muted('맨몸이면 무게 칸을 비워 두세요', bottom: 0)),
+          Align(alignment: Alignment.centerRight, child: _addLine()),
+        ] else
+          Row(children: [
+            const Expanded(child: Muted('맨몸이면 무게 칸을 비워 두세요', bottom: 0)),
+            _addLine(),
+          ]),
         const SizedBox(height: AppSpace.s),
         TextFormField(
           initialValue: r.desc,
@@ -142,6 +140,15 @@ class LogRowCard extends StatelessWidget {
       ]),
     );
   }
+
+  Widget _addLine() => TextButton(
+        // 앞 줄과 같은 무게로 시작해 달라진 숫자만 고친다
+        onPressed: () => _set(() => row.lines.add(row.lines.last.copy()
+          ..reps = ''
+          ..sets = '1'
+          ..note = '')),
+        child: const Text('+ 세트 줄 추가'),
+      );
 
   /// 세트 한 줄: 무게·횟수·세트와 표시(한쪽·빈바·보조)
   Widget _line(BuildContext context, LogLine l, int i) {
