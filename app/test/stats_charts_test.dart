@@ -207,7 +207,7 @@ void main() {
     for (final t in ['몸무게 변화', '종목별 변화', '부위별로 끝낸 세트']) {
       expect(findText('$t · 예시'), findsOneWidget);
     }
-    expect(findTextContaining('내 그래프로 바뀌어요'), findsNWidgets(2));
+    expect(findTextContaining('내 그래프로 바뀌어요'), findsNWidgets(3));
     await tester.tapAt(tester.getRect(find.byType(TrendLine).first).centerLeft + const Offset(40, 0));
     await tester.pumpAndSettle();
     expect(findText('74.6kg'), findsOneWidget);
