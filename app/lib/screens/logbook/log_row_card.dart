@@ -120,13 +120,24 @@ class LogRowCard extends StatelessWidget {
             left: WordText(r.videoLabel(r.videos[j])),
             right: DangerTextButton('빼기', onPressed: () => onRemoveVideo(j)),
           ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            icon: Icon(Icons.videocam_outlined, size: scaledIcon(context, 18, max: 32)),
-            label: const Text('영상 추가'),
-            onPressed: onAddVideo,
-          ),
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(alignment: r.problem == null ? WrapAlignment.spaceBetween : WrapAlignment.end, children: [
+            // 다 채운 종목은 다시 접어 화면을 짧게. 펼쳐 봤으니 '짐작해서 나눴어요'도 끈다 (디자인 리뷰 12/29 #4)
+            if (r.problem == null)
+              TextButton(
+                onPressed: () => _set(() {
+                  r.folded = true;
+                  r.unsure = false;
+                }),
+                child: const Text('접기'),
+              ),
+            TextButton.icon(
+              icon: Icon(Icons.videocam_outlined, size: scaledIcon(context, 18, max: 32)),
+              label: const Text('영상 추가'),
+              onPressed: onAddVideo,
+            ),
+          ]),
         ),
       ]),
     );
