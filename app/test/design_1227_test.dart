@@ -77,7 +77,7 @@ void main() {
     await tester.ensureVisible(error);
     await tester.pumpAndSettle();
     final gap = tester.getRect(find.widgetWithText(TextFormField, '나이 (만)')).top - tester.getRect(error).bottom;
-    expect(gap, greaterThanOrEqualTo(AppSpace.m + AppSpace.sPlus));
+    expect(gap, greaterThanOrEqualTo(AppSpace.m + AppSpace.s));
   });
 
   testWidgets('#4 몸무게 변화 제목과 숨기기가 같은 높이이고 오른쪽 끝에 붙는다', (tester) async {

@@ -34,16 +34,10 @@ class RoutineDayView extends StatelessWidget {
     return LineRow(
       onTap: open,
       showArrow: open != null,
-      left: Row(children: [
-        ExerciseThumb(x.name),
-        const SizedBox(width: AppSpace.sPlus),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      left: LeadRow(ExerciseThumb(x.name), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             WordText(x.name),
             Muted(doseLines(x.records, kakao: true).join(', '), bottom: 0),
-          ]),
-        ),
-      ]),
+          ])),
     );
   }
 }

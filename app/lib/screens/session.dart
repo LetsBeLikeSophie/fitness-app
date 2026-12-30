@@ -119,12 +119,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                     ..prefillKg(demo.lastWeights[e.name] ?? ''));
                   Navigator.pop(sheet);
                 },
-                left: Row(children: [
-                  ExerciseFigureView(e.id, size: 44, radius: AppRadius.small),
-                  const SizedBox(width: AppSpace.sPlus),
-                  // 큰 글씨에서 이름이 단어 가운데서 끊기지 않게, 장비는 이름 아래로 (디자인 리뷰 12/03 #1)
-                  Expanded(child: WordText(e.name)),
-                ]),
+                left: LeadRow(ExerciseFigureView(e.id, size: 44, radius: AppRadius.small), WordText(e.name)),
                 right: Muted(e.equipment, bottom: 0),
                 rightBelowOnLargeText: true,
               ),
@@ -281,10 +276,11 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     final stackButtons = isLargeText(context);
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: 0,
         title: Row(children: [
           // 글씨 크기를 따라 아이콘도 커지게 (디자인 리뷰 11/30 #2)
           Icon(Icons.timer_outlined, size: scaledIcon(context, 20, max: 32), color: AppColors.primaryDark),
-          const SizedBox(width: AppSpace.xsPlus),
+          const SizedBox(width: AppSpace.s),
           Flexible(child: Text(elapsed, softWrap: false)),
         ]),
         // 같은 창을 여는 버튼이 두 개라 헷갈려서 하나로 (디자인 리뷰 10/30 #7)
@@ -292,7 +288,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
         actions: [
           TextButton(
             onPressed: _showList,
-            style: TextButton.styleFrom(textStyle: AppText.bodyStrong),
+            style: TextButton.styleFrom(textStyle: AppText.bodyStrong, padding: const EdgeInsets.symmetric(horizontal: AppSpace.page)),
             child: const Text('목록·순서'),
           ),
         ],
@@ -322,9 +318,9 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
         if (info != null)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.m),
-            child: AppCard(child: WordText(info.caution, textAlign: TextAlign.center)),
+            child: AppCard(child: WordText(info.caution)),
           ),
-        Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xsPlus, children: [
+        Wrap(spacing: AppSpace.s, runSpacing: AppSpace.s, children: [
           ActionChip(
             avatar: Icon(Icons.menu_book_outlined, size: scaledIcon(context, 18, max: 32)),
             label: const Text('운동 방법'),
@@ -332,7 +328,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           ),
           ActionChip(avatar: Icon(Icons.swap_horiz, size: scaledIcon(context, 18, max: 32)), label: const Text('운동 대체'), onPressed: _swap),
         ]),
-        const SizedBox(height: AppSpace.sPlus),
+        const SizedBox(height: AppSpace.m),
         // 세트 칸이 화면 위쪽에 오도록 그림을 줄이고, 무게 고르는 법은 쉬운 말과 본문 글씨로 (리뷰 10/28 #7)
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s),
@@ -356,7 +352,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           ),
         if (stackButtons) ...[addButton, deleteButton]
         else
-          ButtonPair(left: deleteButton, right: addButton, rightFlex: 2, gap: AppSpace.sPlus),
+          ButtonPair(left: deleteButton, right: addButton, rightFlex: 2),
       ])))),
       ]),
       bottomNavigationBar: BottomActionBar(
@@ -366,7 +362,6 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
             right: AppButton(last ? '운동 완료' : '다음 운동', top: 0,
                 kind: last || ex.sets.every((s) => s.done) ? ButtonKind.primary : ButtonKind.soft, onPressed: last ? _finish : () => setState(() => index++)),
             rightFlex: 2,
-            gap: AppSpace.sPlus,
           ),
       ),
     );
@@ -461,7 +456,7 @@ class _SetRow extends StatelessWidget {
         const Expanded(child: Muted('맨몸', bottom: 0, align: TextAlign.center))
       else
         field(entry.kg, 'kg', onKg, keepKg, suggested: entry.suggested),
-      const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpace.xsPlus), child: Text('/')),
+      const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpace.xs), child: Text('/')),
       field(entry.reps, unit, (v) => entry.reps = v, () {
         final before = entry.reps;
         return () => entry.reps = before;
@@ -486,7 +481,7 @@ class _SetRow extends StatelessWidget {
               SizedBox(width: scaler.scale(48), child: label),
               const SizedBox(width: AppSpace.s),
               ...fields,
-              const SizedBox(width: AppSpace.xsPlus),
+              const SizedBox(width: AppSpace.xs),
               check,
             ]),
     );
@@ -556,7 +551,7 @@ class _NumCellState extends State<_NumCell> {
             suffixText: focus.hasFocus ? null : widget.suffix,
             hintText: focus.hasFocus ? null : widget.suffix,
             isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.xs, vertical: AppSpace.mPlus)),
+            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.xs, vertical: AppSpace.l)),
         // 빈칸인 채로 완료 체크나 다른 곳을 누르면 바로 원래 숫자가 보이게
         onTapOutside: (_) => focus.unfocus(),
         onChanged: widget.onChanged,

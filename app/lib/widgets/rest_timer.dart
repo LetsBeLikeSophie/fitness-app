@@ -86,13 +86,13 @@ class _RestTimerState extends State<_RestTimer> {
           child: Row(children: [
             for (var i = 0; i < presets.length; i++)
               Padding(
-                padding: const EdgeInsets.only(right: AppSpace.xsPlus),
+                padding: const EdgeInsets.only(right: AppSpace.s),
                 child: SelectChip(i == 0 ? '추천 ${_mmss(presets[i])}' : _mmss(presets[i]),
                     selected: total == presets[i], onSelected: (_) => _set(presets[i])),
               ),
           ]),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.xl),
         SizedBox(
           width: 150,
           height: 150,
@@ -121,11 +121,10 @@ class _RestTimerState extends State<_RestTimer> {
             ),
           ]),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.xl),
         ButtonPair(
           left: AppButton('− 10초', kind: ButtonKind.soft, top: 0, onPressed: () => _adjust(-10)),
           right: AppButton('+ 10초', kind: ButtonKind.soft, top: 0, onPressed: () => _adjust(10)),
-          gap: AppSpace.sPlus,
         ),
         const SizedBox(height: AppSpace.m),
         // 운동을 그만두는 버튼처럼 보이지 않게 기본 색으로 (리뷰 10/28 #4)

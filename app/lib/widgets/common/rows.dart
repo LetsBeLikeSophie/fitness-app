@@ -20,7 +20,9 @@ class SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LineRow(
         left: subtitle == null ? WordText(title) : TitleNote(title, subtitle!),
-        right: Switch(value: value, onChanged: onChanged),
+        hasControl: true,
+        // 스위치 바깥 여백을 왼쪽으로만 둬 화살표·글자와 오른쪽 끝선을 맞춘다
+        right: Switch(value: value, onChanged: onChanged, padding: const EdgeInsets.only(left: AppSpace.s)),
       );
 }
 
@@ -87,9 +89,39 @@ class TitleNote extends StatelessWidget {
       ]);
 }
 
+/// 앞에 그림(운동 그림·끼니 아이콘·체크 동그라미)이 있는 줄의 왼쪽 칸. 그림과 글 사이를 어디서나 같게
+class LeadRow extends StatelessWidget {
+  const LeadRow(this.lead, this.child, {super.key});
+  final Widget lead;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Row(children: [lead, const SizedBox(width: AppSpace.m), Expanded(child: child)]);
+}
+
+/// 줄에서 누르는 체크 동그라미. 누르는 자리는 48px, 동그라미는 줄 끝선에 붙는다
+class CheckButton extends StatelessWidget {
+  const CheckButton(this.on, {super.key, required this.onPressed, this.tooltip, this.alignment = Alignment.centerRight});
+  final bool on;
+  final VoidCallback? onPressed;
+  final String? tooltip;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        padding: EdgeInsets.zero,
+        alignment: alignment,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        icon: CheckCircle(on),
+      );
+}
+
 /// 아래 구분선이 있는 한 줄
 class LineRow extends StatelessWidget {
-  const LineRow({super.key, required this.left, this.right, this.onTap, this.showArrow = false, this.rightBelowOnLargeText = false});
+  const LineRow({super.key, required this.left, this.right, this.onTap, this.showArrow = false, this.rightBelowOnLargeText = false, this.hasControl = false});
   final Widget left;
   final Widget? right;
   final VoidCallback? onTap;
@@ -100,6 +132,9 @@ class LineRow extends StatelessWidget {
   /// 글자가 크면(1.3배 이상) 오른쪽 글을 왼쪽 글 아래 줄로 내린다. 왼쪽 이름이 좁아져 쪼개지지 않게 (디자인 리뷰 11/06 #2)
   final bool rightBelowOnLargeText;
 
+  /// 스위치·동그라미처럼 높이 48짜리 누르는 것이 든 줄. 그만큼 위아래 여백을 줄여 다른 줄과 높이를 맞춘다
+  final bool hasControl;
+
   @override
   Widget build(BuildContext context) {
     final below = rightBelowOnLargeText && right != null && MediaQuery.textScalerOf(context).scale(1) >= 1.3;
@@ -108,7 +143,7 @@ class LineRow extends StatelessWidget {
       child: Container(
         // 글자 한 줄이어도 누르는 자리가 48px 이상 되게 (디자인 리뷰 11/04 #5)
         constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(vertical: AppSpace.m),
+        padding: EdgeInsets.symmetric(vertical: hasControl ? AppSpace.xs : AppSpace.m),
         decoration: const BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.line))),
         child: Row(
@@ -118,7 +153,7 @@ class LineRow extends StatelessWidget {
                   ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [left, const SizedBox(height: AppSpace.xs), right!])
                   : left,
             ),
-            if (right != null && !below) ...[const SizedBox(width: AppSpace.sPlus), right!],
+            if (right != null && !below) ...[const SizedBox(width: AppSpace.m), right!],
             if (showArrow) ...[
               const SizedBox(width: AppSpace.xs),
               const RowArrow(),
@@ -137,7 +172,7 @@ Widget? fieldError(String? text, {TextStyle style = AppText.small}) =>
         ? null
         // 바로 아래 칸의 오류로 보이지 않게 띄운다 (디자인 리뷰 12/27 #3)
         : Padding(
-            padding: const EdgeInsets.only(bottom: AppSpace.sPlus),
+            padding: const EdgeInsets.only(bottom: AppSpace.m),
             child: WordText(text, style: style.copyWith(color: AppColors.warningText)),
           );
 

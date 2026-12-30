@@ -229,7 +229,7 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
           if (size > 1) Muted(superSetLabel(size), top: AppSpace.s, bottom: 0),
           for (var i = at; i < at + size; i++) _row(m, r, i),
         ],
-        Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => _edit(m, r, null), child: const Text('+ 운동 추가'))),
+        Align(alignment: Alignment.centerRight, child: EndTextButton('+ 운동 추가', onPressed: () => _edit(m, r, null))),
         if (r.checks.isNotEmpty) WarningBox('확인해 주세요', caution: true, detail: r.checks.join('\n')),
         if (r.reason.isNotEmpty) ...[const H2('이렇게 짠 이유'), WordText(r.reason)],
         AppButton('글로 복사', kind: ButtonKind.soft, onPressed: () => _copy(m, r)),
@@ -240,17 +240,11 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
     return LineRow(
       onTap: () => _edit(m, r, i),
       showArrow: true,
-      left: Row(children: [
-        ExerciseThumb(x.name),
-        const SizedBox(width: AppSpace.sPlus),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      left: LeadRow(ExerciseThumb(x.name), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             WordText('${x.name}${x.isNew ? ' (신규)' : ''}'),
             if (x.dose.isNotEmpty) Muted(x.dose, bottom: 0),
             if (x.push) const Muted('오늘 최고 기록 올리기', bottom: 0),
-          ]),
-        ),
-      ]),
+          ])),
     );
   }
 }
@@ -320,7 +314,7 @@ class _ClassItemSheetState extends State<_ClassItemSheet> {
           decoration: InputDecoration(labelText: '운동 이름', hintText: '예: 티바 로우', errorText: nameError),
           onChanged: (_) => setState(() => nameError = null),
         ),
-        Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _pick, child: const Text('목록에서 고르기'))),
+        Align(alignment: Alignment.centerRight, child: EndTextButton('목록에서 고르기', onPressed: _pick)),
         TextField(
           controller: dose,
           decoration: InputDecoration(labelText: '최대 무게 · 최대 개수 (선택)', hintText: '40키로 20개', errorText: doseError, errorMaxLines: 2),

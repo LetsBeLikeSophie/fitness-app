@@ -53,11 +53,7 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
     Widget title(String action, bool hide) => Row(children: [
           // 제목과 버튼 글자의 높이를 맞추고, 버튼 글자를 카드 오른쪽 끝선에 맞춘다 (디자인 리뷰 12/27 #4)
           Expanded(child: WordText(_exampleTitle('몸무게 변화', example && !demo.hideWeightChart), style: AppText.bodyStrong)),
-          TextButton(
-            style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerRight),
-            onPressed: () => demo.update(() => demo.hideWeightChart = hide),
-            child: Text(action, semanticsLabel: '몸무게 변화 $action'),
-          ),
+          EndTextButton(action, semanticsLabel: '몸무게 변화 $action', onPressed: () => demo.update(() => demo.hideWeightChart = hide)),
         ]);
     if (demo.hideWeightChart) return AppCard(child: title('보기', false));
     return AppCard(

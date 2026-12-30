@@ -184,7 +184,7 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
         if (days[day].add(Duration(hours: h)).isAfter(now)) days[day].add(Duration(hours: h)),
     ];
     final children = <Widget>[
-      const H2('답을 기다리는 신청'),
+      const H2('답을 기다리는 신청', top: 0),
       if (waiting.isEmpty) const Muted('답할 신청이 없어요.'),
       for (final b in waiting) _RequestCard(b, now: now, onAnswer: (ok) => _answer(b, ok)),
       if (toFinish.isNotEmpty || toWaive.isNotEmpty) ...[

@@ -58,7 +58,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
             Muted('최장 $longest일', bottom: AppSpace.xxs),
           ]),
           if (demo.restMode) const Muted('쉬기 모드 중', bottom: 0),
-          const SizedBox(height: AppSpace.sPlus),
+          const SizedBox(height: AppSpace.m),
           // 홈과 같은 동그라미를 그대로 쓴다. 계산도 그림도 한 곳 (디자인 리뷰 12/14 #1)
           StreakWeek(top: 0),
         ]),

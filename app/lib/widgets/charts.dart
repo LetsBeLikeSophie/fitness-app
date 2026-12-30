@@ -151,7 +151,7 @@ class ChartLegend extends StatelessWidget {
         for (final (text, color) in items)
           Row(mainAxisSize: MainAxisSize.min, children: [
             Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.bar))),
-            const SizedBox(width: AppSpace.xsPlus),
+            const SizedBox(width: AppSpace.s),
             Flexible(child: Muted(text, bottom: 0)),
           ]),
       ]);
@@ -197,7 +197,7 @@ class SetCompareBars extends StatelessWidget {
               excludeSemantics: true,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  if (before.isNotEmpty) ...[bar(before, i, AppColors.controlBorder, AppText.smallSub, width), const SizedBox(width: 2)],
+                  if (before.isNotEmpty) ...[bar(before, i, AppColors.controlBorder, AppText.smallSub, width), const SizedBox(width: AppSpace.xxs)],
                   bar(now, i, AppColors.primaryDark, AppText.smallAccent, width),
                 ]),
                 Container(height: 1, color: AppColors.controlBorder),

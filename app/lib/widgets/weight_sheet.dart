@@ -157,7 +157,7 @@ class _WeightFormState extends State<_WeightForm> {
       const SizedBox(height: AppSpace.s),
       Row(children: [
         for (final (i, step) in const [-0.5, -0.1, 0.1, 0.5].indexed) ...[
-          if (i > 0) const SizedBox(width: AppSpace.xsPlus),
+          if (i > 0) const SizedBox(width: AppSpace.s),
           Expanded(child: _stepButton(step)),
         ],
       ]),

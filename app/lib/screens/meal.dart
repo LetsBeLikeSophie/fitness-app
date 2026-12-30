@@ -207,11 +207,7 @@ class _AltToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
         Expanded(child: demo.isGuest ? const SizedBox.shrink() : const Muted(_estimateNote, bottom: 0)),
-        TextButton.icon(
-          onPressed: onTap,
-          icon: Icon(open ? Icons.expand_less : Icons.swap_horiz, size: scaledIcon(context, 20, max: 32)),
-          label: Text(open ? '대체 음식 접기' : '대체 음식 보기'),
-        ),
+        EndTextButton(open ? '대체 음식 접기' : '대체 음식 보기', icon: open ? Icons.expand_less : Icons.swap_horiz, onPressed: onTap),
       ]);
 }
 
@@ -246,11 +242,13 @@ class _MealCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      // '먹었어요' 줄에 이미 높이 48이 있어 아래가 위보다 넓어지지 않게 줄인다
+      padding: EdgeInsets.fromLTRB(AppSpace.l, AppSpace.l, AppSpace.l, canCheck ? AppSpace.xs : AppSpace.l),
       child: Column(children: [
         Row(children: [
           // 음식이 한눈에 많이 보여야 하는 카드라 줄 높이를 늘리지 않는 작은 아이콘
           Icon(mealIcon(meal.title), size: scaledIcon(context, 20, max: 32), color: AppColors.primary),
-          const SizedBox(width: AppSpace.xsPlus),
+          const SizedBox(width: AppSpace.s),
           Expanded(child: Text(meal.title, style: AppText.bodyStrong)),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${meal.kcal} kcal', style: AppText.bodyStrongAccent),
