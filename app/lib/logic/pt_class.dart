@@ -98,20 +98,68 @@ class ClassItem {
 
 LogSet _noSets(LogSet s) => LogSet(kg: s.kg, reps: s.reps, seconds: s.seconds, bar: s.bar, perSide: s.perSide, note: s.note.contains('한쪽') ? '한쪽' : '');
 
+/// '확인해 주세요'를 지금 목록으로 다시 계산할 때 쓰는, 짤 때의 사실 (디자인 리뷰 12/30 #2)
+class ClassFacts {
+  const ClassFacts({this.newMin = 0, this.newMax = 99, this.last = const {}, this.weekly = const {}, this.helped = const {}, this.combos = const {}, this.before = const [], this.after = const []});
+  final int newMin;
+  final int newMax;
+
+  /// 지난 수업, 이번 주 개인운동, 보조한 기록뿐인 종목의 열쇠와 배운 조합
+  final Set<String> last;
+  final Set<String> weekly;
+  final Set<String> helped;
+  final Set<String> combos;
+
+  /// 목록을 고쳐도 바뀌지 않는 말. 맨 앞과 맨 뒤에 둔다
+  final List<String> before;
+  final List<String> after;
+
+  Map<String, Object?> toJson() => {
+        'newMin': newMin, 'newMax': newMax, 'last': last.toList(), 'weekly': weekly.toList(), 'helped': helped.toList(), 'combos': combos.toList(), 'before': before, 'after': after,
+      };
+
+  factory ClassFacts.fromJson(Map<String, dynamic> j) {
+    List<String> list(String k) => (j[k] as List).cast<String>();
+    return ClassFacts(
+        newMin: j['newMin'] as int, newMax: j['newMax'] as int, last: list('last').toSet(), weekly: list('weekly').toSet(), helped: list('helped').toSet(), combos: list('combos').toSet(),
+        before: list('before'), after: list('after'));
+  }
+}
+
 class ClassRoutine {
-  const ClassRoutine({required this.date, required this.nth, required this.items, this.reason = '', this.checks = const [], this.basis = const {}});
+  const ClassRoutine({required this.date, required this.nth, required this.items, this.reason = '', this.facts = const ClassFacts(), this.basis = const {}});
   final DateTime date;
 
   /// 몇 회째 수업인지
   final int nth;
   final List<ClassItem> items;
   final String reason;
-  final List<String> checks;
+  final ClassFacts facts;
+
+  /// 선생님이 확인할 점. 운동을 고치면 따라 바뀐다
+  List<String> get checks {
+    String names(Set<String> keys) => [for (final x in items) if (keys.contains(exerciseKey(x.name))) x.name].join(', ');
+    final (again, both, helped) = (names(facts.last), names(facts.weekly), names(facts.helped));
+    final news = items.where((x) => x.isNew).length;
+    return [
+      ...facts.before,
+      if (items.length < 4) '운동이 ${items.length}개뿐이에요',
+      if (news > facts.newMax) '새 운동이 $news개로 많아요',
+      if (news < facts.newMin) '새 운동이 $news개뿐이에요',
+      if (again.isNotEmpty) '지난 수업에서도 한 운동: $again',
+      if (both.isNotEmpty) '이번 주 개인운동에도 있는 운동: $both',
+      for (final (at, size) in groupsOf(items.length, (i) => items[i].linked))
+        if (items.sublist(at, at + size) case final g when size > 1 && !facts.combos.contains(comboKey({for (final x in g) exerciseKey(x.name)})))
+          '처음 묶는 조합이에요. 기구 사이가 가까운지 봐 주세요: ${[for (final x in g) x.name].join(' + ')}',
+      if (helped.isNotEmpty) '보조한 기록뿐인 운동: $helped',
+      ...facts.after,
+    ];
+  }
 
   /// 짤 때 쓴 설정. 그 뒤에 바뀌었는지 본다 (리뷰 12/30 #1)
   final Map<String, String> basis;
 
-  ClassRoutine copyWith(List<ClassItem> items) => ClassRoutine(date: date, nth: nth, items: items, reason: reason, checks: checks, basis: basis);
+  ClassRoutine copyWith(List<ClassItem> items) => ClassRoutine(date: date, nth: nth, items: items, reason: reason, facts: facts, basis: basis);
 
   /// 종목을 바꾸거나 뺀다(null). 빼면 남은 묶음이 앞 종목에 잘못 붙지 않게 한다
   ClassRoutine replace(int at, ClassItem? item) {
@@ -124,12 +172,12 @@ class ClassRoutine {
   }
 
   Map<String, Object?> toJson() =>
-      {'date': date.toIso8601String(), 'nth': nth, 'items': [for (final x in items) x.toJson()], 'reason': reason, 'checks': checks, 'basis': basis};
+      {'date': date.toIso8601String(), 'nth': nth, 'items': [for (final x in items) x.toJson()], 'reason': reason, 'facts': facts.toJson(), 'basis': basis};
 
   factory ClassRoutine.fromJson(Map<String, dynamic> j) => ClassRoutine(
         date: DateTime.parse(j['date'] as String), nth: j['nth'] as int,
         items: [for (final x in j['items'] as List) ClassItem.fromJson(x as Map<String, dynamic>)],
-        reason: j['reason'] as String, checks: (j['checks'] as List).cast<String>(), basis: (j['basis'] as Map).cast<String, String>(),
+        reason: j['reason'] as String, facts: ClassFacts.fromJson(j['facts'] as Map<String, dynamic>), basis: (j['basis'] as Map).cast<String, String>(),
       );
 
   ClassRoutine add(ClassItem item) => copyWith([...items, item]);
@@ -254,39 +302,34 @@ class ClassInput {
   ClassRoutine build(Map<String, dynamic> plan) {
     final items = <ClassItem>[];
     final used = <int>{};
-    final untried = <String>[];
     final push = stage == ClassStage.grow ? {for (final n in ((plan['push'] as List?) ?? const []).take(2)) n} : const <Object?>{};
     for (final g in plan['groups'] as List) {
       final ids = [for (final n in g as List) if (n is int && n >= 0 && n < pool.length && used.add(n)) n];
-      final tried = _combos.contains(({for (final n in ids) exerciseKey(pool[n].name)}.toList()..sort()).join('+'));
+      final tried = _combos.contains(comboKey({for (final n in ids) exerciseKey(pool[n].name)}));
       final link = ids.length > 1 && ids.length <= 3 && (tried ? stage != ClassStage.first || _prefs.tie : _prefs.tie);
-      if (link && !tried) untried.add([for (final n in ids) pool[n].name].join(' + '));
       items.addAll([
         for (final (k, n) in ids.indexed) ClassItem(pool[n].name, best: pool[n].best, isNew: pool[n].isNew, linked: link && k > 0, push: !pool[n].isNew && push.contains(n)),
       ]);
     }
     if (items.isEmpty) throw const FormatException('empty');
-    String names(bool Function(ClassItem) test) => [for (final x in items) if (test(x)) x.name].join(', ');
-    final again = names((x) => _last.contains(exerciseKey(x.name)));
-    final both = names((x) => _weekly.contains(exerciseKey(x.name)));
-    final helped = names((x) => learned.any((l) => l.helped && l.key == exerciseKey(x.name)));
     final gone = [
       for (final x in learned)
         if (_pains.isNotEmpty && (x.avoidFor == null || x.avoidFor!.any(_pains.contains))) x.name,
     ];
-    final news = items.where((x) => x.isNew).length;
-    return ClassRoutine(date: date, nth: nth, items: items, reason: (plan['reason'] as String? ?? '').trim(), basis: basis, checks: [
-      if (stage == ClassStage.rehab) '재활운동 회원이에요. 종목과 무게가 괜찮은지 꼭 봐 주세요',
-      if (autoPart && partName != classParts.keys.first) '수업 부위는 3분할 순서로 $partName(으)로 잡았어요',
-      if (items.length < 4) '운동이 ${items.length}개뿐이에요',
-      if (news > (request['newMax'] as int)) '새 운동이 $news개로 많아요',
-      if (news < (request['newMin'] as int)) '새 운동이 $news개뿐이에요',
-      if (again.isNotEmpty) '지난 수업에서도 한 운동: $again',
-      if (both.isNotEmpty) '이번 주 개인운동에도 있는 운동: $both',
-      for (final x in untried) '처음 묶는 조합이에요. 기구 사이가 가까운지 봐 주세요: $x',
-      if (helped.isNotEmpty) '보조한 기록뿐인 운동: $helped',
-      if (_pains.isNotEmpty) '불편한 부위(${_pains.join('·')})에 부담이 가는 운동은 뺐어요${gone.isEmpty ? '' : ': ${gone.join(', ')}'}',
-    ]);
+    return ClassRoutine(
+      date: date, nth: nth, items: items, reason: (plan['reason'] as String? ?? '').trim(), basis: basis,
+      facts: ClassFacts(
+        newMin: request['newMin'] as int, newMax: request['newMax'] as int, last: _last, weekly: _weekly, combos: _combos,
+        helped: {for (final x in learned) if (x.helped) x.key},
+        before: [
+          if (stage == ClassStage.rehab) '재활운동 회원이에요. 종목과 무게가 괜찮은지 꼭 봐 주세요',
+          if (autoPart && partName != classParts.keys.first) '수업 부위는 3분할 순서로 $partName(으)로 잡았어요',
+        ],
+        after: [
+          if (_pains.isNotEmpty) '불편한 부위(${_pains.join('·')})에 부담이 가는 운동은 뺐어요${gone.isEmpty ? '' : ': ${gone.join(', ')}'}',
+        ],
+      ),
+    );
   }
 }
 
