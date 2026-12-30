@@ -289,7 +289,7 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
       ],
       if (r.caution.isNotEmpty) WordText(r.caution),
       if (r.notice.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpace.s), child: WordText(r.notice)),
-      if (r.checks.isNotEmpty) WarningBox('확인해 주세요', caution: true, detail: r.checks.join('\n')),
+      if (r.checks.isNotEmpty) WarningBox('확인해 주세요', caution: true, details: r.checks),
       if (r.reason.isNotEmpty) ...[
         const H2('이렇게 짠 이유'),
         const Muted('선생님만 봐요', bottom: AppSpace.xs),

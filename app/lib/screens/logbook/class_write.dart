@@ -246,7 +246,7 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
           else
             _row(m, r, at),
         Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => _edit(m, r, null), child: const Text('+ 운동 추가'))),
-        if (r.checks.isNotEmpty) WarningBox('확인해 주세요', caution: true, detail: r.checks.join('\n')),
+        if (r.checks.isNotEmpty) WarningBox('확인해 주세요', caution: true, details: r.checks),
         if (r.reason.isNotEmpty) ...[const H2('이렇게 짠 이유'), WordText(r.reason)],
         AppButton('글로 복사', kind: ButtonKind.soft, onPressed: () => _copy(m, r)),
       ]);

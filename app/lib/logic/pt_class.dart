@@ -145,7 +145,7 @@ class ClassRoutine {
       ...facts.before,
       if (items.length < 4) '운동이 ${items.length}개뿐이에요',
       if (news > facts.newMax) '새 운동이 $news개로 많아요',
-      if (news < facts.newMin) '새 운동이 $news개뿐이에요',
+      if (news < facts.newMin) news == 0 ? '새 운동이 없어요' : '새 운동이 $news개뿐이에요',
       if (again.isNotEmpty) '지난 수업에서도 한 운동: $again',
       if (both.isNotEmpty) '이번 주 개인운동에도 있는 운동: $both',
       for (final (at, size) in groupsOf(items.length, (i) => items[i].linked))
@@ -323,7 +323,7 @@ class ClassInput {
         helped: {for (final x in learned) if (x.helped) x.key},
         before: [
           if (stage == ClassStage.rehab) '재활운동 회원이에요. 종목과 무게가 괜찮은지 꼭 봐 주세요',
-          if (autoPart && partName != classParts.keys.first) '수업 부위는 3분할 순서로 $partName(으)로 잡았어요',
+          if (autoPart && partName != classParts.keys.first) '수업 부위: $partName (3분할 순서로 골랐어요)',
         ],
         after: [
           if (_pains.isNotEmpty) '불편한 부위(${_pains.join('·')})에 부담이 가는 운동은 뺐어요${gone.isEmpty ? '' : ': ${gone.join(', ')}'}',
