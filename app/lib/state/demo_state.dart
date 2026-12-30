@@ -1296,6 +1296,9 @@ class DemoState extends ChangeNotifier {
     }
   }
 
+  /// 보낸 것이 아직 회원 폰으로 가지 않는 실제 선생님 계정인지. 서버에 연결하면 지운다 (리뷰 12/30 #5)
+  bool get sendsStayHere => AuthService.signedIn && role == 'trainer';
+
   Map<String, Object?> _routinesJson() {
     Map<String, Object?> weeks(Map<String, Map<DateTime, PtRoutine>> all) =>
         {for (final e in all.entries) e.key: [for (final r in e.value.values) r.toJson()]};

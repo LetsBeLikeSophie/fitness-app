@@ -9,6 +9,9 @@ import '../../state/demo_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 
+/// 실제 선생님 계정에서 일지·루틴을 보낸 뒤의 알림 (리뷰 12/30 #5)
+const savedHereNote = '앱에 저장했어요. 아직 회원 폰으로는 가지 않아요. 카톡용으로 복사해 보내 주세요';
+
 /// 개인운동 하루: '월요일 (12/28) 등 + 어깨'와 운동 줄. 선생님과 회원 화면이 같이 쓴다
 class RoutineDayView extends StatelessWidget {
   const RoutineDayView(this.day, {super.key, this.onTap});

@@ -265,7 +265,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
               demo.missionSentAt[member] = DateTime.now();
             });
             missionController.clear();
-            toast(context, '미션을 보냈어요');
+            toast(context, demo.sendsStayHere ? '앱에 저장했어요. 아직 회원 폰으로는 가지 않아요' : '미션을 보냈어요');
           }),
         ]),
       ),

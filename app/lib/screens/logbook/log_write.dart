@@ -14,6 +14,7 @@ import '../../widgets/common.dart';
 import 'log_memo_card.dart';
 import 'log_row_card.dart';
 import 'log_write_model.dart';
+import 'routine_days.dart' show savedHereNote;
 
 export 'log_write_model.dart' show hasLogDraft, clearLogDraft, clearLogDrafts;
 
@@ -412,14 +413,14 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     });
     // 고친 일지는 처음 보낼 때와 구분하고 출석 도장 말은 뺀다 (리뷰 11/08 #5)
     if (editing != null) {
-      final note = notifyAgain ? '고치고 다시 알렸어요' : '고쳤어요. 알림은 보내지 않았어요';
+      final note = demo.sendsStayHere ? '고쳤어요. 아직 회원 폰으로는 가지 않아요' : notifyAgain ? '고치고 다시 알렸어요' : '고쳤어요. 알림은 보내지 않았어요';
       // 날짜를 바꾸면 출석 도장도 옮긴다 (결정 d1108-2)
       final moved = editing!.date == dateLabel ? '' : ' 출석 도장도 $dateLabel로 옮겼어요.';
       toast(context, '$member 회원님 일지를 $note.$moved');
       Navigator.pop(context);
       return;
     }
-    toast(context, '$member 회원님께 일지${videoCount == 0 ? '' : '와 영상 $videoCount개'}를 보내고 알림을 보냈어요 ($dateLabel 출석 도장 완료)');
+    toast(context, demo.sendsStayHere ? savedHereNote : '$member 회원님께 일지${videoCount == 0 ? '' : '와 영상 $videoCount개'}를 보내고 알림을 보냈어요 ($dateLabel 출석 도장 완료)');
     Navigator.pop(context);
   }
 

@@ -101,7 +101,7 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
   Future<void> _send(String m, PtRoutine r) async {
     if (!await _checkChanged(m, r, '보내기') || !mounted) return;
     demo.update(() => (demo.sentRoutines[m] ??= {})[r.week] = r);
-    toast(context, '$m 회원님께 개인운동 루틴을 보냈어요');
+    toast(context, demo.sendsStayHere ? savedHereNote : '$m 회원님께 개인운동 루틴을 보냈어요');
   }
 
   /// 이미 짠 루틴의 공지만 바꾼다. AI를 다시 부르지 않아 고친 운동은 그대로다 (리뷰 12/30 #4)
@@ -291,7 +291,7 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
         const Muted('선생님만 봐요', bottom: AppSpace.xs),
         WordText(r.reason),
       ],
-      if (sent != null) Muted(identical(sent, r) ? '회원님께 보낸 루틴이에요' : '고친 내용은 아직 보내지 않았어요', top: AppSpace.m, bottom: 0),
+      if (sent != null) Muted(identical(sent, r) ? (demo.sendsStayHere ? '앱에 저장했어요. 아직 회원 폰으로는 가지 않아요' : '회원님께 보낸 루틴이에요') : '고친 내용은 아직 보내지 않았어요', top: AppSpace.m, bottom: 0),
       AppButton(sent == null ? '$m 회원님께 보내기' : '$m 회원님께 다시 보내기', onPressed: identical(sent, r) ? null : () => _send(m, r)),
       AppButton('카톡용으로 복사', kind: ButtonKind.soft, top: AppSpace.s, onPressed: () => _copy(m, r)),
     ]);
