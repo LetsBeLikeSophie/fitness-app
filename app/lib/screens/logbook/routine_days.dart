@@ -24,10 +24,11 @@ class RoutineDayView extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(padding: const EdgeInsets.only(top: AppSpace.m), child: WordText(day.title, style: AppText.bodyStrong)),
         if (day.items.isEmpty) const Muted('넣은 운동이 없어요', bottom: 0),
-        for (final (at, size) in groupsOf(day.items.length, (i) => day.items[i].linked)) ...[
-          if (size > 1) Muted('${superSetLabel(size)} · 쉬지 않고 이어서', top: AppSpace.s, bottom: 0),
-          for (var i = at; i < at + size; i++) _row(context, i),
-        ],
+        for (final (at, size) in groupsOf(day.items.length, (i) => day.items[i].linked))
+          if (size > 1)
+            SuperSetGroup('${superSetLabel(size)} · 쉬지 않고 이어서', inCard: true, children: [for (var i = at; i < at + size; i++) _row(context, i)])
+          else
+            _row(context, at),
       ]);
 
   Widget _row(BuildContext context, int i) {

@@ -263,3 +263,28 @@ class PickerField extends StatelessWidget {
         ),
       );
 }
+
+/// 슈퍼세트·트라이세트 묶음. 어디서 끝나는지 보이게 상자 하나로 감싼다 (디자인 리뷰 12/29 #2, 12/30 #4)
+class SuperSetGroup extends StatelessWidget {
+  const SuperSetGroup(this.label, {super.key, required this.children, this.inCard = false});
+  final String label;
+  final List<Widget> children;
+
+  /// 이미 회색 카드 안이면 흰 바탕과 테두리로 구분한다
+  final bool inCard;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Muted(label, bottom: 0), ...children]);
+    if (!inCard) return AppCard(child: body);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
+      child: Material(
+        color: AppColors.background,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.box), side: const BorderSide(color: AppColors.line)),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: const EdgeInsets.fromLTRB(AppSpace.sPlus, AppSpace.s, AppSpace.sPlus, 0), child: body),
+      ),
+    );
+  }
+}

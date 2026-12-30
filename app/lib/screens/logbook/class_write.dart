@@ -240,10 +240,11 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
         H2('${r.date.month}/${r.date.day} (${dayLabels[r.date.weekday - 1]}) 수업루틴'),
         if (changed.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: AppSpace.s), child: WarningBox(changed, top: 0, caution: true, detail: '아래는 바꾸기 전 설정으로 짠 루틴이에요')),
         const Muted('운동을 누르면 바꾸거나 뺄 수 있어요'),
-        for (final (at, size) in groupsOf(r.items.length, (i) => r.items[i].linked)) ...[
-          if (size > 1) Muted(superSetLabel(size), top: AppSpace.s, bottom: 0),
-          for (var i = at; i < at + size; i++) _row(m, r, i),
-        ],
+        for (final (at, size) in groupsOf(r.items.length, (i) => r.items[i].linked))
+          if (size > 1)
+            SuperSetGroup(superSetLabel(size), inCard: true, children: [for (var i = at; i < at + size; i++) _row(m, r, i)])
+          else
+            _row(m, r, at),
         Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => _edit(m, r, null), child: const Text('+ 운동 추가'))),
         if (r.checks.isNotEmpty) WarningBox('확인해 주세요', caution: true, detail: r.checks.join('\n')),
         if (r.reason.isNotEmpty) ...[const H2('이렇게 짠 이유'), WordText(r.reason)],
