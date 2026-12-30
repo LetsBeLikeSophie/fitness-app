@@ -213,7 +213,7 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
                       alignLabelWithHint: true,
                       helperText: 'AI에게 보내요. 이름이나 건강 이야기는 적지 마세요',
                       helperMaxLines: 2),
-                  onChanged: (v) => mine.note = v,
+                  onChanged: (v) => change(() => mine.note = v),
                 ),
               ],
             ),

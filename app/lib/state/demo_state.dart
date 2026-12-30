@@ -1131,6 +1131,8 @@ class DemoState extends ChangeNotifier {
     // 선생님이 쓰던 일지와 보낸 일지. 서버에 저장하기 전까지 새로고침해도 사라지지 않게
     await p.setString('logDrafts', jsonEncode({for (final e in logDrafts.entries) e.key: e.value.toJson()}));
     await p.setString('sentLogs', jsonEncode({for (final e in sentLogs.entries) e.key: [for (final l in e.value) l.toJson()]}));
+    // 짠 루틴과 회원별 설정도 이 기기에만 (리뷰 12/30 #2)
+    await p.setString('ptRoutines', jsonEncode(_routinesJson()));
     await p.setStringList('workoutHistory', [for (final r in workoutHistory.values) jsonEncode(r.toJson())]);
     // 이번 달 AI 사용 횟수는 달과 함께. 새로고침해도 이어지고, 달이 바뀌면 0부터 (리뷰 12/10 #4)
     await p.setString('aiUsedMonth', _month(DateTime.now()));
@@ -1294,6 +1296,50 @@ class DemoState extends ChangeNotifier {
     }
   }
 
+  Map<String, Object?> _routinesJson() {
+    Map<String, Object?> weeks(Map<String, Map<DateTime, PtRoutine>> all) =>
+        {for (final e in all.entries) e.key: [for (final r in e.value.values) r.toJson()]};
+    return {
+      'drafts': weeks(routineDrafts),
+      'sent': weeks(sentRoutines),
+      'prefs': {for (final e in _routinePrefs.entries) e.key: e.value.toJson()},
+      'class': {for (final e in classRoutines.entries) e.key: e.value.toJson()},
+      'classPrefs': {for (final e in _classPrefs.entries) e.key: e.value.toJson()},
+      'notice': routineNotice,
+    };
+  }
+
+  /// 저장한 값이 깨졌으면 루틴만 비워 둔다
+  void _loadRoutines(SharedPreferences p) {
+    final s = p.getString('ptRoutines');
+    if (s == null) return;
+    resetRoutines();
+    try {
+      final j = jsonDecode(s) as Map<String, dynamic>;
+      Map<String, T> each<T>(String key, T Function(Map<String, dynamic>) read) =>
+          {for (final e in (j[key] as Map<String, dynamic>).entries) e.key: read(e.value as Map<String, dynamic>)};
+      Map<String, Map<DateTime, PtRoutine>> weeks(String key) => {
+            for (final e in (j[key] as Map<String, dynamic>).entries)
+              e.key: {for (final r in (e.value as List).map((r) => PtRoutine.fromJson(r as Map<String, dynamic>))) r.week: r},
+          };
+      sentRoutines.addAll(weeks('sent'));
+      routineDrafts.addAll(weeks('drafts'));
+      // 보낸 뒤 고치지 않은 루틴은 보낸 것과 같은 것으로 본다
+      for (final MapEntry(key: m, value: mine) in routineDrafts.entries) {
+        mine.updateAll((week, r) {
+          final sent = sentRoutines[m]?[week];
+          return sent != null && jsonEncode(sent.toJson()) == jsonEncode(r.toJson()) ? sent : r;
+        });
+      }
+      _routinePrefs.addAll(each('prefs', RoutinePrefs.fromJson));
+      classRoutines.addAll(each('class', ClassRoutine.fromJson));
+      _classPrefs.addAll(each('classPrefs', ClassPrefs.fromJson));
+      routineNotice = j['notice'] as String;
+    } catch (_) {
+      resetRoutines();
+    }
+  }
+
   /// 폰에 저장한 임시 저장 일지와 보낸 일지를 읽는다. 저장한 값이 깨졌으면 그것만 건너뛴다
   void _loadLogs(SharedPreferences p) {
     try {
@@ -1404,6 +1450,7 @@ class DemoState extends ChangeNotifier {
     restModeDays.addAll(p.getStringList('restModeDays') ?? const []);
     dataOwner = p.getString('dataOwner');
     _loadLogs(p);
+    _loadRoutines(p);
     weightLogs = [
       for (final s in p.getStringList('weightLogs') ?? <String>[])
         ?WeightLog.parse(s, today),

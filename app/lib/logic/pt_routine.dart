@@ -93,6 +93,18 @@ class RoutinePrefs {
   String goal = routineGoals.first;
   final Set<String> pains = {};
   String note = '';
+
+  Map<String, Object?> toJson() =>
+      {'classDays': classDays?.toList(), 'undecided': undecided, 'split': split, 'superset': superset, 'goal': goal, 'pains': pains.toList(), 'note': note};
+
+  static RoutinePrefs fromJson(Map<String, dynamic> j) => RoutinePrefs()
+    ..classDays = (j['classDays'] as List?)?.cast<int>().toSet()
+    ..undecided = j['undecided'] as bool?
+    ..split = j['split'] as bool
+    ..superset = j['superset'] as bool
+    ..goal = routineGoals.contains(j['goal']) ? j['goal'] as String : routineGoals.first
+    ..pains.addAll((j['pains'] as List).cast<String>().where(routinePains.contains))
+    ..note = j['note'] as String;
 }
 
 const routineGoals = ['근육', '감량', '체력'];
@@ -179,6 +191,11 @@ class RoutineDay {
     ], aiPart: aiPart);
   }
 
+  Map<String, Object?> toJson() => {'date': date.toIso8601String(), 'items': [for (final x in items) x.toJson()], 'aiPart': aiPart};
+
+  factory RoutineDay.fromJson(Map<String, dynamic> j) =>
+      RoutineDay(DateTime.parse(j['date'] as String), [for (final x in j['items'] as List) LogItem.fromJson(x as Map<String, dynamic>)], aiPart: j['aiPart'] as String);
+
   RoutineDay add(LogItem item) => RoutineDay(date, [...items, item], aiPart: aiPart);
 }
 
@@ -207,6 +224,20 @@ class PtRoutine {
 
   PtRoutine copyWith({List<RoutineDay>? days, String? notice}) =>
       PtRoutine(week: week, days: days ?? this.days, notice: notice ?? this.notice, caution: caution, reason: reason, checks: checks, classParts: classParts, basis: basis);
+
+  Map<String, Object?> toJson() => {
+        'week': week.toIso8601String(), 'days': [for (final d in days) d.toJson()], 'notice': notice, 'caution': caution, 'reason': reason,
+        'checks': checks, 'classParts': {for (final e in classParts.entries) e.key.toIso8601String(): e.value}, 'basis': basis,
+      };
+
+  factory PtRoutine.fromJson(Map<String, dynamic> j) => PtRoutine(
+        week: DateTime.parse(j['week'] as String),
+        days: [for (final d in j['days'] as List) RoutineDay.fromJson(d as Map<String, dynamic>)],
+        notice: j['notice'] as String, caution: j['caution'] as String, reason: j['reason'] as String,
+        checks: (j['checks'] as List).cast<String>(),
+        classParts: {for (final e in (j['classParts'] as Map<String, dynamic>).entries) DateTime.parse(e.key): (e.value as List).cast<String>()},
+        basis: (j['basis'] as Map).cast<String, String>(),
+      );
 }
 
 /// AI를 부르기 전에 앱이 정리한 재료

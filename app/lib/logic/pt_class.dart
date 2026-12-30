@@ -44,6 +44,20 @@ class ClassPrefs {
 
   /// 고른 수업 날짜. null이면 다음 예약
   DateTime? date;
+
+  Map<String, Object?> toJson() => {'before': before, 'rehab': rehab, 'tie': tie, 'part': part, 'note': note, 'date': date?.toIso8601String()};
+
+  /// 지난 날짜는 이어 쓰지 않는다
+  static ClassPrefs fromJson(Map<String, dynamic> j) {
+    final day = DateTime.tryParse(j['date'] as String? ?? '');
+    return ClassPrefs()
+      ..before = j['before'] as int
+      ..rehab = j['rehab'] as bool
+      ..tie = j['tie'] as bool
+      ..part = classParts.containsKey(j['part']) ? j['part'] as String : null
+      ..note = j['note'] as String
+      ..date = day == null || day.isBefore(todayDate) ? null : day;
+  }
 }
 
 /// 수업 부위로 고를 수 있는 것
@@ -74,6 +88,11 @@ class ClassItem {
   /// '한쪽 7.5키로 10개'. 세트 수는 적지 않는다
   String get dose => best == null ? '' : doseLines([best!], kakao: true).join(', ');
 
+  Map<String, Object?> toJson() => {'name': name, 'best': best?.toJson(), 'isNew': isNew, 'linked': linked, 'push': push};
+
+  factory ClassItem.fromJson(Map<String, dynamic> j) => ClassItem(j['name'] as String,
+      best: j['best'] == null ? null : LogSet.fromJson(j['best'] as Map<String, dynamic>), isNew: j['isNew'] as bool, linked: j['linked'] as bool, push: j['push'] as bool);
+
   ClassItem link(bool v) => ClassItem(name, best: best, isNew: isNew, linked: v, push: push);
 }
 
@@ -103,6 +122,15 @@ class ClassRoutine {
         if (i != at) i == at + 1 && head ? x.link(false) : x,
     ]);
   }
+
+  Map<String, Object?> toJson() =>
+      {'date': date.toIso8601String(), 'nth': nth, 'items': [for (final x in items) x.toJson()], 'reason': reason, 'checks': checks, 'basis': basis};
+
+  factory ClassRoutine.fromJson(Map<String, dynamic> j) => ClassRoutine(
+        date: DateTime.parse(j['date'] as String), nth: j['nth'] as int,
+        items: [for (final x in j['items'] as List) ClassItem.fromJson(x as Map<String, dynamic>)],
+        reason: j['reason'] as String, checks: (j['checks'] as List).cast<String>(), basis: (j['basis'] as Map).cast<String, String>(),
+      );
 
   ClassRoutine add(ClassItem item) => copyWith([...items, item]);
 }
