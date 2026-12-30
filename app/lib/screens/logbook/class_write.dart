@@ -116,6 +116,9 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
   @override
   Widget build(BuildContext context) {
     final names = [for (final m in demo.activeMembers) if (picked.contains(m)) m];
+    // 다 짰으면 보내기·복사와 헷갈려 잘못 누르지 않게 연한 버튼으로 (디자인 리뷰 12/30 #1)
+    final made = names.isNotEmpty && names.every((m) => demo.classRoutines[m] != null);
+    final verb = made ? '다시 짜기' : '짜기';
     return AppPage(title: '수업루틴 짜기', children: [
       const Muted('수업에서 할 운동을 최대 무게와 최대 개수로 짜요. 선생님만 보고, 회원님께는 보이지 않아요.'),
       const FieldLabel('누구 수업을 짤까요?', sub: '여러 명을 한 번에 골라도 돼요'),
@@ -131,9 +134,10 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
             working.isNotEmpty
                 ? 'AI가 짜고 있어요'
                 : names.length == 1
-                    ? '${names.first} 회원님 수업루틴 짜기'
-                    : '고른 ${names.length}명 수업루틴 짜기',
+                    ? '${names.first} 회원님 수업루틴 $verb'
+                    : '고른 ${names.length}명 수업루틴 $verb',
             top: 0,
+            kind: made ? ButtonKind.soft : ButtonKind.primary,
             onPressed: working.isNotEmpty ? null : () => _make(names)),
       if (names.isNotEmpty) const Muted('회원 이름, 무게, 불편한 부위는 AI에게 보내지 않아요.', top: AppSpace.s),
     ]);

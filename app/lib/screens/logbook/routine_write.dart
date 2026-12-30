@@ -137,6 +137,9 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
   Widget build(BuildContext context) {
     final sat = DateTime(week.year, week.month, week.day + 5);
     final names = [for (final m in demo.activeMembers) if (picked.contains(m)) m];
+    // 다 짰으면 보내기·복사와 헷갈려 잘못 누르지 않게 연한 버튼으로 (디자인 리뷰 12/30 #1)
+    final made = names.isNotEmpty && names.every((m) => demo.routineDrafts[m]?[week] != null);
+    final verb = made ? '다시 짜기' : '짜기';
     // 짠 뒤에 공지를 고친 회원
     final oldNotice = {
       for (final m in names)
@@ -178,9 +181,10 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
             working.isNotEmpty
                 ? 'AI가 짜고 있어요'
                 : names.length == 1
-                    ? '${names.first} 회원님 루틴 짜기'
-                    : '고른 ${names.length}명 루틴 짜기',
+                    ? '${names.first} 회원님 루틴 $verb'
+                    : '고른 ${names.length}명 루틴 $verb',
             top: 0,
+            kind: made ? ButtonKind.soft : ButtonKind.primary,
             onPressed: working.isNotEmpty ? null : () => _make(names)),
       if (names.isNotEmpty) const Muted('회원 이름, 무게, 불편한 부위는 AI에게 보내지 않아요.', top: AppSpace.s),
     ]);
