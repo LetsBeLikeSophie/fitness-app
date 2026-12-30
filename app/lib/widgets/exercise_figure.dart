@@ -2,23 +2,57 @@ import 'package:flutter/material.dart';
 
 import '../data/exercise_lookup.dart';
 import '../data/exercise_models.dart';
+import '../data/exercise_pictures.dart';
 import '../data/exercises.dart';
 import '../theme/app_theme.dart';
 
 export '../data/exercise_lookup.dart';
 
-/// 움직이는 동작 그림. '동작 줄이기' 설정이 켜져 있으면 멈춘 그림을 보여 준다.
-class ExerciseFigureView extends StatefulWidget {
+/// 움직이는 동작 그림. 그림 파일이 있으면 그것을, 없으면 앱에서 그린 그림을 쓴다.
+/// '동작 줄이기' 설정이 켜져 있으면 둘 다 멈춘 그림을 보여 준다 (그림 파일은 Image가 알아서 멈춘다).
+class ExerciseFigureView extends StatelessWidget {
   const ExerciseFigureView(this.id, {super.key, this.size = 64, this.radius = AppRadius.card});
   final String id;
   final double size;
   final double radius;
 
   @override
-  State<ExerciseFigureView> createState() => _ExerciseFigureViewState();
+  Widget build(BuildContext context) {
+    final drawn = _DrawnFigure(id, size: size, radius: radius);
+    if (!exercisePictures.contains(id)) return drawn;
+    return RepaintBoundary(
+      child: Image.asset(
+        'assets/figures/$id.webp',
+        key: ValueKey(id),
+        width: size,
+        height: size,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+        frameBuilder: (_, child, _, _) => Container(
+          width: size,
+          height: size,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: AppColors.figureBackground, borderRadius: BorderRadius.circular(radius)),
+          child: child,
+        ),
+        errorBuilder: (_, _, _) => drawn,
+      ),
+    );
+  }
 }
 
-class _ExerciseFigureViewState extends State<ExerciseFigureView> with SingleTickerProviderStateMixin {
+/// 앱에서 선으로 그린 그림
+class _DrawnFigure extends StatefulWidget {
+  const _DrawnFigure(this.id, {required this.size, required this.radius});
+  final String id;
+  final double size;
+  final double radius;
+
+  @override
+  State<_DrawnFigure> createState() => _DrawnFigureState();
+}
+
+class _DrawnFigureState extends State<_DrawnFigure> with SingleTickerProviderStateMixin {
   static const _once = Duration(milliseconds: 2400);
   late final controller = AnimationController(vsync: this, duration: _once);
 
@@ -39,7 +73,7 @@ class _ExerciseFigureViewState extends State<ExerciseFigureView> with SingleTick
   void _setSpeed() => controller.duration = _figure?.other == null ? _once : _once * 2;
 
   @override
-  void didUpdateWidget(ExerciseFigureView old) {
+  void didUpdateWidget(_DrawnFigure old) {
     super.didUpdateWidget(old);
     if (old.id == widget.id) return;
     _setSpeed();

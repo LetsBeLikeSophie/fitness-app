@@ -31,7 +31,10 @@ class AppColors {
   /// 진한 청록 위의 작은 불꽃 (달력 전용). 잘 보이게 밝은 색
   static const streakFireOnDark = Color(0xFFFFD9C2);
 
-  /// 동작 그림의 팔다리 색 (배경은 primaryDark)
+  /// 움직이는 운동 그림의 배경색. 그림은 투명이라 여기만 바꾸면 모두 바뀐다 (사용자 요청 2026-12-30)
+  static const figureBackground = Color(0xFFFFFFFF);
+
+  /// 앱에서 그린 동작 그림의 팔다리 색 (배경은 primaryDark)
   static const figureLimb = Color(0xFFA7DCD3);
 
   /// 진행 막대·빈 점 배경
