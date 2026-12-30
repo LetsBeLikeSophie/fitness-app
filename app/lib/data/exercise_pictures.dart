@@ -62,4 +62,15 @@ const exercisePictures = {
   'stepup', // 스텝업
   'calfraise', // 카프 레이즈
   'bandrow', // 밴드 로우
+  'kpush', // 무릎 푸시업
+  'wallpushup', // 벽 푸시업
+  'wallsit', // 월 싯
+  'hipthrust', // 힙 쓰러스트
+  'trxrow', // TRX 로우
+  'jumpingjack', // 점핑 잭
+  'stepjack', // 스텝 잭
+  'bandfacepull', // 밴드 페이스 풀
+  'bandpulldown', // 밴드 랫 풀다운
+  'bandpress', // 밴드 체스트 프레스
+  'bandpullapart', // 밴드 풀 어파트
 };

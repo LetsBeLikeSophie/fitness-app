@@ -50,15 +50,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        files = {'/src/' + f: f for _, f in ROWS}
-        if self.path == '/':
+        src = SRC / self.path.removeprefix('/src/')  # 한 운동에 원본을 여러 장 쓰기도 한다
+        if self.path.split('?')[0] == '/':
             self.reply((HERE / 'build.html').read_bytes(), 'text/html')
-        elif self.path == '/pose.js':
-            self.reply((HERE / 'pose.js').read_bytes(), 'text/javascript; charset=utf-8')
+        elif self.path in ('/pose.js', '/scenes.js'):
+            self.reply((HERE / self.path[1:]).read_bytes(), 'text/javascript; charset=utf-8')
         elif self.path == '/list':
             self.reply(json.dumps(ROWS).encode())
-        elif self.path in files:
-            self.reply((SRC / files[self.path]).read_bytes(), 'image/webp')
+        elif self.path.startswith('/src/') and src.parent == SRC and src.suffix == '.webp' and src.exists():
+            self.reply(src.read_bytes(), 'image/webp')
         else:
             self.reply(b'', code=404)
 

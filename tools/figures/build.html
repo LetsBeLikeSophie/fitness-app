@@ -74,6 +74,7 @@ const RECIPES = {
     ...hold(24, 200), ...run(22, 0, 2, 33, rise(.6)), ...run(0, 2, 1, 33, t => JUMP), ...run(2, 22, 2, 33, fall(.6)), ...run(22, 24, 1, 40)] },
 };
 
+/// 여러 그림을 합쳐 만드는 운동은 scenes.js에 있다
 async function recipe(id, src, { steps, scale = 1, pose, draw, last = 1e9 }) {
   const dec = new ImageDecoder({ data: await (await fetch('/src/' + src)).arrayBuffer(), type: 'image/webp' });
   await dec.tracks.ready;
@@ -111,6 +112,7 @@ async function save(id, frames) {
 }
 
 async function one(id, src) {
+  if (SCENES[id]) return scene(id, SCENES[id]);
   if (RECIPES[id]) return recipe(id, src, RECIPES[id]);
   const dec = new ImageDecoder({ data: await (await fetch('/src/' + src)).arrayBuffer(), type: 'image/webp' });
   await dec.tracks.ready;
@@ -129,9 +131,13 @@ async function one(id, src) {
   await save(id, frames);
 }
 
+</script>
+<script src="/scenes.js"></script>
+<script>
 (async () => {
   try {
-    const rows = await (await fetch('/list')).json();
+    const only = new URLSearchParams(location.search).get('only')?.split(','); // ?only=운동 id,운동 id
+    const rows = (await (await fetch('/list')).json()).filter(r => !only || only.includes(r[0]));
     let done = 0; const todo = rows.slice();
     await Promise.all([1, 2, 3].map(async () => { for (let r; r = todo.shift();) { await one(...r); say(++done + '/' + rows.length); } }));
     say('done ' + done);
