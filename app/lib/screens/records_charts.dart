@@ -55,8 +55,11 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
           Expanded(child: WordText(_exampleTitle('몸무게 변화', example && !demo.hideWeightChart), style: AppText.bodyStrong)),
           EndTextButton(action, semanticsLabel: '몸무게 변화 $action', onPressed: () => demo.update(() => demo.hideWeightChart = hide)),
         ]);
-    if (demo.hideWeightChart) return AppCard(child: title('보기', false));
+    // 제목 줄에 이미 높이 48이 있어 위아래를 줄인다
+    const tight = EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.xs);
+    if (demo.hideWeightChart) return AppCard(padding: tight, child: title('보기', false));
     return AppCard(
+      padding: tight.copyWith(bottom: AppSpace.l),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         title('숨기기', true),
         if (example) const Muted('두 번 기록하면 내 그래프로 바뀌어요.'),

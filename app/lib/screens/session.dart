@@ -171,7 +171,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                         trailing: ReorderableDragStartListener(
                           index: i,
                           // 잡는 자리를 48px로 (디자인 리뷰 11/04 #5)
-                          child: SizedBox(width: 48, height: 48, child: Center(child: Icon(Icons.drag_handle, size: scaledIcon(sheet, 24, max: 40)))),
+                          child: SizedBox(width: 48, height: 48, child: Align(alignment: Alignment.centerRight, child: Icon(Icons.drag_handle, size: scaledIcon(sheet, 24, max: 40)))),
                         ),
                         onTap: () {
                           setState(() => index = i);
@@ -465,7 +465,8 @@ class _SetRow extends StatelessWidget {
     return AnimatedContainer(
       duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
       margin: const EdgeInsets.only(bottom: AppSpace.s),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+      // 체크 버튼에 이미 여백이 있어 오른쪽은 좁게. 그려진 모양은 양쪽이 같다
+      padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.s, AppSpace.xs, AppSpace.s),
       decoration: BoxDecoration(
         color: entry.done ? AppColors.primarySoft : AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.box),
