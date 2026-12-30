@@ -35,6 +35,7 @@ void main() {
     expect(tester.getRect(find.byType(CheckCircle)).right, closeTo(edge, .5));
     expect(tester.getRect(find.byWidgetPredicate((w) => w is Text && w.semanticsLabel == '버튼')).right, closeTo(edge, .5));
     expect(tester.getRect(find.byType(Switch)).right, closeTo(edge, .5));
+    expect(tester.getSize(find.byType(Switch)).width, 52, reason: '그려지는 폭과 같아야 안쪽으로 들어가 보이지 않는다');
     expect(tester.getSize(find.byType(CheckButton)).width, greaterThanOrEqualTo(48));
   });
 }

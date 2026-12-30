@@ -63,6 +63,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
         LineRow(
           onTap: () => setState(() => agreed.contains(i) ? agreed.remove(i) : agreed.add(i)),
           left: LeadRow(CheckCircle(agreed.contains(i)), WordText('[${items[i].$2 ? '필수' : '선택'}] ${items[i].$1}')),
+          hasControl: i > 0,
           right: i == 0 ? null : EndTextButton('보기', onPressed: () => showLegalDraft(context, items[i].$1)),
         ),
       const Disclaimer(text: '이 앱은 AI로 식단·운동 루틴과 답변을 만들어요. AI가 만든 내용은 의료 조언이 아닙니다.'),

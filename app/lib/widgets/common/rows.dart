@@ -21,8 +21,8 @@ class SwitchRow extends StatelessWidget {
   Widget build(BuildContext context) => LineRow(
         left: subtitle == null ? WordText(title) : TitleNote(title, subtitle!),
         hasControl: true,
-        // 스위치 바깥 여백을 왼쪽으로만 둬 화살표·글자와 오른쪽 끝선을 맞춘다
-        right: Switch(value: value, onChanged: onChanged, padding: const EdgeInsets.only(left: AppSpace.s)),
+        // 스위치 바깥 여백을 없애 화살표·글자와 오른쪽 끝선을 맞춘다
+        right: Switch(value: value, onChanged: onChanged, padding: EdgeInsets.zero),
       );
 }
 

@@ -85,7 +85,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: const Scaffold(body: SingleChildScrollView(child: WeightTrendCard()))));
     await tester.pumpAndSettle();
     final button = tester.getRect(find.byType(TextButton).first);
-    final label = tester.getRect(find.text('숨기기'));
+    final label = tester.getRect(findText('숨기기'));
     expect(label.right, button.right);
     expect(button.height, greaterThanOrEqualTo(48));
     expect(tester.getRect(findText('몸무게 변화')).center.dy, closeTo(button.center.dy, 1));
