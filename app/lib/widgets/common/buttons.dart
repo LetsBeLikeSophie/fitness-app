@@ -492,7 +492,9 @@ class ViewTabs extends StatelessWidget {
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
         child: IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final o in options) Expanded(child: _ViewTab(label: o, selected: o == value, onTap: () => onChanged(o))),
+            for (final o in options)
+              // 큰 글씨에서는 가장 긴 낱말만큼 폭을 나눠 단어 중간에서 끊기지 않게 (디자인 리뷰 12/30 #3)
+              Expanded(flex: isLargeText(context) ? o.split(' ').map((w) => w.length).reduce((a, b) => a > b ? a : b) : 1, child: _ViewTab(label: o, selected: o == value, onTap: () => onChanged(o))),
           ]),
         ),
       ),
@@ -516,7 +518,7 @@ class _ViewTab extends StatelessWidget {
         child: Container(
           // 손가락으로 누르기 쉽게 높이 48px 이상 (디자인 리뷰 10/30 #1과 같은 기준)
           constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
+          padding: EdgeInsets.symmetric(horizontal: isLargeText(context) ? AppSpace.xxs : AppSpace.s),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: selected ? AppColors.primary : Colors.transparent, width: 3)),
           ),
