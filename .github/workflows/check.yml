@@ -1,0 +1,22 @@
+name: flutter-check
+on: { push: { branches: ['tmp/flutter-check'] } }
+permissions: { contents: write }
+concurrency: { group: flutter-check, cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 -b stable https://github.com/flutter/flutter "$RUNNER_TEMP/flutter" && echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: |
+          mkdir -p "$RUNNER_TEMP/out" && cd app && flutter pub get
+          flutter analyze > "$RUNNER_TEMP/out/analyze.txt" 2>&1 || true
+          if grep -q 'error •' "$RUNNER_TEMP/out/analyze.txt"; then exit 0; fi
+          flutter build web --release --no-web-resources-cdn -o "$RUNNER_TEMP/web" > "$RUNNER_TEMP/out/build.txt" 2>&1 && tar czf "$RUNNER_TEMP/out/web.tgz" -C "$RUNNER_TEMP/web" . || true
+          timeout 900 flutter test --timeout 60s -r expanded > "$RUNNER_TEMP/out/test.txt" 2>&1 || true
+      - if: always()
+        run: |
+          cd "$RUNNER_TEMP/out" && git init -q -b tmp/flutter-log && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm log
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp/flutter-log
