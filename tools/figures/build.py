@@ -53,6 +53,8 @@ class Handler(BaseHTTPRequestHandler):
         files = {'/src/' + f: f for _, f in ROWS}
         if self.path == '/':
             self.reply((HERE / 'build.html').read_bytes(), 'text/html')
+        elif self.path == '/pose.js':
+            self.reply((HERE / 'pose.js').read_bytes(), 'text/javascript; charset=utf-8')
         elif self.path == '/list':
             self.reply(json.dumps(ROWS).encode())
         elif self.path in files:

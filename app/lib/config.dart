@@ -56,8 +56,8 @@ class AppConfig {
   /// 내 정보 '문의하기'와 '카카오톡으로 PT 문의하기'를 누르면 여는 카카오톡 채널 대화방 주소 (결정 d1104-5). 채널 movenote, 2026-11-19 사용자가 만듦
   static const kakaoChannelUrl = 'https://pf.kakao.com/_axdVvX/chat';
 
-  /// 운동 그림 출처 (OpenReps, CC BY 4.0). 라이선스 때문에 앱 화면에 꼭 보여야 한다. 사이드 플랭크는 빨간 부위를 고쳐서 그것도 적는다
-  static const figureCredit = 'Exercise animations by OpenReps (CC BY 4.0), resized. Side plank recolored';
+  /// 운동 그림 출처 (OpenReps, CC BY 4.0). 라이선스 때문에 앱 화면에 꼭 보여야 한다. 몇 개는 색과 자세를 고쳐서 그것도 적는다
+  static const figureCredit = 'Exercise animations by OpenReps (CC BY 4.0), resized and edited';
   static const figureCreditUrl = 'https://github.com/murillowelsi/openreps';
 
   /// 앱 전용 문의 이메일 (2026-11-24 사용자가 만듦). 처리방침·스토어 등록에 쓴다. 앱 화면의 '문의하기'는 없앴다 (2026-12-23)

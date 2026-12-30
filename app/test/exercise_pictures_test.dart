@@ -16,7 +16,7 @@ void main() {
     for (final id in exercisePictures) {
       expect(exerciseById(id), isNotNull, reason: id);
     }
-    expect(exercisePictures, hasLength(53));
+    expect(exercisePictures, hasLength(60));
   });
 
   test('모든 그림이 300px이고 움직인다', () async {
@@ -30,9 +30,9 @@ void main() {
   });
 
   testWidgets('그림이 있으면 정한 배경색 위에, 없으면 앱에서 그린 그림이 나온다', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: Row(children: [ExerciseFigureView('bench'), ExerciseFigureView('bandrow')])));
+    await tester.pumpWidget(const MaterialApp(home: Row(children: [ExerciseFigureView('bench'), ExerciseFigureView('trxrow')])));
     final picture = find.byWidgetPredicate((w) => w is ExerciseFigureView && w.id == 'bench');
-    final drawn = find.byWidgetPredicate((w) => w is ExerciseFigureView && w.id == 'bandrow');
+    final drawn = find.byWidgetPredicate((w) => w is ExerciseFigureView && w.id == 'trxrow');
     expect(find.descendant(of: picture, matching: find.byType(Image)), findsOneWidget);
     expect(find.descendant(of: drawn, matching: find.byType(Image)), findsNothing);
     final box = tester.widget<Container>(find.descendant(of: picture, matching: find.byType(Container)));
@@ -40,7 +40,7 @@ void main() {
   });
 
   test('출처 문구에 라이선스와 고친 내용이 들어 있다', () {
-    expect(AppConfig.figureCredit, startsWith('Exercise animations by OpenReps (CC BY 4.0), resized'));
+    expect(AppConfig.figureCredit, startsWith('Exercise animations by OpenReps (CC BY 4.0), resized and edited'));
     expect(AppConfig.figureCreditUrl, 'https://github.com/murillowelsi/openreps');
   });
 }

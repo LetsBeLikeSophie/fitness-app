@@ -27,7 +27,7 @@
 - 지금은 목업 단계: 데이터는 `app/lib/data/mock_data.dart`, 역할 전환은 `app/lib/state/demo_state.dart`
 - 비밀 값(키, 서명 파일)은 `private/`에만 둔다. 이 폴더는 .gitignore 처리됨
 - 운동 종목 데이터 `app/lib/data/exercises.dart`, `docs/운동설명_검수.md`, `supabase/migrations/20261027000000_exercises.sql`, `supabase/seed.sql`은 `tools/gen_exercises.py`로 만든다 (`python3 -I tools/gen_exercises.py tools/prototype_figures.json app/lib/data/exercises.dart docs/운동설명_검수.md supabase`). 트레이너 검수가 시작된 뒤에는 다시 실행하지 말고(검수 체크가 지워짐) 두 파일을 직접 고친다
-- 움직이는 운동 그림 (2026-12-30): `app/assets/figures/<운동 id>.webp` 53개, 쓰는 운동 목록은 `app/lib/data/exercise_pictures.dart`(줄을 지우면 예전 그림), 배경색은 `AppColors.figureBackground`. OpenReps(CC BY 4.0) 그림을 `tools/figures/build.py`로 줄였다. 출처 표시(내 정보 > 도움·약관)는 지우면 안 된다
+- 움직이는 운동 그림 (2026-12-30): `app/assets/figures/<운동 id>.webp` 60개, 쓰는 운동 목록은 `app/lib/data/exercise_pictures.dart`(줄을 지우면 예전 그림), 배경색은 `AppColors.figureBackground`. OpenReps(CC BY 4.0) 그림을 `tools/figures/build.py`로 줄였고, 런지·점프·로우 등은 자세를 고쳐 만들었다(`build.html`의 RECIPES, `pose.js`). 출처 표시(내 정보 > 도움·약관)는 지우면 안 된다
 
 ## Supabase
 
