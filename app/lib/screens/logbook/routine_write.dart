@@ -104,6 +104,14 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
     toast(context, '$m 회원님께 개인운동 루틴을 보냈어요');
   }
 
+  /// 이미 짠 루틴의 공지만 바꾼다. AI를 다시 부르지 않아 고친 운동은 그대로다 (리뷰 12/30 #4)
+  void _changeNotice(Map<String, PtRoutine> old) {
+    final notice = demo.routineNotice.trim();
+    demo.update(() => old.forEach((m, r) => demo.routineDrafts[m]![r.week] = r.copyWith(notice: notice)));
+    toast(context, notice.isEmpty ? '짠 루틴에서 공지를 뺐어요' : '짠 루틴의 공지를 바꿨어요',
+        actionLabel: '되돌리기', onAction: () => old.forEach((m, r) => _put(m, r.week, r)));
+  }
+
   /// 종목 하나를 고치거나([at]) 더한다(null)
   void _edit(String m, PtRoutine r, int day, int? at) {
     final d = r.days[day];
@@ -129,6 +137,11 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
   Widget build(BuildContext context) {
     final sat = DateTime(week.year, week.month, week.day + 5);
     final names = [for (final m in demo.activeMembers) if (picked.contains(m)) m];
+    // 짠 뒤에 공지를 고친 회원
+    final oldNotice = {
+      for (final m in names)
+        if (!working.contains(m)) m: ?demo.routineDrafts[m]?[week],
+    }..removeWhere((_, r) => r.notice == demo.routineNotice.trim());
     return AppPage(title: '개인운동 루틴 짜기', children: [
       const Muted('회원을 고르면 수업에서 배운 운동과 최고 기록으로 일주일 루틴을 짜요. 보내기 전에는 회원님께 보이지 않아요.'),
       Seg(options: const ['이번 주', '다음 주'], value: next ? '다음 주' : '이번 주', onChanged: working.isNotEmpty ? (_) {} : (v) => setState(() => next = v == '다음 주')),
@@ -154,6 +167,11 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
         onChanged: (v) => demo.update(() => demo.routineNotice = v),
       ),
       const Muted('새로 짜는 루틴의 맨 끝에 적은 그대로 붙어요', top: AppSpace.xs, bottom: AppSpace.m),
+      if (oldNotice.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpace.m),
+          child: AppButton(demo.routineNotice.trim().isEmpty ? '짠 루틴에서 공지 빼기' : '짠 루틴의 공지 바꾸기', kind: ButtonKind.soft, top: 0, onPressed: () => _changeNotice(oldNotice)),
+        ),
       for (final m in names) _memberCard(m),
       if (names.isNotEmpty)
         AppButton(
