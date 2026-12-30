@@ -157,8 +157,8 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
         WordText('$m 회원님', style: AppText.title),
         Muted('배운 운동 ${input.learned.length}개 · 앱에 있는 일지 $logs개', bottom: AppSpace.m),
         // 짜는 동안 바꾸면 결과와 설정이 어긋난다
-        IgnorePointer(
-          ignoring: working.contains(m),
+        LockedWhile(
+          working.contains(m),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             PickerField(
               label: '수업 날짜',

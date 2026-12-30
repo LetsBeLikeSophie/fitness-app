@@ -246,3 +246,13 @@ class GuestBanner extends StatelessWidget {
     );
   }
 }
+
+/// 하는 일이 끝날 때까지 누르지 못하게 하고 흐리게 보인다. 고장 난 것처럼 보이지 않게 (디자인 리뷰 12/30 #6)
+class LockedWhile extends StatelessWidget {
+  const LockedWhile(this.locked, {super.key, required this.child});
+  final bool locked;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Opacity(opacity: locked ? .5 : 1, child: IgnorePointer(ignoring: locked, child: child));
+}

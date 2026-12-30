@@ -147,7 +147,7 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
     }..removeWhere((_, r) => r.notice == demo.routineNotice.trim());
     return AppPage(title: '개인운동 루틴 짜기', children: [
       const Muted('회원을 고르면 수업에서 배운 운동과 최고 기록으로 일주일 루틴을 짜요. 보내기 전에는 회원님께 보이지 않아요.'),
-      Seg(options: const ['이번 주', '다음 주'], value: next ? '다음 주' : '이번 주', onChanged: working.isNotEmpty ? (_) {} : (v) => setState(() => next = v == '다음 주')),
+      LockedWhile(working.isNotEmpty, child: Seg(options: const ['이번 주', '다음 주'], value: next ? '다음 주' : '이번 주', onChanged: (v) => setState(() => next = v == '다음 주'))),
       Muted('${week.month}월 ${week.day}일(월) ~ ${sat.month}월 ${sat.day}일(토) · 일요일은 쉬어요'),
       const FieldLabel('누구 루틴을 짤까요?', sub: '여러 명을 한 번에 골라도 돼요'),
       ChipWrap([
@@ -204,8 +204,8 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
         WordText('$m 회원님', style: AppText.title),
         Muted(input.learned.isEmpty ? '배운 운동이 아직 없어요. 운동일지를 먼저 보내 주세요.' : '배운 운동 ${input.learned.length}개 · 묶어서 배운 조합 $combos개', bottom: AppSpace.m),
         // 짜는 동안 바꾸면 결과와 설정이 어긋난다
-        IgnorePointer(
-          ignoring: working.contains(m),
+        LockedWhile(
+          working.contains(m),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const FieldLabel('수업 요일', sub: '수업 날에는 개인운동을 넣지 않아요'),
             ChipWrap([
