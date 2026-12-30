@@ -9,6 +9,7 @@ import '../../state/demo_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import 'routine_days.dart';
+import 'routine_shared.dart';
 
 /// S26 개인운동 루틴 짜기 (선생님). 여러 회원을 한 번에 고를 수 있다 (사용자 요청 2026-12-29)
 class RoutineWriteScreen extends StatefulWidget {
@@ -18,19 +19,11 @@ class RoutineWriteScreen extends StatefulWidget {
   State<RoutineWriteScreen> createState() => _RoutineWriteScreenState();
 }
 
-class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
+class _RoutineWriteScreenState extends State<RoutineWriteScreen> with MemberWriter {
   /// 토·일요일에는 보통 다음 주 것을 짠다
   bool next = todayDate.weekday >= DateTime.saturday;
-  final Set<String> picked = {};
-  final Set<String> working = {};
 
   DateTime get week => routineWeek(next: next);
-
-  @override
-  void initState() {
-    super.initState();
-    if (demo.activeMembers.length == 1) picked.add(demo.activeMembers.first);
-  }
 
   RoutineInput _input(String m) {
     final prefs = demo.routinePrefsOf(m);
@@ -47,59 +40,24 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
   Future<void> _make(List<String> names) async {
     final at = week;
     final before = {for (final m in names) m: demo.routineDrafts[m]?[at]};
-    final failed = <String>{};
-    var made = 0;
     final jobs = {for (final m in names) m: _input(m)};
     final blocked = jobs.entries.where((e) => e.value.blocked != null).firstOrNull;
     if (blocked != null) {
       toast(context, '${blocked.key} 회원님: ${blocked.value.blocked}');
       return;
     }
-    FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => working.addAll(names));
-    Future<void> one(String m) async {
-      try {
-        final plan = await writeRoutine(jobs[m]!.request);
-        _put(m, at, jobs[m]!.build(plan, notice: demo.routineNotice));
-        made++;
-      } on PtWriterException catch (e) {
-        failed.add(e.message);
-      } catch (_) {
-        failed.add('AI의 답을 읽지 못했어요. 다시 눌러 주세요');
-      } finally {
-        if (mounted) setState(() => working.remove(m));
-      }
-    }
-
-    // 한꺼번에 너무 많이 부르지 않게 세 명씩
-    for (var i = 0; i < names.length; i += 3) {
-      await Future.wait([for (final m in names.skip(i).take(3)) one(m)]);
-    }
-    if (!mounted) return;
-    if (failed.isNotEmpty) {
-      toast(context, made == 0 ? failed.first : '$made명만 짰어요. ${failed.first}');
-      return;
-    }
-    final old = before.values.any((r) => r != null);
-    toast(context, '$made명의 루틴을 짰어요. 읽어 보고 보내 주세요',
-        actionLabel: old ? '되돌리기' : null, onAction: old ? () => before.forEach((m, r) => _put(m, at, r)) : null);
-  }
-
-  /// 짠 뒤에 설정을 바꿨으면 그대로 쓸지 한 번 묻는다 (리뷰 12/30 #1)
-  Future<bool> _checkChanged(String m, PtRoutine r, String action) async {
-    final note = changedNote(r.basis, _input(m).basis);
-    if (note.isEmpty) return true;
-    return confirmDialog(context, title: '바꾸기 전 설정으로 짠 루틴이에요', body: '$note.', keepLabel: '다시 볼게요', okLabel: '그래도 $action');
+    await writeEach(names, (m) async => _put(m, at, jobs[m]!.build(await writeRoutine(jobs[m]!.request), notice: demo.routineNotice)),
+        done: (n) => '$n명의 루틴을 짰어요. 읽어 보고 보내 주세요', undo: before.values.any((r) => r != null) ? () => before.forEach((m, r) => _put(m, at, r)) : null);
   }
 
   Future<void> _copy(String m, PtRoutine r) async {
-    if (!await _checkChanged(m, r, '복사하기')) return;
+    if (!await keepChanged(changedNote(r.basis, _input(m).basis), '복사하기')) return;
     await Clipboard.setData(ClipboardData(text: kakaoRoutineText(m, r)));
     if (mounted) toast(context, '$m 회원님 루틴을 복사했어요. 카톡에 붙여 넣으세요');
   }
 
   Future<void> _send(String m, PtRoutine r) async {
-    if (!await _checkChanged(m, r, '보내기') || !mounted) return;
+    if (!await keepChanged(changedNote(r.basis, _input(m).basis), '보내기') || !mounted) return;
     demo.update(() => (demo.sentRoutines[m] ??= {})[r.week] = r);
     toast(context, demo.sendsStayHere ? savedHereNote : '$m 회원님께 개인운동 루틴을 보냈어요');
   }
@@ -136,10 +94,6 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
   @override
   Widget build(BuildContext context) {
     final sat = DateTime(week.year, week.month, week.day + 5);
-    final names = [for (final m in demo.activeMembers) if (picked.contains(m)) m];
-    // 다 짰으면 보내기·복사와 헷갈려 잘못 누르지 않게 연한 버튼으로 (디자인 리뷰 12/30 #1)
-    final made = names.isNotEmpty && names.every((m) => demo.routineDrafts[m]?[week] != null);
-    final verb = made ? '다시 짜기' : '짜기';
     // 짠 뒤에 공지를 고친 회원
     final oldNotice = {
       for (final m in names)
@@ -149,13 +103,7 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
       const Muted('회원을 고르면 수업에서 배운 운동과 최고 기록으로 일주일 루틴을 짜요. 보내기 전에는 회원님께 보이지 않아요.'),
       LockedWhile(working.isNotEmpty, child: Seg(options: const ['이번 주', '다음 주'], value: next ? '다음 주' : '이번 주', onChanged: (v) => setState(() => next = v == '다음 주'))),
       Muted('${week.month}월 ${week.day}일(월) ~ ${sat.month}월 ${sat.day}일(토) · 일요일은 쉬어요'),
-      const FieldLabel('누구 루틴을 짤까요?', sub: '여러 명을 한 번에 골라도 돼요'),
-      ChipWrap([
-        for (final m in demo.activeMembers)
-          SelectChip(m, selected: picked.contains(m), onSelected: (v) => setState(() => v ? picked.add(m) : picked.remove(m))),
-      ]),
-      if (demo.activeMembers.isEmpty) const Muted('연결된 회원이 없어요.'),
-      const SizedBox(height: AppSpace.m),
+      ...memberChips('누구 루틴을 짤까요?'),
       TextFormField(
         initialValue: demo.routineNotice,
         minLines: 2,
@@ -176,17 +124,7 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
           child: AppButton(demo.routineNotice.trim().isEmpty ? '짠 루틴에서 공지 빼기' : '짠 루틴의 공지 바꾸기', kind: ButtonKind.soft, top: 0, onPressed: () => _changeNotice(oldNotice)),
         ),
       for (final m in names) _memberCard(m),
-      if (names.isNotEmpty)
-        AppButton(
-            working.isNotEmpty
-                ? 'AI가 짜고 있어요'
-                : names.length == 1
-                    ? '${names.first} 회원님 루틴 $verb'
-                    : '고른 ${names.length}명 루틴 $verb',
-            top: 0,
-            kind: made ? ButtonKind.soft : ButtonKind.primary,
-            onPressed: working.isNotEmpty ? null : () => _make(names)),
-      if (names.isNotEmpty) const Muted('회원 이름, 무게, 불편한 부위는 AI에게 보내지 않아요.', top: AppSpace.s),
+      ...writeButton('루틴', made: (m) => demo.routineDrafts[m]?[week] != null, onPressed: _make),
     ]);
   }
 
@@ -234,42 +172,13 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
                 subtitle: combos == 0 ? '수업에서 묶어서 배운 조합이 아직 없어요' : '수업에서 배운 조합만 하루 1~2개',
                 value: prefs.superset && combos > 0,
                 onChanged: (v) => combos == 0 ? toast(context, '수업에서 묶어서 배운 조합이 아직 없어요') : change(() => prefs.superset = v)),
-            FoldTile(
-              title: const WordText('목적 · 불편한 부위 · 그 밖'),
-              subtitle: Muted([prefs.goal, if (prefs.pains.isNotEmpty) '${prefs.pains.join('·')} 불편', if (prefs.note.trim().isNotEmpty) '따로 정한 방식 있음'].join(' · '), bottom: 0),
-              children: [
-                const FieldLabel('운동 목적'),
-                Seg(options: routineGoals, value: prefs.goal, onChanged: (v) => change(() => prefs.goal = v)),
-                const FieldLabel('불편한 부위', sub: '부담이 가는 운동을 빼고, 끝에 주의 멘트를 붙여요'),
-                ChipWrap([
-                  for (final p in routinePains)
-                    SelectChip(p, selected: prefs.pains.contains(p), onSelected: (v) => change(() => v ? prefs.pains.add(p) : prefs.pains.remove(p))),
-                ]),
-                const SizedBox(height: AppSpace.m),
-                TextFormField(
-                  key: ValueKey('note-$m'),
-                  initialValue: prefs.note,
-                  minLines: 2,
-                  maxLines: null,
-                  maxLength: 300,
-                  decoration: const InputDecoration(
-                      labelText: '따로 정한 방식 (선택)',
-                      hintText: '예: 하체를 일주일에 두 번',
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      alignLabelWithHint: true,
-                      helperText: 'AI에게 보내요. 이름이나 건강 이야기는 적지 마세요',
-                      helperMaxLines: 2),
-                  onChanged: (v) => change(() => prefs.note = v),
-                ),
-              ],
-            ),
+            RoutinePrefsFold(
+                prefs: prefs, painSub: '부담이 가는 운동을 빼고, 끝에 주의 멘트를 붙여요',
+                note: prefs.note, noteKey: ValueKey('note-$m'), noteHint: '예: 하체를 일주일에 두 번', onNote: (v) => prefs.note = v),
           ]),
         ),
         if (working.contains(m))
-          const Padding(
-            padding: EdgeInsets.only(top: AppSpace.m),
-            child: Row(children: [InlineSpinner(), SizedBox(width: AppSpace.s), Expanded(child: Muted('루틴을 짜고 있어요. 1분쯤 걸릴 수 있어요', bottom: 0))]),
-          )
+          const WritingRow('루틴')
         else if (draft != null)
           _result(m, draft),
       ]),
@@ -281,7 +190,7 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
     final changed = changedNote(r.basis, _input(m).basis);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const H2('짠 루틴'),
-      if (changed.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: AppSpace.s), child: WarningBox(changed, top: 0, caution: true, detail: '아래는 바꾸기 전 설정으로 짠 루틴이에요')),
+      ChangedNote(changed),
       const Muted('운동을 누르면 바꾸거나 뺄 수 있어요'),
       for (final (i, d) in r.days.indexed) ...[
         RoutineDayView(d, onTap: (at) => _edit(m, r, i, at)),
@@ -348,7 +257,8 @@ class _ItemSheetState extends State<_ItemSheet> {
 
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SheetTitle(widget.title),
+        SheetTitle(widget.item == null ? '운동 추가' : '운동 고치기'),
+        Muted(widget.title, bottom: 0),
         const SizedBox(height: AppSpace.s),
         DropdownButtonFormField<String>(
           initialValue: name,
@@ -368,7 +278,7 @@ class _ItemSheetState extends State<_ItemSheet> {
         const SizedBox(height: AppSpace.m),
         TextField(
           controller: dose,
-          decoration: InputDecoration(labelText: '무게 · 개수 · 세트', hintText: '40키로 20개 4세트', errorText: error, errorMaxLines: 2),
+          decoration: InputDecoration(floatingLabelBehavior: FloatingLabelBehavior.always, labelText: '무게 · 개수 · 세트', hintText: '40키로 20개 4세트', errorText: error, errorMaxLines: 2),
           onChanged: (_) => setState(() => error = null),
         ),
         if (widget.linked) const Muted('묶은 운동을 바꾸거나 빼면 배운 조합이 아니게 돼서 묶음이 풀려요', top: AppSpace.s, bottom: 0),

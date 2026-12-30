@@ -8,6 +8,7 @@ import '../../routes.dart';
 import '../../state/demo_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import 'routine_shared.dart';
 
 /// 실제 선생님 계정에서 일지·루틴을 보낸 뒤의 알림 (리뷰 12/30 #5)
 const savedHereNote = '앱에 저장했어요. 아직 회원 폰으로는 가지 않아요. 카톡용으로 복사해 보내 주세요';
@@ -35,20 +36,7 @@ class RoutineDayView extends StatelessWidget {
     final x = day.items[i];
     final known = matchExercise(x.name);
     final open = onTap != null ? () => onTap!(i) : (known == null ? null : () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: known.name));
-    return LineRow(
-      onTap: open,
-      showArrow: open != null,
-      left: Row(children: [
-        ExerciseThumb(x.name),
-        const SizedBox(width: AppSpace.sPlus),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            WordText(x.name),
-            Muted(doseLines(x.records, kakao: true).join(', '), bottom: 0),
-          ]),
-        ),
-      ]),
-    );
+    return RoutineRow(x.name, lines: [doseLines(x.records, kakao: true).join(', ')], onTap: open);
   }
 }
 

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/logic/pt_class.dart';
 import 'package:fitness_app/logic/pt_routine.dart';
@@ -155,5 +157,31 @@ void main() {
     expect(now.days, r.days);
     expect(calls, 1);
     expect(findText('짠 루틴의 공지 바꾸기'), findsNothing);
+  });
+
+  test("'확인해 주세요'는 운동을 고치면 따라 바뀌고, 저장했다 읽어도 같다 (디자인 #2, #5)", () {
+    final one = ClassRoutine(date: todayDate, nth: 3, items: const [ClassItem('레그 익스텐션', isNew: true)], facts: const ClassFacts(newMin: 1, newMax: 2, last: {'x'}, before: ['수업 부위: 등+어깨 (3분할 순서로 골랐어요)']));
+    expect(one.checks, contains('운동이 1개뿐이에요'));
+    var four = one;
+    for (final n in ['랫 풀다운', '레그 컬', '시티드 로우']) {
+      four = four.add(ClassItem(n));
+    }
+    expect(four.checks, ['수업 부위: 등+어깨 (3분할 순서로 골랐어요)']);
+    expect(four.replace(0, null).checks, contains('새 운동이 없어요'));
+    expect(ClassRoutine.fromJson(jsonDecode(jsonEncode(one.toJson())) as Map<String, dynamic>).checks, one.checks);
+
+    LogItem item(String n) => LogItem(n, '20kg', '10회', 4);
+    final day = RoutineDay(todayDate, [item('스쿼트')]);
+    final r = PtRoutine(week: todayDate, days: [day], facts: const RoutineFacts(notes: ['그대로']));
+    expect(r.checks, ['월요일은 1종목뿐이에요', '그대로']);
+    expect(r.copyWith(days: [day.add(item('레그 컬')).add(item('랫 풀다운')).add(item('시티드 로우'))]).checks, ['그대로']);
+    expect(PtRoutine.fromJson(jsonDecode(jsonEncode(r.toJson())) as Map<String, dynamic>).checks, r.checks);
+  });
+
+  testWidgets('다 짠 뒤에는 다시 짜기로 바뀐다 (디자인 #1)', (tester) async {
+    await make(tester);
+    expect(findText('김지아 회원님 루틴 짜기'), findsNothing);
+    await tap(tester, findText('김지아 회원님 루틴 다시 짜기'));
+    expect(calls, 2);
   });
 }
