@@ -147,12 +147,7 @@ class LogDetailScreen extends StatelessWidget {
         if (size > 1) ...[
           // 위 종목의 구분선에 붙지 않게
           if (start > 0) const SizedBox(height: AppSpace.m),
-          AppCard(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Muted(superSetLabel(size), bottom: 0),
-              for (final item in log.items.sublist(start, start + size)) _item(context, item),
-            ]),
-          ),
+          SuperSetGroup(superSetLabel(size), children: [for (final item in log.items.sublist(start, start + size)) _item(context, item)]),
         ] else
           _item(context, log.items[start]),
       ],

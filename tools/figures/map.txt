@@ -51,3 +51,21 @@ superman|슈퍼맨|superman
 crunch|크런치|crunches
 legraise|레그 레이즈|lying-leg-raise
 russiantwist|러시안 트위스트|russian-twist
+lunge|제자리 런지|bodyweight-walking-lunge
+reverselunge|리버스 런지|bodyweight-walking-lunge
+jumplunge|점프 런지|bodyweight-walking-lunge
+jumpsquat|점프 스쿼트|bodyweight-squat
+stepup|스텝업|dumbbell-step-up
+calfraise|카프 레이즈|dumbbell-calf-raise
+bandrow|밴드 로우|seated-cable-row
+jumpingjack|점핑 잭|side-lateral-raise
+stepjack|스텝 잭|side-lateral-raise
+kpush|무릎 푸시업|push-ups
+wallpushup|벽 푸시업|incline-push-up
+wallsit|월 싯|seated-dumbbell-curl
+hipthrust|힙 쓰러스트|glute-bridge
+bandfacepull|밴드 페이스 풀|face-pull
+bandpress|밴드 체스트 프레스|standing-cable-chest-press
+bandpullapart|밴드 풀 어파트|cable-rear-delt-fly
+bandpulldown|밴드 랫 풀다운|lat-pulldown
+trxrow|TRX 로우|seated-cable-row

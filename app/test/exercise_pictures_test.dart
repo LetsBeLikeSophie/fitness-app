@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:fitness_app/config.dart';
 import 'package:fitness_app/data/exercise_pictures.dart';
+import 'package:fitness_app/data/exercises.dart';
 import 'package:fitness_app/theme/app_theme.dart';
 import 'package:fitness_app/widgets/exercise_figure.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,7 @@ void main() {
     for (final id in exercisePictures) {
       expect(exerciseById(id), isNotNull, reason: id);
     }
-    expect(exercisePictures, hasLength(53));
+    expect(exercisePictures, {for (final e in exercises) e.id}); // 71개 모두
   });
 
   test('모든 그림이 300px이고 움직인다', () async {
@@ -30,9 +31,9 @@ void main() {
   });
 
   testWidgets('그림이 있으면 정한 배경색 위에, 없으면 앱에서 그린 그림이 나온다', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: Row(children: [ExerciseFigureView('bench'), ExerciseFigureView('bandrow')])));
+    await tester.pumpWidget(const MaterialApp(home: Row(children: [ExerciseFigureView('bench'), ExerciseFigureView('nopicture')])));
     final picture = find.byWidgetPredicate((w) => w is ExerciseFigureView && w.id == 'bench');
-    final drawn = find.byWidgetPredicate((w) => w is ExerciseFigureView && w.id == 'bandrow');
+    final drawn = find.byWidgetPredicate((w) => w is ExerciseFigureView && w.id == 'nopicture');
     expect(find.descendant(of: picture, matching: find.byType(Image)), findsOneWidget);
     expect(find.descendant(of: drawn, matching: find.byType(Image)), findsNothing);
     final box = tester.widget<Container>(find.descendant(of: picture, matching: find.byType(Container)));
@@ -40,7 +41,7 @@ void main() {
   });
 
   test('출처 문구에 라이선스와 고친 내용이 들어 있다', () {
-    expect(AppConfig.figureCredit, startsWith('Exercise animations by OpenReps (CC BY 4.0), resized'));
+    expect(AppConfig.figureCredit, startsWith('Exercise animations by OpenReps (CC BY 4.0), resized and edited'));
     expect(AppConfig.figureCreditUrl, 'https://github.com/murillowelsi/openreps');
   });
 }

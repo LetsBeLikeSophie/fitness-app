@@ -10,6 +10,7 @@ import '../../services/pt_writer_service.dart';
 import '../../state/demo_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import 'routine_shared.dart';
 
 /// S27 수업루틴 짜기. 선생님만 보고, 회원에게 보내지 않는다 (사용자 요청 2026-12-29)
 class ClassWriteScreen extends StatefulWidget {
@@ -19,16 +20,7 @@ class ClassWriteScreen extends StatefulWidget {
   State<ClassWriteScreen> createState() => _ClassWriteScreenState();
 }
 
-class _ClassWriteScreenState extends State<ClassWriteScreen> {
-  final Set<String> picked = {};
-  final Set<String> working = {};
-
-  @override
-  void initState() {
-    super.initState();
-    if (demo.activeMembers.length == 1) picked.add(demo.activeMembers.first);
-  }
-
+class _ClassWriteScreenState extends State<ClassWriteScreen> with MemberWriter {
   DateTime _dateOf(String m) => demo.classPrefsOf(m).date ?? demo.nextClassOf(m) ?? todayDate;
 
   ClassInput _input(String m) {
@@ -43,37 +35,12 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
   Future<void> _make(List<String> names) async {
     final before = {for (final m in names) m: demo.classRoutines[m]};
     final jobs = {for (final m in names) m: _input(m)};
-    final failed = <String>{};
-    var made = 0;
-    FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => working.addAll(names));
-    Future<void> one(String m) async {
-      try {
-        _put(m, jobs[m]!.build(await writeClassRoutine(jobs[m]!.request)));
-        made++;
-      } on PtWriterException catch (e) {
-        failed.add(e.message);
-      } catch (_) {
-        failed.add('AI의 답을 읽지 못했어요. 다시 눌러 주세요');
-      } finally {
-        if (mounted) setState(() => working.remove(m));
-      }
-    }
-
-    // 한꺼번에 너무 많이 부르지 않게 세 명씩
-    for (var i = 0; i < names.length; i += 3) {
-      await Future.wait([for (final m in names.skip(i).take(3)) one(m)]);
-    }
-    if (!mounted) return;
-    if (failed.isNotEmpty) {
-      toast(context, made == 0 ? failed.first : '$made명만 짰어요. ${failed.first}');
-      return;
-    }
-    final old = before.values.any((r) => r != null);
-    toast(context, '$made명의 수업루틴을 짰어요', actionLabel: old ? '되돌리기' : null, onAction: old ? () => before.forEach(_put) : null);
+    await writeEach(names, (m) async => _put(m, jobs[m]!.build(await writeClassRoutine(jobs[m]!.request))),
+        done: (n) => '$n명의 수업루틴을 짰어요', undo: before.values.any((r) => r != null) ? () => before.forEach(_put) : null);
   }
 
   Future<void> _copy(String m, ClassRoutine r) async {
+    if (!await keepChanged(changedNote(r.basis, _input(m).basis), '복사하기')) return;
     await Clipboard.setData(ClipboardData(text: classText(m, r)));
     if (mounted) toast(context, '$m 회원님 수업루틴을 복사했어요');
   }
@@ -107,27 +74,11 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final names = [for (final m in demo.activeMembers) if (picked.contains(m)) m];
     return AppPage(title: '수업루틴 짜기', children: [
       const Muted('수업에서 할 운동을 최대 무게와 최대 개수로 짜요. 선생님만 보고, 회원님께는 보이지 않아요.'),
-      const FieldLabel('누구 수업을 짤까요?', sub: '여러 명을 한 번에 골라도 돼요'),
-      ChipWrap([
-        for (final m in demo.activeMembers)
-          SelectChip(m, selected: picked.contains(m), onSelected: (v) => setState(() => v ? picked.add(m) : picked.remove(m))),
-      ]),
-      if (demo.activeMembers.isEmpty) const Muted('연결된 회원이 없어요.'),
-      const SizedBox(height: AppSpace.m),
+      ...memberChips('누구 수업을 짤까요?'),
       for (final m in names) _memberCard(m),
-      if (names.isNotEmpty)
-        AppButton(
-            working.isNotEmpty
-                ? 'AI가 짜고 있어요'
-                : names.length == 1
-                    ? '${names.first} 회원님 수업루틴 짜기'
-                    : '고른 ${names.length}명 수업루틴 짜기',
-            top: 0,
-            onPressed: working.isNotEmpty ? null : () => _make(names)),
-      if (names.isNotEmpty) const Muted('회원 이름, 무게, 불편한 부위는 AI에게 보내지 않아요.', top: AppSpace.s),
+      ...writeButton('수업루틴', made: (m) => demo.classRoutines[m] != null, onPressed: _make),
     ]);
   }
 
@@ -145,8 +96,8 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
         WordText('$m 회원님', style: AppText.title),
         Muted('배운 운동 ${input.learned.length}개 · 앱에 있는 일지 $logs개', bottom: AppSpace.m),
         // 짜는 동안 바꾸면 결과와 설정이 어긋난다
-        IgnorePointer(
-          ignoring: working.contains(m),
+        LockedWhile(
+          working.contains(m),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             PickerField(
               label: '수업 날짜',
@@ -179,73 +130,41 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
             ChipWrap([
               for (final p in classParts.keys) SelectChip(p, selected: input.partName == p, onSelected: (_) => change(() => mine.part = p)),
             ]),
-            FoldTile(
-              title: const WordText('목적 · 불편한 부위 · 그 밖'),
-              subtitle: Muted([prefs.goal, if (prefs.pains.isNotEmpty) '${prefs.pains.join('·')} 불편', if (mine.note.trim().isNotEmpty) '따로 정한 방식 있음'].join(' · '), bottom: 0),
-              children: [
-                const Muted('목적과 불편한 부위는 개인운동 루틴과 같이 써요'),
-                const FieldLabel('운동 목적'),
-                Seg(options: routineGoals, value: prefs.goal, onChanged: (v) => change(() => prefs.goal = v)),
-                const FieldLabel('불편한 부위', sub: '부담이 가는 운동을 빼요'),
-                ChipWrap([
-                  for (final p in routinePains)
-                    SelectChip(p, selected: prefs.pains.contains(p), onSelected: (v) => change(() => v ? prefs.pains.add(p) : prefs.pains.remove(p))),
-                ]),
-                const SizedBox(height: AppSpace.m),
-                TextFormField(
-                  key: ValueKey('class-note-$m'),
-                  initialValue: mine.note,
-                  minLines: 2,
-                  maxLines: null,
-                  maxLength: 300,
-                  decoration: const InputDecoration(
-                      labelText: '따로 정한 방식 (선택)',
-                      hintText: '예: 하체를 두 가지 꼭 넣기',
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      alignLabelWithHint: true,
-                      helperText: 'AI에게 보내요. 이름이나 건강 이야기는 적지 마세요',
-                      helperMaxLines: 2),
-                  onChanged: (v) => mine.note = v,
-                ),
-              ],
-            ),
+            RoutinePrefsFold(
+                prefs: prefs, intro: '목적과 불편한 부위는 개인운동 루틴과 같이 써요', painSub: '부담이 가는 운동을 빼요',
+                note: mine.note, noteKey: ValueKey('class-note-$m'), noteHint: '예: 하체를 두 가지 꼭 넣기', onNote: (v) => mine.note = v),
           ]),
         ),
         if (working.contains(m))
-          const Padding(
-            padding: EdgeInsets.only(top: AppSpace.m),
-            child: Row(children: [InlineSpinner(), SizedBox(width: AppSpace.s), Expanded(child: Muted('수업루틴을 짜고 있어요. 1분쯤 걸릴 수 있어요', bottom: 0))]),
-          )
+          const WritingRow('수업루틴')
         else if (result != null)
           _result(m, result),
       ]),
     );
   }
 
-  Widget _result(String m, ClassRoutine r) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _result(String m, ClassRoutine r) {
+    final changed = changedNote(r.basis, _input(m).basis);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         H2('${r.date.month}/${r.date.day} (${dayLabels[r.date.weekday - 1]}) 수업루틴'),
+        ChangedNote(changed),
         const Muted('운동을 누르면 바꾸거나 뺄 수 있어요'),
-        for (final (at, size) in groupsOf(r.items.length, (i) => r.items[i].linked)) ...[
-          if (size > 1) Muted(superSetLabel(size), top: AppSpace.s, bottom: 0),
-          for (var i = at; i < at + size; i++) _row(m, r, i),
-        ],
+        for (final (at, size) in groupsOf(r.items.length, (i) => r.items[i].linked))
+          if (size > 1)
+            SuperSetGroup(superSetLabel(size), inCard: true, children: [for (var i = at; i < at + size; i++) _row(m, r, i)])
+          else
+            _row(m, r, at),
         Align(alignment: Alignment.centerRight, child: EndTextButton('+ 운동 추가', onPressed: () => _edit(m, r, null))),
-        if (r.checks.isNotEmpty) WarningBox('확인해 주세요', caution: true, detail: r.checks.join('\n')),
+        if (r.checks.isNotEmpty) WarningBox('확인해 주세요', caution: true, details: r.checks),
         if (r.reason.isNotEmpty) ...[const H2('이렇게 짠 이유'), WordText(r.reason)],
         AppButton('글로 복사', kind: ButtonKind.soft, onPressed: () => _copy(m, r)),
       ]);
+  }
 
   Widget _row(String m, ClassRoutine r, int i) {
     final x = r.items[i];
-    return LineRow(
-      onTap: () => _edit(m, r, i),
-      showArrow: true,
-      left: LeadRow(ExerciseThumb(x.name), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            WordText('${x.name}${x.isNew ? ' (신규)' : ''}'),
-            if (x.dose.isNotEmpty) Muted(x.dose, bottom: 0),
-            if (x.push) const Muted('오늘 최고 기록 올리기', bottom: 0),
-          ])),
-    );
+    return RoutineRow(x.name,
+        label: x.isNew ? '${x.name} (신규)' : null, lines: [if (x.dose.isNotEmpty) x.dose, if (x.push) '오늘 최고 기록 올리기'], onTap: () => _edit(m, r, i));
   }
 }
 
@@ -311,13 +230,13 @@ class _ClassItemSheetState extends State<_ClassItemSheet> {
         const SizedBox(height: AppSpace.s),
         TextField(
           controller: name,
-          decoration: InputDecoration(labelText: '운동 이름', hintText: '예: 티바 로우', errorText: nameError),
+          decoration: InputDecoration(floatingLabelBehavior: FloatingLabelBehavior.always, labelText: '운동 이름', hintText: '예: 티바 로우', errorText: nameError),
           onChanged: (_) => setState(() => nameError = null),
         ),
         Align(alignment: Alignment.centerRight, child: EndTextButton('목록에서 고르기', onPressed: _pick)),
         TextField(
           controller: dose,
-          decoration: InputDecoration(labelText: '최대 무게 · 최대 개수 (선택)', hintText: '40키로 20개', errorText: doseError, errorMaxLines: 2),
+          decoration: InputDecoration(floatingLabelBehavior: FloatingLabelBehavior.always, labelText: '최대 무게 · 최대 개수 (선택)', hintText: '40키로 20개', errorText: doseError, errorMaxLines: 2),
           onChanged: (_) => setState(() => doseError = null),
         ),
         AppButton(widget.item == null ? '넣기' : '바꾸기', onPressed: _save),

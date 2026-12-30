@@ -1,6 +1,6 @@
 /// 움직이는 그림(assets/figures/운동 id.webp)이 있는 운동. 여기 없는 운동은 앱에서 그린 그림을 쓴다.
 /// 한 운동만 예전 그림으로 되돌리려면 그 줄을 지운다 (사용자 확인 2026-12-30).
-/// 그림은 OpenReps(CC BY 4.0)를 tools/figures/build.py로 줄인 것
+/// 그림은 OpenReps(CC BY 4.0)를 tools/figures/build.py로 줄이고, 같은 동작이 없거나 자세가 다른 것은 고쳐 만든 것
 const exercisePictures = {
   'bench', // 벤치프레스
   'incline', // 인클라인 덤벨 프레스
@@ -55,4 +55,22 @@ const exercisePictures = {
   'crunch', // 크런치
   'legraise', // 레그 레이즈
   'russiantwist', // 러시안 트위스트
+  'lunge', // 제자리 런지
+  'reverselunge', // 리버스 런지
+  'jumplunge', // 점프 런지
+  'jumpsquat', // 점프 스쿼트
+  'stepup', // 스텝업
+  'calfraise', // 카프 레이즈
+  'bandrow', // 밴드 로우
+  'kpush', // 무릎 푸시업
+  'wallpushup', // 벽 푸시업
+  'wallsit', // 월 싯
+  'hipthrust', // 힙 쓰러스트
+  'trxrow', // TRX 로우
+  'jumpingjack', // 점핑 잭
+  'stepjack', // 스텝 잭
+  'bandfacepull', // 밴드 페이스 풀
+  'bandpulldown', // 밴드 랫 풀다운
+  'bandpress', // 밴드 체스트 프레스
+  'bandpullapart', // 밴드 풀 어파트
 };

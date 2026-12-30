@@ -72,13 +72,13 @@ List<Learned> learnedFrom(List<WorkoutLog> logs) {
   ];
 }
 
-String _comboKey(Iterable<String> keys) => (keys.toList()..sort()).join('+');
+String comboKey(Iterable<String> keys) => (keys.toList()..sort()).join('+');
 
 /// 수업에서 묶어서 해 본 조합 (종목 열쇠의 묶음)
 Map<String, List<String>> learnedCombos(List<WorkoutLog> logs) => {
       for (final log in logs)
         for (final (at, size) in groupsOf(log.items.length, (i) => log.items[i].linked))
-          if ({for (final x in log.items.sublist(at, at + size)) exerciseKey(x.name)} case final keys when keys.length > 1) _comboKey(keys): keys.toList(),
+          if ({for (final x in log.items.sublist(at, at + size)) exerciseKey(x.name)} case final keys when keys.length > 1) comboKey(keys): keys.toList(),
     };
 
 /// 회원마다 정해 두는 것. 불편한 부위는 앱에서만 쓰고 AI로 보내지 않는다
@@ -93,6 +93,18 @@ class RoutinePrefs {
   String goal = routineGoals.first;
   final Set<String> pains = {};
   String note = '';
+
+  Map<String, Object?> toJson() =>
+      {'classDays': classDays?.toList(), 'undecided': undecided, 'split': split, 'superset': superset, 'goal': goal, 'pains': pains.toList(), 'note': note};
+
+  static RoutinePrefs fromJson(Map<String, dynamic> j) => RoutinePrefs()
+    ..classDays = (j['classDays'] as List?)?.cast<int>().toSet()
+    ..undecided = j['undecided'] as bool?
+    ..split = j['split'] as bool
+    ..superset = j['superset'] as bool
+    ..goal = routineGoals.contains(j['goal']) ? j['goal'] as String : routineGoals.first
+    ..pains.addAll((j['pains'] as List).cast<String>().where(routinePains.contains))
+    ..note = j['note'] as String;
 }
 
 const routineGoals = ['근육', '감량', '체력'];
@@ -135,6 +147,19 @@ Map<DateTime, List<String>> splitDays(List<DateTime> dates, List<WorkoutLog> log
   return {for (final (i, d) in ([...dates]..sort()).indexed) d: turns[(last + 1 + i) % turns.length]};
 }
 
+/// 짤 때 쓴 설정과 지금 설정이 달라졌으면 알리는 말. 같으면 빈 글 (리뷰 12/30 #1)
+String changedNote(Map<String, String> made, Map<String, String> now) {
+  final names = [for (final e in made.entries) if (now[e.key] != e.value) e.key];
+  if (names.isEmpty) return '';
+  return '${names.join('와 ')}${names.last == basisPains ? '가' : '이'} 바뀌었어요. 다시 짜 주세요';
+}
+
+const basisPains = '불편한 부위';
+const basisDays = '수업 요일';
+
+/// 고른 순서가 달라도 같은 값이 되게 정해진 순서로 적는다
+String painsKey(Set<String> pains) => routinePains.where(pains.contains).join('·');
+
 class RoutineDay {
   const RoutineDay(this.date, this.items, {this.aiPart = ''});
   final DateTime date;
@@ -166,11 +191,41 @@ class RoutineDay {
     ], aiPart: aiPart);
   }
 
+  Map<String, Object?> toJson() => {'date': date.toIso8601String(), 'items': [for (final x in items) x.toJson()], 'aiPart': aiPart};
+
+  factory RoutineDay.fromJson(Map<String, dynamic> j) =>
+      RoutineDay(DateTime.parse(j['date'] as String), [for (final x in j['items'] as List) LogItem.fromJson(x as Map<String, dynamic>)], aiPart: j['aiPart'] as String);
+
   RoutineDay add(LogItem item) => RoutineDay(date, [...items, item], aiPart: aiPart);
 }
 
+/// '확인해 주세요'를 지금 목록으로 다시 계산할 때 쓰는, 짤 때의 사실 (디자인 리뷰 12/30 #2)
+class RoutineFacts {
+  const RoutineFacts({this.hasCombos = false, this.fresh = const {}, this.helped = const {}, this.lastDays = const [], this.notes = const []});
+
+  /// 배운 슈퍼세트가 있어 넣어 달라고 했는지
+  final bool hasCombos;
+
+  /// 새로 배운 종목과 보조한 기록뿐인 종목 (열쇠 → 이름)
+  final Map<String, String> fresh;
+  final Map<String, String> helped;
+
+  /// 지난 루틴의 날마다 종목 열쇠
+  final List<Set<String>> lastDays;
+
+  /// 목록을 고쳐도 바뀌지 않는 말
+  final List<String> notes;
+
+  Map<String, Object?> toJson() => {'hasCombos': hasCombos, 'fresh': fresh, 'helped': helped, 'lastDays': [for (final d in lastDays) d.toList()], 'notes': notes};
+
+  factory RoutineFacts.fromJson(Map<String, dynamic> j) => RoutineFacts(
+        hasCombos: j['hasCombos'] as bool, fresh: (j['fresh'] as Map).cast<String, String>(), helped: (j['helped'] as Map).cast<String, String>(),
+        lastDays: [for (final d in j['lastDays'] as List) (d as List).cast<String>().toSet()], notes: (j['notes'] as List).cast<String>(),
+      );
+}
+
 class PtRoutine {
-  const PtRoutine({required this.week, required this.days, this.notice = '', this.caution = '', this.reason = '', this.checks = const [], this.classParts = const {}});
+  const PtRoutine({required this.week, required this.days, this.notice = '', this.caution = '', this.reason = '', this.facts = const RoutineFacts(), this.classParts = const {}, this.basis = const {}});
 
   /// 그 주 월요일
   final DateTime week;
@@ -182,20 +237,55 @@ class PtRoutine {
   /// 불편한 부위가 있을 때의 주의 멘트
   final String caution;
 
-  /// 선생님만 보는 설명과 확인할 점
+  /// 선생님만 보는 설명
   final String reason;
-  final List<String> checks;
+  final RoutineFacts facts;
+
+  /// 선생님이 확인할 점. 운동을 고치면 따라 바뀐다
+  List<String> get checks {
+    Set<String> keys(RoutineDay d) => {for (final x in d.items) exerciseKey(x.name)};
+    final all = {for (final d in days) ...keys(d)};
+    final missed = [for (final e in facts.fresh.entries) if (!all.contains(e.key)) e.value];
+    final helped = [for (final e in facts.helped.entries) if (all.contains(e.key)) e.value];
+    return [
+      for (final d in days)
+        if (d.items.isEmpty) '${dayLabels[d.date.weekday - 1]}요일에 넣은 운동이 없어요' else if (d.items.length < 4) '${dayLabels[d.date.weekday - 1]}요일은 ${d.items.length}종목뿐이에요',
+      if (facts.hasCombos && !days.any((d) => d.items.any((x) => x.linked))) '배운 슈퍼세트가 하나도 안 들어갔어요',
+      if (missed.isNotEmpty) '새로 배웠는데 빠진 운동: ${missed.join(', ')}',
+      if (helped.isNotEmpty) '${helped.join(', ')}: 보조한 기록뿐이에요. 혼자 할 수 있는 무게인지 봐 주세요',
+      for (final d in days)
+        if (d.items.isNotEmpty && facts.lastDays.any((o) => o.length == keys(d).length && o.containsAll(keys(d)))) '${dayLabels[d.date.weekday - 1]}요일은 지난 루틴과 종목이 같아요',
+      ...facts.notes,
+    ];
+  }
 
   /// 짤 때 짐작한 수업 날의 부위. 수업루틴이 이어서 쓴다
   final Map<DateTime, List<String>> classParts;
 
+  /// 짤 때 쓴 설정. 그 뒤에 바뀌었는지 본다
+  final Map<String, String> basis;
+
   PtRoutine copyWith({List<RoutineDay>? days, String? notice}) =>
-      PtRoutine(week: week, days: days ?? this.days, notice: notice ?? this.notice, caution: caution, reason: reason, checks: checks, classParts: classParts);
+      PtRoutine(week: week, days: days ?? this.days, notice: notice ?? this.notice, caution: caution, reason: reason, facts: facts, classParts: classParts, basis: basis);
+
+  Map<String, Object?> toJson() => {
+        'week': week.toIso8601String(), 'days': [for (final d in days) d.toJson()], 'notice': notice, 'caution': caution, 'reason': reason,
+        'facts': facts.toJson(), 'classParts': {for (final e in classParts.entries) e.key.toIso8601String(): e.value}, 'basis': basis,
+      };
+
+  factory PtRoutine.fromJson(Map<String, dynamic> j) => PtRoutine(
+        week: DateTime.parse(j['week'] as String),
+        days: [for (final d in j['days'] as List) RoutineDay.fromJson(d as Map<String, dynamic>)],
+        notice: j['notice'] as String, caution: j['caution'] as String, reason: j['reason'] as String,
+        facts: RoutineFacts.fromJson(j['facts'] as Map<String, dynamic>),
+        classParts: {for (final e in (j['classParts'] as Map<String, dynamic>).entries) DateTime.parse(e.key): (e.value as List).cast<String>()},
+        basis: (j['basis'] as Map).cast<String, String>(),
+      );
 }
 
 /// AI를 부르기 전에 앱이 정리한 재료
 class RoutineInput {
-  RoutineInput._(this.learned, this.usable, this.combos, this.days, this.request, this.week, this.prefs, this.last, this.guess, this.classParts);
+  RoutineInput._(this.learned, this.usable, this.combos, this.days, this.request, this.week, this.prefs, this.last, this.guess, this.classParts, this.basis);
 
   /// [logs]는 최근이 앞. [last]는 지난번에 짠 루틴
   factory RoutineInput.of({required String member, required List<WorkoutLog> logs, required RoutinePrefs prefs, required DateTime week, required Set<int> classDays, required bool undecided, PtRoutine? last}) {
@@ -223,7 +313,7 @@ class RoutineInput {
       return t.length <= max ? t : t.substring(0, max);
     }
 
-    return RoutineInput._(learned, usable, {for (final c in combos) _comboKey(c)}, days, {
+    return RoutineInput._(learned, usable, {for (final c in combos) comboKey(c)}, days, {
       'goal': prefs.goal,
       'split': prefs.split,
       'note': clean(prefs.note.trim(), 300),
@@ -243,7 +333,8 @@ class RoutineInput {
       ],
     }, week, prefs, last,
         classes.isEmpty || parts.isEmpty ? '' : '수업 부위는 순서로 짐작했어요: ${[for (final d in classes) '${dayLabels[d.weekday - 1]} ${partsOf(d)}'].join(', ')}',
-        {for (final d in classes) d: ?parts[d]});
+        {for (final d in classes) d: ?parts[d]},
+        {basisPains: painsKey(prefs.pains), basisDays: undecided ? '아직 몰라요' : (classDays.toList()..sort()).join('·')});
   }
 
   /// 배운 종목 전부와, 불편한 부위를 빼고 쓸 수 있는 종목
@@ -262,6 +353,9 @@ class RoutineInput {
   final String guess;
   final Map<DateTime, List<String>> classParts;
 
+  /// 짠 뒤에 바뀌면 다시 짜야 하는 설정
+  final Map<String, String> basis;
+
   /// 짤 수 없는 이유. 짤 수 있으면 null
   String? get blocked => learned.isEmpty
       ? '배운 운동이 아직 없어요. 운동일지를 먼저 보내 주세요'
@@ -273,7 +367,6 @@ class RoutineInput {
 
   /// AI의 답을 루틴으로 바꾼다. 배우지 않은 종목은 버리고, 배우지 않은 묶음은 풀고, 무게와 횟수는 앱의 기록으로 채운다
   PtRoutine build(Map<String, dynamic> plan, {String notice = ''}) {
-    final checks = <String>[];
     final answers = {for (final d in plan['days'] as List) d['id'] as int: d as Map};
     final out = <RoutineDay>[];
     for (final (i, date) in days.indexed) {
@@ -282,38 +375,31 @@ class RoutineInput {
       var supersets = 0;
       for (final g in (answers[i]?['groups'] as List?) ?? const []) {
         final ids = [for (final n in g as List) if (n is int && n >= 0 && n < usable.length && used.add(n)) n];
-        final link = ids.length > 1 && supersets < 2 && combos.contains(_comboKey(ids.map((n) => usable[n].key)));
+        final link = ids.length > 1 && supersets < 2 && combos.contains(comboKey(ids.map((n) => usable[n].key)));
         if (link) supersets++;
         items.addAll([for (final (k, n) in ids.indexed) usable[n].toItem(linked: link && k > 0)]);
       }
       out.add(RoutineDay(date, items, aiPart: (answers[i]?['part'] as String? ?? '').trim()));
-      if (items.length < 4) checks.add('${dayLabels[date.weekday - 1]}요일은 ${items.length}종목뿐이에요');
     }
-    if (combos.isNotEmpty && !out.any((d) => d.items.any((x) => x.linked))) checks.add('배운 슈퍼세트가 하나도 안 들어갔어요');
-    final all = {for (final d in out) for (final x in d.items) exerciseKey(x.name)};
-    final missed = [for (final x in usable) if (x.isNew && !all.contains(x.key)) x.name];
-    if (missed.isNotEmpty) checks.add('새로 배웠는데 빠진 운동: ${missed.join(', ')}');
-    final helped = [for (final x in usable) if (x.helped && all.contains(x.key)) x.name];
-    if (helped.isNotEmpty) checks.add('${helped.join(', ')}: 보조한 기록뿐이에요. 혼자 할 수 있는 무게인지 봐 주세요');
-    Set<String> keys(RoutineDay d) => {for (final x in d.items) exerciseKey(x.name)};
-    for (final d in out) {
-      if (d.items.isNotEmpty && (last?.days ?? const []).any((o) => keys(o).length == keys(d).length && keys(o).containsAll(keys(d)))) {
-        checks.add('${dayLabels[d.date.weekday - 1]}요일은 지난 루틴과 종목이 같아요');
-      }
-    }
-    if (learned.length > usable.length) {
-      final gone = [for (final x in learned) if (!usable.contains(x)) x.name];
-      checks.add('불편한 부위(${prefs.pains.join('·')}) 때문에 뺀 운동: ${gone.join(', ')}');
-    }
-    if (guess.isNotEmpty) checks.add(guess);
+    final gone = [for (final x in learned) if (!usable.contains(x)) x.name];
     return PtRoutine(
       week: week,
       days: out,
       notice: notice.trim(),
       caution: prefs.pains.isEmpty ? '' : '${prefs.pains.join(', ')} 쪽이 불편하시면 바로 멈추고 저한테 말씀해 주세요 !',
       reason: (plan['reason'] as String? ?? '').trim(),
-      checks: checks,
+      facts: RoutineFacts(
+        hasCombos: combos.isNotEmpty,
+        fresh: {for (final x in usable) if (x.isNew) x.key: x.name},
+        helped: {for (final x in usable) if (x.helped) x.key: x.name},
+        lastDays: [for (final d in last?.days ?? const <RoutineDay>[]) {for (final x in d.items) exerciseKey(x.name)}],
+        notes: [
+          if (gone.isNotEmpty) '불편한 부위(${prefs.pains.join('·')}) 때문에 뺀 운동: ${gone.join(', ')}',
+          if (guess.isNotEmpty) guess,
+        ],
+      ),
       classParts: classParts,
+      basis: basis,
     );
   }
 }

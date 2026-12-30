@@ -125,13 +125,16 @@ class LoadingView extends StatelessWidget {
 
 /// 빨간 큰 경고 상자 (디자인 리뷰 10/28 #3). [caution]이면 덜 급한 주황 '주의' 상자
 class WarningBox extends StatelessWidget {
-  const WarningBox(this.text, {super.key, this.top = AppSpace.m, this.caution = false, this.detail});
+  const WarningBox(this.text, {super.key, this.top = AppSpace.m, this.caution = false, this.detail, this.details = const []});
   final String text;
   final double top;
   final bool caution;
 
   /// 제목 아래 보통 굵기 설명. 없으면 제목 한 줄만 (디자인 리뷰 11/26 #2)
   final String? detail;
+
+  /// 설명이 여러 개일 때. 한 문단처럼 보이지 않게 하나씩 점을 붙여 띄운다 (디자인 리뷰 12/30 #5)
+  final List<String> details;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +160,11 @@ class WarningBox extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.xxs),
                 child: WordText(detail!, style: AppText.warningDetail.copyWith(color: caution ? AppColors.caution : AppColors.warningText)),
+              ),
+            for (final d in details)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.xs),
+                child: WordText('• $d', style: AppText.warningDetail.copyWith(color: caution ? AppColors.caution : AppColors.warningText)),
               ),
           ]),
         ),
