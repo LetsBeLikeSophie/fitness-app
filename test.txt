@@ -1,0 +1,568 @@
+00:00 +0: loading /home/runner/work/fitness-app/fitness-app/app/test/exercise_tabs_test.dart
+00:00 +0: /home/runner/work/fitness-app/fitness-app/app/test/exercise_tabs_test.dart: 탭은 하나만 골라지고, 즐겨찾기는 내 조건과 맞지 않아도 보인다
+00:01 +1: /home/runner/work/fitness-app/fitness-app/app/test/review_1215_test.dart: #1 이벤트 알림을 끄다 계정 저장에 실패하면 스위치를 되돌리고 알린다
+00:02 +2: /home/runner/work/fitness-app/fitness-app/app/test/review_1215_test.dart: #1 이벤트 알림을 끄다 계정 저장에 실패하면 스위치를 되돌리고 알린다
+00:02 +3: /home/runner/work/fitness-app/fitness-app/app/test/exercise_tabs_test.dart: 선생님은 전체 탭으로 시작한다
+00:02 +4: /home/runner/work/fitness-app/fitness-app/app/test/review_1215_test.dart: #2 운동 고르기에서 하트를 누르면 즐겨찾기 하트가 채워지고, 고르기는 그대로
+00:04 +5: /home/runner/work/fitness-app/fitness-app/app/test/design_1203_test.dart: #1 글씨 2배에서 운동 대체 시트의 이름은 단어로 줄바꿈하고 장비는 이름 아래
+00:05 +6: /home/runner/work/fitness-app/fitness-app/app/test/design_1227_test.dart: #1 운동 시작이 보일 때는 기간 끝 띠의 버튼을 연하게 둔다
+00:05 +7: /home/runner/work/fitness-app/fitness-app/app/test/design_1227_test.dart: #1 운동 시작이 보일 때는 기간 끝 띠의 버튼을 연하게 둔다
+00:06 +8: /home/runner/work/fitness-app/fitness-app/app/test/design_1227_test.dart: #1 운동 시작이 보일 때는 기간 끝 띠의 버튼을 연하게 둔다
+00:06 +9: /home/runner/work/fitness-app/fitness-app/app/test/design_1227_test.dart: #1 운동 시작이 보일 때는 기간 끝 띠의 버튼을 연하게 둔다
+00:06 +10: /home/runner/work/fitness-app/fitness-app/app/test/design_1227_test.dart: #1 운동 시작이 보일 때는 기간 끝 띠의 버튼을 연하게 둔다
+00:06 +11: /home/runner/work/fitness-app/fitness-app/app/test/design_1227_test.dart: #2 큰 글씨에서 버튼 글이 두 줄이어도 위아래 여백이 남고, 보통 글씨의 높이는 그대로다
+00:06 +12: /home/runner/work/fitness-app/fitness-app/app/test/design_1227_test.dart: #3 몸 정보 오류 글은 아래 칸보다 자기 칸에 가깝다
+00:07 +13: /home/runner/work/fitness-app/fitness-app/app/test/design_1227_test.dart: #4 몸무게 변화 제목과 숨기기가 같은 높이이고 오른쪽 끝에 붙는다
+00:07 +14: /home/runner/work/fitness-app/fitness-app/app/test/design_1227_test.dart: #5 근육량·체지방 칸도 예시가 보이고, 잘 모르겠음을 고르면 숨긴다
+00:07 +15: /home/runner/work/fitness-app/fitness-app/app/test/review_1219_test.dart: #1 어제 완료한 운동은 다음 날 앱을 새로 켜도 운동한 날로 남고, 오늘은 빈 채로 시작한다
+00:07 +16: /home/runner/work/fitness-app/fitness-app/app/test/review_1219_test.dart: #1 완료를 취소했으면 다음 날 기록에 남지 않는다
+00:07 +17: /home/runner/work/fitness-app/fitness-app/app/test/review_1219_test.dart: #1 오늘 완료한 운동은 오늘로만 세고 지난 날짜에 또 넣지 않는다
+00:07 +18: /home/runner/work/fitness-app/fitness-app/app/test/review_1219_test.dart: #2 켜 둔 채 날짜가 바뀌면 다시 열 때 오늘 값만 비우고, 완료한 날은 남긴다
+00:08 +19: /home/runner/work/fitness-app/fitness-app/app/test/decision_1206_test.dart: 어제 하던 운동이 있으면 열 때 묻고, 기록하면 무게를 남기고 닫는다
+00:08 +20: /home/runner/work/fitness-app/fitness-app/app/test/decision_1206_test.dart: 어제 하던 운동이 있으면 열 때 묻고, 기록하면 무게를 남기고 닫는다
+00:08 +21: /home/runner/work/fitness-app/fitness-app/app/test/decision_1206_test.dart: 어제 하던 운동이 있으면 열 때 묻고, 기록하면 무게를 남기고 닫는다
+00:09 +22: /home/runner/work/fitness-app/fitness-app/app/test/decision_1206_test.dart: 어제 하던 운동이 있으면 열 때 묻고, 기록하면 무게를 남기고 닫는다
+00:09 +23: /home/runner/work/fitness-app/fitness-app/app/test/decision_1206_test.dart: 지우면 되돌릴 수 있다
+00:10 +24: /home/runner/work/fitness-app/fitness-app/app/test/decision_1206_test.dart: 오늘 시작한 운동은 묻지 않는다
+00:10 +25: /home/runner/work/fitness-app/fitness-app/app/test/decision_1206_test.dart: 체크한 세트가 없으면 묻지 않고 지우고 알림 띠로 알린다 (사용자 요청 2026-12-10)
+00:10 +26: /home/runner/work/fitness-app/fitness-app/app/test/review_1223_test.dart: #1 로그아웃하면 이 폰의 기록이 지워진다고 알린다
+00:11 +27: /home/runner/work/fitness-app/fitness-app/app/test/review_1223_test.dart: #1 로그아웃하면 이 폰의 기록이 지워진다고 알린다
+00:11 +28: /home/runner/work/fitness-app/fitness-app/app/test/review_1223_test.dart: #1 로그아웃하면 이 폰의 기록이 지워진다고 알린다
+00:11 +29: /home/runner/work/fitness-app/fitness-app/app/test/review_1223_test.dart: #1 로그아웃하면 이 폰의 기록이 지워진다고 알린다
+00:11 +30: /home/runner/work/fitness-app/fitness-app/app/test/review_1223_test.dart: #2 예산을 고르기 전에 지금 금액과 가장 저렴한 금액이 보이고, 간식 선택에 따라 바뀐다
+00:12 +31: /home/runner/work/fitness-app/fitness-app/app/test/review_1223_test.dart: #3 예산을 쓸 때만 더 비싼 대체 음식에 얼마나 더 드는지 붙는다
+00:12 +32: /home/runner/work/fitness-app/fitness-app/app/test/review_1223_test.dart: #4 자정이 지나 완료한 어제 운동을 되돌리면 체크·추가한 운동·먹은 끼니가 어제 상태로 돌아오고, 다시 완료하면 또 어제 기록이다
+00:12 +33: /home/runner/work/fitness-app/fitness-app/app/test/review_1223_test.dart: #4 자정이 지나 완료한 어제 운동을 되돌리면 그사이 오늘 운동을 체크했으면 오늘 체크는 그대로 둔다
+00:12 +34: /home/runner/work/fitness-app/fitness-app/app/test/review_1223_test.dart: 결정 d1219-1 깜빡한 운동은 어제 칸에서만 완료로 표시하고 되돌릴 수 있다
+00:12 +35: /home/runner/work/fitness-app/fitness-app/app/test/review_1223_test.dart: 결정 d1219-1 월요일의 어제는 일요일이고, 루틴을 만들기 전 날은 표시하지 않는다
+00:12 +36: /home/runner/work/fitness-app/fitness-app/app/test/review_1223_test.dart: 결정 d1220-1 PT 코드를 연결하면 몸 정보가 없는 새 회원은 바로 몸 정보 적기로, 뒤로 가면 운동일지
+00:13 +37: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1225-1 몸무게 그래프를 숨기면 한 줄만 남고, 다시 볼 수 있다
+00:13 +38: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1225-1 몸무게 그래프를 숨기면 한 줄만 남고, 다시 볼 수 있다
+00:14 +39: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1225-1 숨긴 것은 앱을 다시 켜도 그대로이고, 로그아웃하면 처음으로 돌아간다
+00:14 +40: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1226-1 고른 기간이 지나야 끝난 것으로 본다
+00:14 +41: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1226-1 기간이 지나면 식단·운동 탭에서 알리고, 한 번 더 하면 새 기간을 센다
+00:14 +42: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1226-1 기간이 지나면 식단·운동 탭에서 알리고, 한 번 더 하면 새 기간을 센다
+00:14 +43: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1226-1 기간이 지나면 식단·운동 탭에서 알리고, 한 번 더 하면 새 기간을 센다
+00:14 +44: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1226-1 기간이 지나면 식단·운동 탭에서 알리고, 한 번 더 하면 새 기간을 센다
+00:14 +45: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1226-1 기간이 지나면 식단·운동 탭에서 알리고, 한 번 더 하면 새 기간을 센다
+00:14 +46: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1226-1 기간이 지나면 식단·운동 탭에서 알리고, 한 번 더 하면 새 기간을 센다
+00:14 +47: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1226-1 기간이 지나면 식단·운동 탭에서 알리고, 한 번 더 하면 새 기간을 센다
+00:15 +48: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1226-1 안전 때문에 새로 만들 때는 그 띠만 보인다
+00:15 +49: /home/runner/work/fitness-app/fitness-app/app/test/decision_1226_test.dart: d1226-1 기간은 앱을 다시 켜도 남고, 예전 버전에서 만든 것은 오늘부터 센다
+00:16 +50: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 밥은 쌀 무게로 바꿔 계산하고, 모르는 재료는 null
+00:16 +51: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 식단에 나오는 음식은 모두 가격표로 계산된다
+00:16 +52: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 예산이 넉넉하면 그대로, 모자라면 필요한 만큼만 싼 음식으로 바꾼다
+00:16 +53: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 못 먹는 음식으로는 바꾸지 않는다
+00:16 +54: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 금액 버튼은 모두 맞출 수 있는 금액이다 (결정 d1223-1)
+00:16 +55: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 예산을 정하면 금액이 나오고, 끄면 처음으로 돌아간다
+00:18 +56: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 예산을 정하면 금액이 나오고, 끄면 처음으로 돌아간다
+00:18 +57: /home/runner/work/fitness-app/fitness-app/app/test/review_1210_test.dart: #2 홈 연속 기록 줄을 누르면 페이지를 겹치지 않고 내 기록 탭으로, 내 정보에는 같은 줄이 없다
+00:18 +58: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 직접 적은 금액은 범위를 확인한다
+00:19 +59: /home/runner/work/fitness-app/fitness-app/app/test/review_1210_test.dart: #3 기록만 한 식단 글을 누르면 사진·메모가 보이고, 지우고 되돌릴 수 있다
+00:19 +60: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 간식을 빼서 금액 버튼이 바뀌어도 고른 금액은 남는다 (결정 d1223-1)
+00:19 +61: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 간식을 빼서 금액 버튼이 바뀌어도 고른 금액은 남는다 (결정 d1223-1)
+00:19 +62: /home/runner/work/fitness-app/fitness-app/app/test/review_1210_test.dart: #5 횟수 소진 창에 식단은 기록만 계속할 수 있다고 알린다
+00:19 +63: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 가격을 모르는 재료가 있으면 예산 안이라고 말하지 않는다
+00:19 +64: /home/runner/work/fitness-app/fitness-app/app/test/review_1210_test.dart: 디자인 리뷰 12/10 #3 문의하기는 약관 위, 앱 버전은 맨 끝
+00:19 +65: /home/runner/work/fitness-app/fitness-app/app/test/review_1210_test.dart: 디자인 리뷰 12/10 #3 문의하기는 약관 위, 앱 버전은 맨 끝
+00:19 +66: /home/runner/work/fitness-app/fitness-app/app/test/review_1210_test.dart: 디자인 리뷰 12/10 #3 문의하기는 약관 위, 앱 버전은 맨 끝
+00:19 +67: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 이미 예산 안이면 바꾼 것 없이 그렇다고 알린다 (디자인 리뷰 12/22 #5)
+00:20 +68: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 비회원과 아직 예시 식단인 회원에게는 묻지 않는다
+00:20 +69: /home/runner/work/fitness-app/fitness-app/app/test/budget_test.dart: 예산은 앱을 다시 켜도 남는다
+00:21 +70: /home/runner/work/fitness-app/fitness-app/app/test/design_1221_test.dart: #1 완료하면 운동 추가가 사라지고, 완료를 취소하면 다시 보인다
+00:22 +71: /home/runner/work/fitness-app/fitness-app/app/test/review_1230_test.dart: 짠 뒤에 불편한 부위를 바꾸면 알리고, 보내기 전에 묻는다
+00:22 +72: /home/runner/work/fitness-app/fitness-app/app/test/review_1230_test.dart: 짠 뒤에 불편한 부위를 바꾸면 알리고, 보내기 전에 묻는다
+00:23 +73: /home/runner/work/fitness-app/fitness-app/app/test/review_1230_test.dart: 짠 뒤에 불편한 부위를 바꾸면 알리고, 보내기 전에 묻는다
+00:23 +74: /home/runner/work/fitness-app/fitness-app/app/test/review_1230_test.dart: 짠 뒤에 불편한 부위를 바꾸면 알리고, 보내기 전에 묻는다
+00:23 +75: /home/runner/work/fitness-app/fitness-app/app/test/review_1230_test.dart: 다시 열어도 루틴과 설정이 남고, 로그아웃하면 지운다
+00:24 +76: /home/runner/work/fitness-app/fitness-app/app/test/meal_entry_test.dart: 음식을 찾아 넣고 양을 바꾸면 그 칼로리로 기록되고, 다시 열면 이어서 고친다
+00:24 +77: /home/runner/work/fitness-app/fitness-app/app/test/meal_entry_test.dart: 음식을 찾아 넣고 양을 바꾸면 그 칼로리로 기록되고, 다시 열면 이어서 고친다
+00:25 +78: /home/runner/work/fitness-app/fitness-app/app/test/meal_entry_test.dart: 음식을 찾아 넣고 양을 바꾸면 그 칼로리로 기록되고, 다시 열면 이어서 고친다
+00:25 +79: /home/runner/work/fitness-app/fitness-app/app/test/meal_entry_test.dart: 음식을 찾아 넣고 양을 바꾸면 그 칼로리로 기록되고, 다시 열면 이어서 고친다
+00:25 +80: /home/runner/work/fitness-app/fitness-app/app/test/meal_entry_test.dart: 음식을 찾아 넣고 양을 바꾸면 그 칼로리로 기록되고, 다시 열면 이어서 고친다
+00:26 +81: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #1 오늘 글을 지우면 먹은 양도 빠지고, 되돌리면 함께 돌아온다
+00:27 +82: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #1 오늘 글을 지우면 먹은 양도 빠지고, 되돌리면 함께 돌아온다
+00:28 +83: /home/runner/work/fitness-app/fitness-app/app/test/meal_entry_test.dart: 목록에 없는 음식은 이름과 칼로리를 직접 적는다
+00:28 +84: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #1 지난 글을 지울 때는 오늘 먹은 양이 그대로다
+00:28 +85: /home/runner/work/fitness-app/fitness-app/app/test/meal_entry_test.dart: 음식을 넣어도 목록 자리가 움직이지 않는다 (리뷰 12/28 #1)
+00:28 +86: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #2 기록 알림은 먹은 양 창이 닫힌 뒤에 뜬다 (양을 안 골라도)
+00:28 +87: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #2 기록 알림은 먹은 양 창이 닫힌 뒤에 뜬다 (양을 안 골라도)
+00:28 +88: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #2 기록 알림은 먹은 양 창이 닫힌 뒤에 뜬다 (양을 안 골라도)
+00:28 +89: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #2 기록 알림은 먹은 양 창이 닫힌 뒤에 뜬다 (양을 안 골라도)
+00:29 +90: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #3 횟수를 다 썼으면 답변 버튼이 옅고 이유가 보인다
+00:29 +91: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #3 PT 무료 회원은 '1회'가 안 붙는다
+00:29 +92: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #4 먹은 양 칼로리 계산
+00:29 +93: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #5 하트를 다시 누르면 즐겨찾기에서 빠지고 알림 띠는 뜨지 않는다
+00:29 +94: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #5 하트를 다시 누르면 즐겨찾기에서 빠지고 알림 띠는 뜨지 않는다
+00:29 +95: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #5 하트를 다시 누르면 즐겨찾기에서 빠지고 알림 띠는 뜨지 않는다
+00:30 +96: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #5 하트를 다시 누르면 즐겨찾기에서 빠지고 알림 띠는 뜨지 않는다
+00:30 +97: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #5 하트를 다시 누르면 즐겨찾기에서 빠지고 알림 띠는 뜨지 않는다
+00:30 +98: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #5 하트를 다시 누르면 즐겨찾기에서 빠지고 알림 띠는 뜨지 않는다
+00:30 +99: /home/runner/work/fitness-app/fitness-app/app/test/design_1217_test.dart: #5 하트를 다시 누르면 즐겨찾기에서 빠지고 알림 띠는 뜨지 않는다
+00:30 +100: /home/runner/work/fitness-app/fitness-app/app/test/pt_routine_test.dart: 화면 짜고, 고치고, 보내면 회원의 PT 탭 > 개인운동에 보인다
+00:32 +101: /home/runner/work/fitness-app/fitness-app/app/test/feedback_1211_test.dart: 처음 로그인만 동의를 묻고, 로그아웃 뒤 다시 로그인하면 바로 홈
+00:33 +102: /home/runner/work/fitness-app/fitness-app/app/test/feedback_1211_test.dart: 처음 로그인만 동의를 묻고, 로그아웃 뒤 다시 로그인하면 바로 홈
+00:33 +103: /home/runner/work/fitness-app/fitness-app/app/test/pt_routine_test.dart: 화면 글씨 1.0배에서 넘치지 않는다
+00:33 +104: /home/runner/work/fitness-app/fitness-app/app/test/pt_routine_test.dart: 화면 글씨 1.0배에서 넘치지 않는다
+00:33 +105: /home/runner/work/fitness-app/fitness-app/app/test/pt_routine_test.dart: 화면 글씨 2.0배에서 넘치지 않는다
+00:34 +106: /home/runner/work/fitness-app/fitness-app/app/test/exercise_figures_test.dart: 요청한 운동은 다른 운동 그림을 빌려 쓰지 않는다
+00:34 +107: /home/runner/work/fitness-app/fitness-app/app/test/exercise_figures_test.dart: 둥글게 도는 팔다리는 처음과 끝이 맞고, 중간에도 길이가 줄지 않는다
+00:34 +108: /home/runner/work/fitness-app/fitness-app/app/test/exercise_figures_test.dart: 그림이 칸 밖으로 나가지 않는다
+00:34 +109: /home/runner/work/fitness-app/fitness-app/app/test/exercise_figures_test.dart: 버피는 점프한 뒤 쪼그려 앉기를 거쳐 엎드리고, 두 동작이 서 있는 자세로 이어진다
+00:34 +110: /home/runner/work/fitness-app/fitness-app/app/test/exercise_figures_test.dart: 스텝 잭은 한 번씩 번갈아 반대쪽 다리를 옮기고, 운동이 바뀌어도 그려진다
+00:35 +111: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 루틴에 나오는 모든 종목이 종목 목록에 있다
+00:35 +112: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 집 · 맨몸 · 조용히: 헬스장 종목, 기구 종목, 점프 종목이 하나도 없다
+00:35 +113: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 집 · 맨몸 · 소음 괜찮음: 점프 동작이 들어간다
+00:35 +114: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 집 · 밴드·덤벨: 바벨·머신·케이블 종목이 없다
+00:35 +115: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 둘 다: 헬스장 날과 집 날이 섞이고, 집 날에는 집 규칙이 적용된다
+00:35 +116: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 무릎 통증: 무릎에 무리가 가는 종목을 빼고 다른 종목으로 채운 수를 알려 준다
+00:35 +117: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 15분이면 하루 3종목까지만
+00:35 +118: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 목록에 없는 종목(AI 실수)은 안전망에서 빠진다
+00:35 +119: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 모든 종목에 설명 3단계와 주의할 점, 그림이 있다
+00:35 +120: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 주 2일을 고르면 7일 중 2일 운동하고 나머지는 쉰다
+00:35 +121: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 주 3일을 고르면 7일 중 3일 운동하고 나머지는 쉰다
+00:35 +122: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 주 4일을 고르면 7일 중 4일 운동하고 나머지는 쉰다
+00:35 +123: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 주 5일을 고르면 7일 중 5일 운동하고 나머지는 쉰다
+00:35 +124: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 주 6일을 고르면 7일 중 6일 운동하고 나머지는 쉰다
+00:35 +125: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 주 6일이면 토요일까지 운동하고 일요일은 쉰다
+00:35 +126: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 이어지는 운동일에 같은 세션이 연달아 나오지 않는다
+00:35 +127: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 장소는 헬스장 전용과 집에서도 가능 두 가지이고, 기구와 맞는다
+00:35 +128: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 결정 d1027-home-gear 없는 기구가 필요한 운동은 빠진다
+00:35 +129: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 결정 d1027-level 지금 강도가 낮으면 루틴에 상급 운동이 없다
+00:35 +130: /home/runner/work/fitness-app/fitness-app/app/test/routine_test.dart: 디자인 리뷰 12/20 #4 운동 요일은 한 함수로 찾고, 모르는 값이면 주 3일 요일
+00:36 +131: /home/runner/work/fitness-app/fitness-app/app/test/elbow_pain_test.dart: 어느 부위든 운동을 시작할 때 토스트가 한 번 뜨고 저절로 사라진다
+00:38 +132: /home/runner/work/fitness-app/fitness-app/app/test/elbow_pain_test.dart: 어느 부위든 운동을 시작할 때 토스트가 한 번 뜨고 저절로 사라진다
+00:38 +133: /home/runner/work/fitness-app/fitness-app/app/test/elbow_pain_test.dart: 어느 부위든 운동을 시작할 때 토스트가 한 번 뜨고 저절로 사라진다
+00:39 +134: /home/runner/work/fitness-app/fitness-app/app/test/elbow_pain_test.dart: 어느 부위든 운동을 시작할 때 토스트가 한 번 뜨고 저절로 사라진다
+00:40 +135: /home/runner/work/fitness-app/fitness-app/app/test/log_ai_test.dart: 메모를 적고 한 번 누르면 설명까지 쓴 일지가 되고, 보내거나 카톡용으로 복사할 수 있다
+00:40 +136: /home/runner/work/fitness-app/fitness-app/app/test/log_ai_test.dart: 메모를 적고 한 번 누르면 설명까지 쓴 일지가 되고, 보내거나 카톡용으로 복사할 수 있다
+00:41 +137: /home/runner/work/fitness-app/fitness-app/app/test/log_ai_test.dart: 메모를 적고 한 번 누르면 설명까지 쓴 일지가 되고, 보내거나 카톡용으로 복사할 수 있다
+00:41 +138: /home/runner/work/fitness-app/fitness-app/app/test/log_ai_test.dart: 메모를 적고 한 번 누르면 설명까지 쓴 일지가 되고, 보내거나 카톡용으로 복사할 수 있다
+00:41 +139: /home/runner/work/fitness-app/fitness-app/app/test/log_ai_test.dart: 메모를 적고 한 번 누르면 설명까지 쓴 일지가 되고, 보내거나 카톡용으로 복사할 수 있다
+00:41 +140: /home/runner/work/fitness-app/fitness-app/app/test/log_ai_test.dart: 메모를 적고 한 번 누르면 설명까지 쓴 일지가 되고, 보내거나 카톡용으로 복사할 수 있다
+00:42 +141: /home/runner/work/fitness-app/fitness-app/app/test/log_ai_test.dart: 실패하면 이유를 알리고 적은 것은 그대로, 직접 쓴 설명은 바꾸지 않는다
+00:42 +142: /home/runner/work/fitness-app/fitness-app/app/test/log_ai_test.dart: 실패하면 이유를 알리고 적은 것은 그대로, 직접 쓴 설명은 바꾸지 않는다
+00:43 +143: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1107-1 못 먹는 음식을 고치면 횟수 없이 새로 만들지 묻는다
+00:43 +144: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1107-1 못 먹는 음식을 고치면 횟수 없이 새로 만들지 묻는다
+00:43 +145: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1107-1 못 먹는 음식을 고치면 횟수 없이 새로 만들지 묻는다
+00:43 +146: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1107-1 못 먹는 음식을 고치면 횟수 없이 새로 만들지 묻는다
+00:43 +147: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1107-1 못 먹는 음식을 고치면 횟수 없이 새로 만들지 묻는다
+00:43 +148: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1107-1 못 먹는 음식을 고치면 횟수 없이 새로 만들지 묻는다
+00:44 +149: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1107-1 아무것도 안 고치면 묻지 않는다
+00:44 +150: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1111-1 못 먹는 음식을 고치고 나중에를 누르면 식단 탭 맨 위에 새로 만들기 띠
+00:44 +151: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1111-1 못 먹는 음식을 고치고 나중에를 누르면 식단 탭 맨 위에 새로 만들기 띠
+00:44 +152: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1111-1 못 먹는 음식을 고치고 나중에를 누르면 식단 탭 맨 위에 새로 만들기 띠
+00:44 +153: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1111-1 못 먹는 음식을 고치고 나중에를 누르면 식단 탭 맨 위에 새로 만들기 띠
+00:44 +154: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1111-1 못 먹는 음식을 고치고 나중에를 누르면 식단 탭 맨 위에 새로 만들기 띠
+00:44 +155: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1111-1 못 먹는 음식을 고치고 나중에를 누르면 식단 탭 맨 위에 새로 만들기 띠
+00:44 +156: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1111-1 못 먹는 음식을 고치고 나중에를 누르면 식단 탭 맨 위에 새로 만들기 띠
+00:44 +157: /home/runner/work/fitness-app/fitness-app/app/test/decision_1109_test.dart: 결정 d1111-1 못 먹는 음식을 고치고 나중에를 누르면 식단 탭 맨 위에 새로 만들기 띠
+00:45 +158: /home/runner/work/fitness-app/fitness-app/app/test/pt_booking_test.dart: 화면 회원은 빈 시간을 신청하고, 승인 기다리는 중으로 보인다
+00:45 +159: /home/runner/work/fitness-app/fitness-app/app/test/pt_booking_test.dart: 화면 회원은 빈 시간을 신청하고, 승인 기다리는 중으로 보인다
+00:45 +160: /home/runner/work/fitness-app/fitness-app/app/test/pt_booking_test.dart: 화면 회원은 빈 시간을 신청하고, 승인 기다리는 중으로 보인다
+00:45 +161: /home/runner/work/fitness-app/fitness-app/app/test/pt_booking_test.dart: 화면 회원은 빈 시간을 신청하고, 승인 기다리는 중으로 보인다
+00:45 +162: /home/runner/work/fitness-app/fitness-app/app/test/pt_booking_test.dart: 화면 회원은 빈 시간을 신청하고, 승인 기다리는 중으로 보인다
+
+Warning: A call to tap() with finder "Found 1 widget with text "31일" (ignoring all but first): [
+  Text("31일", inherit: true, color: Color(alpha: 1.0000, red: 0.3569, green: 0.4196, blue: 0.4078, colorSpace: ColorSpace.sRGB), family: Pretendard, size: 12.0, dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(165.8, 466.5)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#b954d relayoutBoundary=up31
+The hit test result at that offset is: HitTestResult(RenderParagraph#f4db4@Offset(7.1, 18.5), RenderFlex#e1c14@Offset(18.2, 18.5), RenderConstrainedBox#f78d4@Offset(18.2, 18.5), RenderPadding#517d3@Offset(35.2, 27.5), RenderPointerListener#dbe09@Offset(35.2, 27.5), RenderSemanticsAnnotations#27950@Offset(35.2, 27.5), RenderMouseRegion#e7a9d@Offset(35.2, 27.5), RenderSemanticsAnnotations#cca59@Offset(35.2, 27.5), _RenderInkFeatures#8a845@Offset(35.2, 27.5), RenderCustomPaint#97376@Offset(35.2, 27.5), RenderPhysicalShape#a408b@Offset(35.2, 27.5), RenderPositionedBox#bc0a6@Offset(35.2, 27.5), RenderSemanticsAnnotations#b397d@Offset(35.2, 37.5), RenderPadding#9a59b@Offset(35.2, 37.5), RenderFlex#b6b60@Offset(149.8, 37.5), _RenderSingleChildViewport#ae16a@Offset(149.8, 37.5), RenderIgnorePointer#1e201@Offset(149.8, 37.5), RenderSemanticsAnnotations#08858@Offset(149.8, 37.5), RenderPointerListener#357bb@Offset(149.8, 37.5), RenderSemanticsGestureHandler#cf43c@Offset(149.8, 37.5), RenderPointerListener#bb5af@Offset(149.8, 37.5), _RenderScrollSemantics#1c278@Offset(149.8, 37.5), RenderClipRect#a0319@Offset(149.8, 37.5), RenderPadding#f3895@Offset(149.8, 37.5), RenderRepaintBoundary#b8f07@Offset(149.8, 37.5), RenderIndexedSemantics#8e6b8@Offset(149.8, 37.5), RenderSliverList@(mainAxis: 394.5, crossAxis: 149.75000762939453), RenderSliverPadding@(mainAxis: 410.5, crossAxis: 165.75000762939453), RenderViewport#e75fb@Offset(165.8, 410.5), RenderIgnorePointer#07f69@Offset(165.8, 410.5), RenderSemanticsAnnotations#7c707@Offset(165.8, 410.5), RenderPointerListener#07a18@Offset(165.8, 410.5), RenderSemanticsGestureHandler#a918d@Offset(165.8, 410.5), RenderPointerListener#a5400@Offset(165.8, 410.5), _RenderScrollSemantics#e367c@Offset(165.8, 410.5), RenderClipRect#36426@Offset(165.8, 410.5), RenderCustomMultiChildLayoutBox#7c16a@Offset(165.8, 466.5), _RenderInkFeatures#955fb@Offset(165.8, 466.5), RenderPhysicalModel#bbdb9@Offset(165.8, 466.5), RenderSemanticsAnnotations#c4beb@Offset(165.8, 466.5), RenderRepaintBoundary#5eeea@Offset(165.8, 466.5), RenderIgnorePointer#72038@Offset(165.8, 466.5), RenderAnimatedOpacity#c48c0@Offset(165.8, 466.5), RenderAnimatedOpacity#165b3@Offset(165.8, 466.5), _RenderColoredBox#877e3@Offset(165.8, 466.5), RenderAnimatedOpacity#73661@Offset(165.8, 466.5), RenderIgnorePointer#8b7fa@Offset(165.8, 466.5), RenderAnimatedOpacity#ada65@Offset(165.8, 466.5), RenderRepaintBoundary#2a05e@Offset(165.8, 466.5), RenderSemanticsAnnotations#0abda@Offset(165.8, 466.5), RenderOffstage#86f0e@Offset(165.8, 466.5), RenderSemanticsAnnotations#8500a@Offset(165.8, 466.5), _RenderTheater#92689@Offset(165.8, 466.5), RenderAbsorbPointer#fa6e0@Offset(165.8, 466.5), RenderPointerListener#a327a@Offset(165.8, 466.5), RenderSemanticsAnnotations#3d02c@Offset(165.8, 466.5), RenderFlex#65502@Offset(165.8, 466.5), RenderClipRRect#d2f0e@Offset(165.8, 466.5), RenderConstrainedBox#3a59f@Offset(165.8, 466.5), RenderPositionedBox#12b8c@Offset(165.8, 466.5), RenderFlex#90434@Offset(165.8, 466.5), RenderPadding#6615e@Offset(165.8, 466.5), _RenderColoredBox#22d18@Offset(165.8, 466.5), RenderPointerListener#97d5f@Offset(165.8, 466.5), RenderSemanticsGestureHandler#ccfe0@Offset(165.8, 466.5), RenderSemanticsAnnotations#84998@Offset(165.8, 466.5), RenderSemanticsAnnotations#b9830@Offset(165.8, 466.5), RenderSemanticsAnnotations#8bb85@Offset(165.8, 466.5), RenderTapRegionSurface#a5108@Offset(165.8, 466.5), RenderSemanticsAnnotations#884a4@Offset(165.8, 466.5), RenderSemanticsAnnotations#da251@Offset(165.8, 466.5), HitTestEntry<HitTestTarget>#96691(_ReusableRenderView#b481e), HitTestEntry<HitTestTarget>#c1ad1(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/fitness-app/fitness-app/app/test/pt_booking_test.dart:98:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:46 +163: /home/runner/work/fitness-app/fitness-app/app/test/pt_booking_test.dart: 화면 선생님은 급한 신청을 맨 위에서 보고 승인한다
+00:47 +164: /home/runner/work/fitness-app/fitness-app/app/test/review_1106_test.dart: #3 쉬는 날이 아니면 오늘 운동 완료가 목표에 있다
+00:47 +165: /home/runner/work/fitness-app/fitness-app/app/test/review_1106_test.dart: #3 쉬는 날이 아니면 오늘 운동 완료가 목표에 있다
+00:47 +166: /home/runner/work/fitness-app/fitness-app/app/test/pt_booking_test.dart: 화면 디자인 리뷰 11/18 #2 안 왔어요를 잘못 눌러도 되돌리기로 횟수가 돌아온다
+00:48 +167: /home/runner/work/fitness-app/fitness-app/app/test/review_1106_test.dart: #6 로그인 화면을 뒤로 나가면 이어 가기가 지워지고, 로그인 쪽으로 가면 남는다
+00:48 +168: /home/runner/work/fitness-app/fitness-app/app/test/review_1106_test.dart: #6 로그인 화면을 뒤로 나가면 이어 가기가 지워지고, 로그인 쪽으로 가면 남는다
+00:48 +169: /home/runner/work/fitness-app/fitness-app/app/test/pt_booking_test.dart: 화면 PT 탭 나누기(A): 선생님 회원 관리에서 수업 일정을 고르고, 재등록 회원 횟수를 늘린다
+00:48 +170: /home/runner/work/fitness-app/fitness-app/app/test/pt_booking_test.dart: 화면 PT 탭 나누기(A): 선생님 회원 관리에서 수업 일정을 고르고, 재등록 회원 횟수를 늘린다
+00:49 +171: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 디자인 리뷰 12/02-2 #1 글씨 2배에서 근육량 칸이 한 줄을 다 쓰고 잘 모르겠음은 아래 줄
+00:51 +172: /home/runner/work/fitness-app/fitness-app/app/test/design_1109_test.dart: #1 글씨 1.0배에서 운동 고르기 제목이 한 줄이고 넘치지 않는다
+00:51 +173: /home/runner/work/fitness-app/fitness-app/app/test/design_1109_test.dart: #1 글씨 1.0배에서 운동 고르기 제목이 한 줄이고 넘치지 않는다
+00:51 +174: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 디자인 리뷰 12/02 글씨 2배에서 '합계'이 한 줄로 보인다
+00:51 +175: /home/runner/work/fitness-app/fitness-app/app/test/design_1109_test.dart: #1 글씨 2.0배에서 운동 고르기 제목이 한 줄이고 넘치지 않는다
+00:52 +176: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: #1 글씨 1.0배에서 세트 추가·삭제 버튼 높이가 같다
+00:52 +177: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: #1 글씨 2.0배에서 세트 추가·삭제 버튼 높이가 같다
+00:52 +178: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 디자인 리뷰 11/30 #1 글씨 2배에서 운동 순서 시트 제목이 한 줄이고 목록 시작선이 제목과 같다
+00:52 +179: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 리뷰 11/11 #6 결과가 없으면 검색·필터를 한 번에 지운다
+00:53 +180: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 리뷰 11/11 #6 결과가 없으면 검색·필터를 한 번에 지운다
+00:53 +181: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 리뷰 11/11 #6 결과가 없으면 검색·필터를 한 번에 지운다
+00:53 +182: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 리뷰 11/11 #6 결과가 없으면 검색·필터를 한 번에 지운다
+00:53 +183: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 리뷰 11/11 #6 결과가 없으면 검색·필터를 한 번에 지운다
+00:53 +184: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 리뷰 11/11 #6 결과가 없으면 검색·필터를 한 번에 지운다
+00:53 +185: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 리뷰 11/11 #6 결과가 없으면 검색·필터를 한 번에 지운다
+00:53 +186: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 디자인 리뷰 11/13 #1 큰 글씨와 키보드에서 칼로리 칸을 비워도 그리기 오류가 없다
+00:53 +187: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 디자인 리뷰 11/13 #3 글씨 1.3배에서 응원 스탬프 버튼 높이가 같다
+00:53 +188: /home/runner/work/fitness-app/fitness-app/app/test/design_1110_test.dart: 디자인 리뷰 11/13 #3 글씨 2.0배에서 응원 스탬프 버튼 높이가 같다
+00:54 +189: /home/runner/work/fitness-app/fitness-app/app/test/trainer_login_test.dart: 선생님으로 표시한 계정은 로그인하면 선생님 홈
+00:55 +190: /home/runner/work/fitness-app/fitness-app/app/test/trainer_login_test.dart: 선생님으로 표시한 계정은 로그인하면 선생님 홈
+00:55 +191: /home/runner/work/fitness-app/fitness-app/app/test/trainer_login_test.dart: 다른 계정은 회원 홈. 본인이 고칠 수 있는 칸에 선생님이라 적어도 회원
+00:55 +192: /home/runner/work/fitness-app/fitness-app/app/test/trainer_login_test.dart: 전에 전환으로 선생님 화면을 보던 폰: 회원 계정이면 회원으로, 로그인이 없으면 둘러보기로
+00:56 +193: /home/runner/work/fitness-app/fitness-app/app/test/trainer_login_test.dart: 로그인해 둔 회원 계정이 선생님으로 바뀌면 화면도 바뀌고, PT 회원은 그대로
+00:56 +194: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: #1 글씨 1.3배에서 달력이 넘치지 않는다
+00:57 +195: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: #1 글씨 1.3배에서 달력이 넘치지 않는다
+00:57 +196: /home/runner/work/fitness-app/fitness-app/app/test/trainer_login_test.dart: 선생님 계정은 내 정보에서 회원 화면으로 바꿔 보고 돌아온다 (글씨 2.0배)
+00:57 +197: /home/runner/work/fitness-app/fitness-app/app/test/trainer_login_test.dart: 선생님 계정은 내 정보에서 회원 화면으로 바꿔 보고 돌아온다 (글씨 2.0배)
+00:58 +198: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: #2 글씨 1.3배에서 운동 탭·일지 상세가 넘치지 않고 이름이 쪼개지지 않는다
+00:58 +199: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: #2 글씨 1.3배에서 운동 탭·일지 상세가 넘치지 않고 이름이 쪼개지지 않는다
+00:58 +200: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: #2 글씨 2.0배에서 운동 탭·일지 상세가 넘치지 않고 이름이 쪼개지지 않는다
+00:58 +201: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1103-font 버튼 글자도 Pretendard를 쓴다
+00:59 +202: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1103-font 화면 위 제목도 Pretendard를 쓴다
+00:59 +203: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1103-font 화면 위 제목도 Pretendard를 쓴다
+00:59 +204: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1103-font 화면 위 제목도 Pretendard를 쓴다
+00:59 +205: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1103-font 화면 위 제목도 Pretendard를 쓴다
+00:59 +206: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1103-font 화면 위 제목도 Pretendard를 쓴다
+00:59 +207: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1103-font 화면 위 제목도 Pretendard를 쓴다
+00:59 +208: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1103-font 화면 위 제목도 Pretendard를 쓴다
+00:59 +209: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1103-font 화면 위 제목도 Pretendard를 쓴다
+00:59 +210: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1103-font 화면 위 제목도 Pretendard를 쓴다
+00:59 +211: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 d1030-1 선생님 홈에는 회원 목록이 나오고 개인 목표는 없다
+00:59 +212: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1104-favorite 찜한 운동은 앱을 다시 켜도 남고 모아 볼 수 있다
+00:59 +213: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1105-steps 처음에는 단계 표시, dd1105-edit 고치면 저장 후 돌아가고 저장 안 하면 되돌린다
+01:00 +214: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1105-steps 처음에는 단계 표시, dd1105-edit 고치면 저장 후 돌아가고 저장 안 하면 되돌린다
+01:00 +215: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1105-steps 처음에는 단계 표시, dd1105-edit 고치면 저장 후 돌아가고 저장 안 하면 되돌린다
+01:00 +216: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1105-steps 처음에는 단계 표시, dd1105-edit 고치면 저장 후 돌아가고 저장 안 하면 되돌린다
+01:00 +217: /home/runner/work/fitness-app/fitness-app/app/test/design_1106_test.dart: 결정 dd1105-steps 처음에는 단계 표시, dd1105-edit 고치면 저장 후 돌아가고 저장 안 하면 되돌린다
+01:01 +218: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +219: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +220: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +221: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +222: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +223: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +224: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +225: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +226: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +227: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +228: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +229: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +230: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:01 +231: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:02 +232: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 답변을 받으면 이번 달 횟수가 1회 늘고, 실패하면 늘지 않는다
+01:02 +233: /home/runner/work/fitness-app/fitness-app/app/test/decision_1122_test.dart: 결정 d1203-1 트레이너 기능이 꺼져 있어도 일반 회원 내 정보에 PT 코드 입력이 있다
+01:03 +234: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #2 사진을 다시 눌러도 빠지지 않고, 사진 빼기로만 뺀다
+
+Warning: A call to tap() with finder "Found 1 widget with text "사진이 선택됐어요 · 눌러서 바꾸기": [
+  Text("사⁠진⁠이 선⁠택⁠됐⁠어⁠요 · 눌⁠러⁠서 바⁠꾸⁠기", inherit: true, color: Color(alpha: 1.0000, red: 0.0392, green: 0.4784, blue: 0.4275, colorSpace: ColorSpace.sRGB), family: Pretendard, size: 13.0, textAlign: center, semanticsLabel: "사진이 선택됐어요 · 눌러서 바꾸기", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery, _ScrollableScope]),
+]" derived an Offset (Offset(200.0, 514.4)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#1cc31 relayoutBoundary=up10
+The hit test result at that offset is: HitTestResult(RenderPointerListener#09171@Offset(184.0, 238.0), RenderSemanticsAnnotations#e1bf0@Offset(184.0, 238.0), RenderMouseRegion#f1b3b@Offset(184.0, 238.0), RenderSemanticsAnnotations#bdf62@Offset(184.0, 238.0), _RenderInkFeatures#f95c8@Offset(184.0, 238.0), RenderCustomPaint#fcef4@Offset(184.0, 238.0), RenderClipPath#db01d@Offset(184.0, 238.0), RenderStack#b0016@Offset(184.0, 238.0), RenderMergeSemantics#6bd63@Offset(184.0, 238.0), RenderPadding#463a8@Offset(184.0, 238.0), RenderRepaintBoundary#c6cb1@Offset(184.0, 238.0), RenderIndexedSemantics#1f3a4@Offset(184.0, 238.0), RenderSliverList@(mainAxis: 379.0, crossAxis: 184.0), RenderSliverPadding@(mainAxis: 395.0, crossAxis: 200.0), RenderViewport#31f25@Offset(200.0, 395.0), RenderIgnorePointer#753af@Offset(200.0, 395.0), RenderSemanticsAnnotations#87410@Offset(200.0, 395.0), RenderPointerListener#45e58@Offset(200.0, 395.0), RenderSemanticsGestureHandler#72e5c@Offset(200.0, 395.0), RenderPointerListener#d7ad6@Offset(200.0, 395.0), _RenderScrollSemantics#a0183@Offset(200.0, 395.0), RenderClipRect#cc39f@Offset(200.0, 395.0), RenderCustomMultiChildLayoutBox#aa7f3@Offset(200.0, 451.0), _RenderInkFeatures#4b74f@Offset(200.0, 451.0), RenderPhysicalModel#70d6b@Offset(200.0, 451.0), RenderFractionallySizedOverflowBox#126a7@Offset(200.0, 451.0), _RenderInkFeatures#05d6f@Offset(200.0, 451.0), RenderCustomPaint#76427@Offset(200.0, 451.0), RenderPhysicalShape#ac141@Offset(200.0, 451.0), RenderConstrainedBox#ec80a@Offset(200.0, 451.0), RenderPositionedBox#9185b@Offset(200.0, 451.0), _RenderBottomSheetLayoutWithSizeListener#46d8b@Offset(200.0, 514.4), RenderClipRect#36c7b@Offset(200.0, 514.4), RenderSemanticsAnnotations#084d0@Offset(200.0, 514.4), RenderPadding#81b54@Offset(200.0, 514.4), RenderPadding#bdfdb@Offset(200.0, 514.4), RenderSemanticsAnnotations#1b51e@Offset(200.0, 514.4), RenderRepaintBoundary#5b2eb@Offset(200.0, 514.4), RenderIgnorePointer#82b98@Offset(200.0, 514.4), RenderRepaintBoundary#1e2ff@Offset(200.0, 514.4), RenderSemanticsAnnotations#2170e@Offset(200.0, 514.4), RenderOffstage#09194@Offset(200.0, 514.4), RenderSemanticsAnnotations#f5611@Offset(200.0, 514.4), _RenderTheater#e5688@Offset(200.0, 514.4), RenderAbsorbPointer#f9286@Offset(200.0, 514.4), RenderPointerListener#747f1@Offset(200.0, 514.4), RenderSemanticsAnnotations#f5e71@Offset(200.0, 514.4), RenderFlex#9a713@Offset(200.0, 514.4), RenderClipRRect#7ed6a@Offset(200.0, 514.4), RenderConstrainedBox#6743e@Offset(200.0, 514.4), RenderPositionedBox#73757@Offset(200.0, 514.4), RenderFlex#17281@Offset(200.0, 514.4), RenderPadding#a1503@Offset(200.0, 514.4), _RenderColoredBox#df2c2@Offset(200.0, 514.4), RenderPointerListener#609e3@Offset(200.0, 514.4), RenderSemanticsGestureHandler#67e72@Offset(200.0, 514.4), RenderSemanticsAnnotations#51753@Offset(200.0, 514.4), RenderSemanticsAnnotations#619f5@Offset(200.0, 514.4), RenderSemanticsAnnotations#f51f6@Offset(200.0, 514.4), RenderTapRegionSurface#abedf@Offset(200.0, 514.4), RenderSemanticsAnnotations#89689@Offset(200.0, 514.4), RenderSemanticsAnnotations#9f811@Offset(200.0, 514.4), HitTestEntry<HitTestTarget>#38a7d(_ReusableRenderView#9c7ae), HitTestEntry<HitTestTarget>#e44ee(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.tap (file:///home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart:36:18)
+<asynchronous suspension>
+#4      main.<anonymous closure> (file:///home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart:62:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#7      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+01:03 +235: /home/runner/work/fitness-app/fitness-app/app/test/decision_1122_test.dart: 화면 d1122-2 회원이 시간 바꾸기를 누르면 옮길 시간을 고르는 안내가 나온다
+01:03 +236: /home/runner/work/fitness-app/fitness-app/app/test/decision_1122_test.dart: 화면 d1122-2 회원이 시간 바꾸기를 누르면 옮길 시간을 고르는 안내가 나온다
+01:03 +237: /home/runner/work/fitness-app/fitness-app/app/test/decision_1122_test.dart: 화면 d1122-2 회원이 시간 바꾸기를 누르면 옮길 시간을 고르는 안내가 나온다
+01:03 +238: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #4 고른 끼니로 저장된다
+01:03 +239: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #4 고른 끼니로 저장된다
+01:04 +240: /home/runner/work/fitness-app/fitness-app/app/test/decision_1122_test.dart: 화면 디자인 리뷰 11/23 #2 360px·2.0배에서 예약 카드 버튼이 넘치지 않는다
+01:04 +241: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #5 지난 식단은 기다림·실패 없이 받은 답변을 바로 보여 준다
+01:04 +242: /home/runner/work/fitness-app/fitness-app/app/test/decision_1122_test.dart: 화면 디자인 리뷰 11/23 #1 빠른 이유를 고른 뒤 직접 써도 칸이 그대로다
+01:04 +243: /home/runner/work/fitness-app/fitness-app/app/test/decision_1122_test.dart: 화면 디자인 리뷰 11/23 #1 빠른 이유를 고른 뒤 직접 써도 칸이 그대로다
+01:04 +244: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #7 합계는 목표와 함께, 올린 식단이 없으면 안내
+01:05 +245: /home/runner/work/fitness-app/fitness-app/app/test/decision_1122_test.dart: 화면 디자인 리뷰 11/24 #1 홈의 취소 카드를 누르면 바로 보강 시간 고르기가 열린다
+01:05 +246: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: #1 다 썼으면 올리기 전에 알린다
+01:05 +247: /home/runner/work/fitness-app/fitness-app/app/test/decision_1122_test.dart: 화면 디자인 리뷰 11/27 #1 보강 수업까지 취소되면 수업 예약 화면에도 취소 상자가 하나만
+01:05 +248: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: 결정 d1201-1 다 썼으면 막지 않고 AI 답변 없이 기록만 남긴다
+01:05 +249: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: 결정 d1101-2 사진이나 글 하나만 있어도 올리고, 글만이면 사진 안내
+01:05 +250: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: 결정 d1101-3 먹었어요를 누르면 홈 작은 목표에도 반영된다
+01:06 +251: /home/runner/work/fitness-app/fitness-app/app/test/meal_test.dart: 결정 d1101-3 먹었어요를 누르면 홈 작은 목표에도 반영된다
+01:06 +252: /home/runner/work/fitness-app/fitness-app/app/test/design_1228_test.dart: #3 운동을 시작했다 바로 나오면 '이어서 하기'
+01:06 +253: /home/runner/work/fitness-app/fitness-app/app/test/design_1228_test.dart: #3 운동을 시작했다 바로 나오면 '이어서 하기'
+01:08 +254: /home/runner/work/fitness-app/fitness-app/app/test/feedback_row_test.dart: 의견 남기기는 도움·약관에 있고 맨 위 줄은 없다 (guest, 글씨 1.0배)
+01:08 +255: /home/runner/work/fitness-app/fitness-app/app/test/feedback_row_test.dart: 의견 남기기는 도움·약관에 있고 맨 위 줄은 없다 (guest, 글씨 1.0배)
+01:08 +256: /home/runner/work/fitness-app/fitness-app/app/test/feedback_row_test.dart: 의견 남기기는 도움·약관에 있고 맨 위 줄은 없다 (guest, 글씨 1.0배)
+01:09 +257: /home/runner/work/fitness-app/fitness-app/app/test/design_1228_test.dart: #7 못 읽는 사진도 높이가 220이고, 사진과 아래 글 어디를 눌러도 된다
+01:09 +258: /home/runner/work/fitness-app/fitness-app/app/test/feedback_row_test.dart: 의견 남기기는 도움·약관에 있고 맨 위 줄은 없다 (guest, 글씨 2.0배)
+01:09 +259: /home/runner/work/fitness-app/fitness-app/app/test/feedback_row_test.dart: 의견 남기기는 도움·약관에 있고 맨 위 줄은 없다 (user, 글씨 1.0배)
+01:09 +260: /home/runner/work/fitness-app/fitness-app/app/test/feedback_row_test.dart: 의견 남기기는 도움·약관에 있고 맨 위 줄은 없다 (user, 글씨 2.0배)
+01:10 +261: /home/runner/work/fitness-app/fitness-app/app/test/feedback_row_test.dart: 의견 남기기는 도움·약관에 있고 맨 위 줄은 없다 (trainer, 글씨 1.0배)
+01:10 +262: /home/runner/work/fitness-app/fitness-app/app/test/review_1227_test.dart: #1 다시 계산하다 틀린 값으로 뒤로 가면 들어오기 전 값으로 돌아간다
+01:10 +263: /home/runner/work/fitness-app/fitness-app/app/test/review_1227_test.dart: #1 다시 계산하다 틀린 값으로 뒤로 가면 들어오기 전 값으로 돌아간다
+01:11 +264: /home/runner/work/fitness-app/fitness-app/app/test/decision_1203_ptcode_test.dart: 시작 화면에서 누르고 로그인하면 PT 코드 화면으로 이어지고, 뒤로 가면 홈이다
+01:12 +265: /home/runner/work/fitness-app/fitness-app/app/test/decision_1203_ptcode_test.dart: 시작 화면에서 누르고 로그인하면 PT 코드 화면으로 이어지고, 뒤로 가면 홈이다
+01:12 +266: /home/runner/work/fitness-app/fitness-app/app/test/decision_1203_ptcode_test.dart: 시작 화면에서 누르고 로그인하면 PT 코드 화면으로 이어지고, 뒤로 가면 홈이다
+01:12 +267: /home/runner/work/fitness-app/fitness-app/app/test/decision_1203_ptcode_test.dart: 시작 화면에서 누르고 로그인하면 PT 코드 화면으로 이어지고, 뒤로 가면 홈이다
+01:13 +268: /home/runner/work/fitness-app/fitness-app/app/test/review_1227_test.dart: #2 쉬기 모드는 7일이 지나면 꺼지고 홈에서 알린다
+01:13 +269: /home/runner/work/fitness-app/fitness-app/app/test/decision_1203_ptcode_test.dart: 로그인 화면에서 뒤로 나가면 이어 가지 않는다
+01:13 +270: /home/runner/work/fitness-app/fitness-app/app/test/decision_1203_ptcode_test.dart: 로그인 화면에서 뒤로 나가면 이어 가지 않는다
+01:13 +271: /home/runner/work/fitness-app/fitness-app/app/test/review_1227_test.dart: #3 몸무게만 조금 고치면 새로 만들지 묻지 않고, 많이 바뀌거나 다른 것도 바뀌면 묻는다
+01:14 +272: /home/runner/work/fitness-app/fitness-app/app/test/review_1227_test.dart: #3 몸무게만 조금 고치면 새로 만들지 묻지 않고, 많이 바뀌거나 다른 것도 바뀌면 묻는다
+01:14 +273: /home/runner/work/fitness-app/fitness-app/app/test/decision_1205_firstweek_test.dart: 토요일에 처음 시작하면 오늘 운동을 시작할 수 있고, 다음 주는 월·수·금
+01:15 +274: /home/runner/work/fitness-app/fitness-app/app/test/decision_1205_firstweek_test.dart: 토요일에 처음 시작하면 오늘 운동을 시작할 수 있고, 다음 주는 월·수·금
+01:15 +275: /home/runner/work/fitness-app/fitness-app/app/test/decision_1205_firstweek_test.dart: 일요일에 시작하면 다음 날 월요일과 다른 운동이다
+01:15 +276: /home/runner/work/fitness-app/fitness-app/app/test/decision_1205_firstweek_test.dart: 시작한 날은 앱을 다시 켜도 남는다
+01:15 +277: /home/runner/work/fitness-app/fitness-app/app/test/design_1111_test.dart: #4 긴 알림 띠는 더 오래 보이고 8초를 넘지 않는다
+01:16 +278: /home/runner/work/fitness-app/fitness-app/app/test/review_1203_test.dart: #1 user 내 정보에 문의하기·약관·처리방침·앱 버전이 있다
+01:17 +279: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: #1 연결을 끊은 뒤 로그아웃하면 다음 사람에게 앞사람 일지가 보이지 않는다
+01:17 +280: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: #1 연결을 끊은 뒤 로그아웃하면 다음 사람에게 앞사람 일지가 보이지 않는다
+01:18 +281: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: #1 연결을 끊은 뒤 로그아웃하면 다음 사람에게 앞사람 일지가 보이지 않는다
+01:18 +282: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: #1 연결을 끊은 뒤 로그아웃하면 다음 사람에게 앞사람 일지가 보이지 않는다
+01:18 +283: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: #1 연결을 끊은 뒤 로그아웃하면 다음 사람에게 앞사람 일지가 보이지 않는다
+01:18 +284: /home/runner/work/fitness-app/fitness-app/app/test/review_1203_test.dart: #2 둘러보기에는 동의한 내용이 없다
+01:18 +285: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: #2 일부만 끝내면 운동 탭에 한 운동만 체크로 보인다
+01:18 +286: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: #2 일부만 끝내면 운동 탭에 한 운동만 체크로 보인다
+01:18 +287: /home/runner/work/fitness-app/fitness-app/app/test/review_1203_test.dart: #3 계정 삭제 창에 애플과 함께 지워지는 것을 적는다
+01:18 +288: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: #3 로그아웃하면 앞사람 기록이 남지 않고, 로그인 방법 안내만 남는다
+01:19 +289: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: #6 선생님 홈에서 고른 회원이 미션 칸에 미리 골라지고, 회원이 없으면 안내만
+01:19 +290: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: 리뷰 11/11 #5 계정 삭제는 무엇이 지워지는지 확인한 뒤 로그아웃한다
+01:19 +291: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: 리뷰 11/11 #5 계정 삭제는 무엇이 지워지는지 확인한 뒤 로그아웃한다
+01:19 +292: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: 리뷰 11/11 #5 계정 삭제는 무엇이 지워지는지 확인한 뒤 로그아웃한다
+01:19 +293: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: 리뷰 11/11 #5 계정 삭제는 무엇이 지워지는지 확인한 뒤 로그아웃한다
+01:19 +294: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: 리뷰 11/11 #5 계정 삭제는 무엇이 지워지는지 확인한 뒤 로그아웃한다
+01:19 +295: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: 리뷰 11/11 #5 계정 삭제는 무엇이 지워지는지 확인한 뒤 로그아웃한다
+01:19 +296: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: 리뷰 11/11 #5 계정 삭제는 무엇이 지워지는지 확인한 뒤 로그아웃한다
+01:19 +297: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: 리뷰 11/11 #5 계정 삭제는 무엇이 지워지는지 확인한 뒤 로그아웃한다
+01:19 +298: /home/runner/work/fitness-app/fitness-app/app/test/review_1107_test.dart: 리뷰 11/11 #5 계정 삭제는 무엇이 지워지는지 확인한 뒤 로그아웃한다
+01:20 +299: /home/runner/work/fitness-app/fitness-app/app/test/pt_class_test.dart: 화면 일지가 없는 회원도 짜고, 고치고, 복사한다. 보내기는 없다
+01:20 +300: /home/runner/work/fitness-app/fitness-app/app/test/pt_class_test.dart: 화면 일지가 없는 회원도 짜고, 고치고, 복사한다. 보내기는 없다
+01:21 +301: /home/runner/work/fitness-app/fitness-app/app/test/interaction_1229_test.dart: 운동 중에 옆으로 밀거나 막대를 누르면 종목이 바뀐다
+01:22 +302: /home/runner/work/fitness-app/fitness-app/app/test/interaction_1229_test.dart: 운동 중에 옆으로 밀거나 막대를 누르면 종목이 바뀐다
+01:22 +303: /home/runner/work/fitness-app/fitness-app/app/test/interaction_1229_test.dart: 운동 중에 옆으로 밀거나 막대를 누르면 종목이 바뀐다
+01:23 +304: /home/runner/work/fitness-app/fitness-app/app/test/interaction_1229_test.dart: 운동 중에 옆으로 밀거나 막대를 누르면 종목이 바뀐다
+01:23 +305: /home/runner/work/fitness-app/fitness-app/app/test/interaction_1229_test.dart: 몸무게는 키보드 없이 버튼으로 맞춘다
+01:23 +306: /home/runner/work/fitness-app/fitness-app/app/test/interaction_1229_test.dart: 화면 아래 그래프는 한 번에 내려도 보일 때 다 차오른다
+01:24 +307: /home/runner/work/fitness-app/fitness-app/app/test/decision_1215_restday_test.dart: 운동한 날·쉬는 날 계산은 달력과 같다
+01:24 +308: /home/runner/work/fitness-app/fitness-app/app/test/decision_1215_restday_test.dart: 홈 최근 7일에 쉬는 날은 '쉼'으로 나오고, 읽어 주는 문구가 운동과 쉼을 나눈다
+01:25 +309: /home/runner/work/fitness-app/fitness-app/app/test/log_memo_screen_test.dart: 메모를 정리해 보내면 세트마다 다른 기록이 그대로 회원에게 간다
+01:25 +310: /home/runner/work/fitness-app/fitness-app/app/test/log_memo_screen_test.dart: 메모를 정리해 보내면 세트마다 다른 기록이 그대로 회원에게 간다
+01:25 +311: /home/runner/work/fitness-app/fitness-app/app/test/log_memo_screen_test.dart: 메모를 정리해 보내면 세트마다 다른 기록이 그대로 회원에게 간다
+01:27 +312: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: #2 횟수가 비어 있으면 저장하지 않고 알린다, 적으면 저장된다
+01:28 +313: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: #2 횟수가 비어 있으면 저장하지 않고 알린다, 적으면 저장된다
+01:29 +314: /home/runner/work/fitness-app/fitness-app/app/test/log_memo_screen_test.dart: 손으로도 세트 줄을 늘리고 표시를 달 수 있고, 임시 저장과 고치기에 그대로 남는다
+01:29 +315: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/04 #1 저장한 일지가 마지막 일지 날짜와 회원의 일지 목록에 바로 보인다
+01:30 +316: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/04 #1 저장한 일지가 마지막 일지 날짜와 회원의 일지 목록에 바로 보인다
+01:30 +317: /home/runner/work/fitness-app/fitness-app/app/test/log_memo_screen_test.dart: 글씨를 두 배로 키워도 넘치지 않는다
+01:30 +318: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/04 #4 수업 날짜를 고르면 그 날짜로 저장되고, 옛날 날짜여도 마지막 일지는 최신을 유지
+01:32 +319: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/04 #6 틀린 코드는 이유를 알려 주고 코드를 지우지 않으며 연결하지 않는다
+01:32 +320: /home/runner/work/fitness-app/fitness-app/app/test/meal_photo_test.dart: 사진첩을 고르지 않고 닫으면 선택되지 않는다
+01:32 +321: /home/runner/work/fitness-app/fitness-app/app/test/meal_photo_test.dart: 사진첩을 고르지 않고 닫으면 선택되지 않는다
+01:33 +322: /home/runner/work/fitness-app/fitness-app/app/test/meal_photo_test.dart: 사진첩을 고르지 않고 닫으면 선택되지 않는다
+01:33 +323: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 결정 dd1101-logwrite 종목 줄을 늘려 저장하고, 빈 줄은 몇 번째인지 알린다
+01:34 +324: /home/runner/work/fitness-app/fitness-app/app/test/meal_photo_test.dart: 고른 사진이 보이고, 바꾸다 닫으면 전 사진이 남는다
+
+Warning: A call to tap() with finder "Found 1 widget with text "사진이 선택됐어요 · 눌러서 바꾸기": [
+  Text("사⁠진⁠이 선⁠택⁠됐⁠어⁠요 · 눌⁠러⁠서 바⁠꾸⁠기", inherit: true, color: Color(alpha: 1.0000, red: 0.0392, green: 0.4784, blue: 0.4275, colorSpace: ColorSpace.sRGB), family: Pretendard, size: 13.0, textAlign: center, semanticsLabel: "사진이 선택됐어요 · 눌러서 바꾸기", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(200.0, 1085.8)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#0ad15 relayoutBoundary=up10
+The hit test result at that offset is: HitTestResult(RenderPointerListener#ea097@Offset(184.0, 238.0), RenderSemanticsAnnotations#0cb6d@Offset(184.0, 238.0), RenderMouseRegion#3281e@Offset(184.0, 238.0), RenderSemanticsAnnotations#7c9dc@Offset(184.0, 238.0), _RenderInkFeatures#7c365@Offset(184.0, 238.0), RenderCustomPaint#12988@Offset(184.0, 238.0), RenderClipPath#99a69@Offset(184.0, 238.0), RenderStack#d40fd@Offset(184.0, 238.0), RenderMergeSemantics#8e083@Offset(184.0, 238.0), RenderPadding#32163@Offset(184.0, 238.0), RenderRepaintBoundary#429e8@Offset(184.0, 238.0), RenderIndexedSemantics#f53b4@Offset(184.0, 238.0), RenderSliverList@(mainAxis: 379.0, crossAxis: 184.0), RenderSliverPadding@(mainAxis: 395.0, crossAxis: 200.0), RenderViewport#0be99@Offset(200.0, 395.0), RenderIgnorePointer#625b7@Offset(200.0, 395.0), RenderSemanticsAnnotations#5b1ab@Offset(200.0, 395.0), RenderPointerListener#fd0f6@Offset(200.0, 395.0), RenderSemanticsGestureHandler#3b77c@Offset(200.0, 395.0), RenderPointerListener#3cf1f@Offset(200.0, 395.0), _RenderScrollSemantics#04875@Offset(200.0, 395.0), RenderClipRect#9ad93@Offset(200.0, 395.0), RenderCustomMultiChildLayoutBox#47c03@Offset(200.0, 451.0), _RenderInkFeatures#893cd@Offset(200.0, 451.0), RenderPhysicalModel#89e1b@Offset(200.0, 451.0), RenderFractionallySizedOverflowBox#51068@Offset(200.0, 451.0), _RenderInkFeatures#ef01d@Offset(200.0, 451.0), RenderCustomPaint#979d8@Offset(200.0, 451.0), RenderPhysicalShape#cc995@Offset(200.0, 451.0), RenderConstrainedBox#12af5@Offset(200.0, 451.0), RenderPositionedBox#785db@Offset(200.0, 451.0), _RenderBottomSheetLayoutWithSizeListener#1d1fa@Offset(200.0, 519.8), RenderClipRect#e024a@Offset(200.0, 519.8), RenderSemanticsAnnotations#24337@Offset(200.0, 519.8), RenderPadding#cd341@Offset(200.0, 519.8), RenderPadding#86766@Offset(200.0, 519.8), RenderSemanticsAnnotations#59c81@Offset(200.0, 519.8), RenderRepaintBoundary#69634@Offset(200.0, 519.8), RenderIgnorePointer#3098c@Offset(200.0, 519.8), RenderRepaintBoundary#22924@Offset(200.0, 519.8), RenderSemanticsAnnotations#df8e2@Offset(200.0, 519.8), RenderOffstage#de8ce@Offset(200.0, 519.8), RenderSemanticsAnnotations#af21e@Offset(200.0, 519.8), _RenderTheater#367d9@Offset(200.0, 519.8), RenderAbsorbPointer#e9bd8@Offset(200.0, 519.8), RenderPointerListener#a940f@Offset(200.0, 519.8), RenderSemanticsAnnotations#e5a6d@Offset(200.0, 519.8), RenderFlex#aa535@Offset(200.0, 519.8), RenderClipRRect#384a2@Offset(200.0, 519.8), RenderConstrainedBox#570f2@Offset(200.0, 519.8), RenderPositionedBox#7c096@Offset(200.0, 1085.8), RenderFlex#bd417@Offset(200.0, 1085.8), RenderPadding#7dd74@Offset(200.0, 1085.8), _RenderColoredBox#03ace@Offset(200.0, 1085.8), RenderPointerListener#38550@Offset(200.0, 1085.8), RenderSemanticsGestureHandler#3e539@Offset(200.0, 1085.8), RenderSemanticsAnnotations#03589@Offset(200.0, 1085.8), RenderSemanticsAnnotations#258a5@Offset(200.0, 1085.8), RenderSemanticsAnnotations#88597@Offset(200.0, 1085.8), RenderTapRegionSurface#28b23@Offset(200.0, 1085.8), RenderSemanticsAnnotations#2b980@Offset(200.0, 1085.8), RenderSemanticsAnnotations#d5c83@Offset(200.0, 1085.8), HitTestEntry<HitTestTarget>#2a587(_ReusableRenderView#bdbe4), HitTestEntry<HitTestTarget>#d68d3(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.tapText (file:///home/runner/work/fitness-app/fitness-app/app/test/meal_photo_test.dart:37:18)
+#4      main.<anonymous closure> (file:///home/runner/work/fitness-app/fitness-app/app/test/meal_photo_test.dart:60:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#7      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+01:34 +325: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/06 #2 세트가 비었거나 0이면 저장하지 않고, 횟수·세트에는 정수만 들어간다
+01:34 +326: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/06 #2 세트가 비었거나 0이면 저장하지 않고, 횟수·세트에는 정수만 들어간다
+01:34 +327: /home/runner/work/fitness-app/fitness-app/app/test/meal_photo_test.dart: 올린 사진이 답변 화면에도 보이고, 폰 저장값에는 들어가지 않는다
+01:34 +328: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 결정 d1102-2 임시 저장은 회원에게 가지 않고, 다시 열면 이어서 쓴다
+01:35 +329: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 결정 d1104-2 선생님이 회원과 연결을 끊으면 목록에서 빠진다
+01:35 +330: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 결정 d1104-1 회원이 연결을 끊어도 받은 일지를 계속 본다
+01:36 +331: /home/runner/work/fitness-app/fitness-app/app/test/layout_test.dart: 내 기록 배지가 넘치지 않는다
+01:36 +332: /home/runner/work/fitness-app/fitness-app/app/test/layout_test.dart: 내 기록 배지가 넘치지 않는다
+01:37 +333: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 결정 d1106-2 시간 운동을 고르면 칸 이름이 시간(초)로 바뀐다
+01:37 +334: /home/runner/work/fitness-app/fitness-app/app/test/layout_test.dart: 운동 진행 세트 줄이 10세트여도 넘치지 않는다
+01:37 +335: /home/runner/work/fitness-app/fitness-app/app/test/layout_test.dart: 운동 진행 세트 줄이 10세트여도 넘치지 않는다
+01:38 +336: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 결정 d1104-3 보낸 일지를 고치면 수정됨이 붙고, 지울 수 있다
+01:38 +337: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/07 #4 임시 저장을 그냥 나가면 묻지 않고, 고쳤다 버리면 초안은 그대로, 지울 수 있다
+01:39 +338: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/07 #4 임시 저장을 그냥 나가면 묻지 않고, 고쳤다 버리면 초안은 그대로, 지울 수 있다
+01:39 +339: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/07 #4 임시 저장을 그냥 나가면 묻지 않고, 고쳤다 버리면 초안은 그대로, 지울 수 있다
+01:39 +340: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/07 #4 임시 저장을 그냥 나가면 묻지 않고, 고쳤다 버리면 초안은 그대로, 지울 수 있다
+01:39 +341: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/07 #4 임시 저장을 그냥 나가면 묻지 않고, 고쳤다 버리면 초안은 그대로, 지울 수 있다
+01:39 +342: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 11/07 #4 임시 저장을 그냥 나가면 묻지 않고, 고쳤다 버리면 초안은 그대로, 지울 수 있다
+01:39 +343: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: #2·#7 직접 입력 종목은 이름이 있어야 하고, 칩을 껐다 켜도 이름이 남는다
+01:39 +344: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: #3 적은 게 있으면 뒤로 갈 때 버릴지 묻는다
+01:40 +345: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: #4 빈 미션은 보내지 않고, 고른 회원의 지금 미션을 보여 준다
+01:40 +346: /home/runner/work/fitness-app/fitness-app/app/test/set_cell_test.dart: kg·회 칸: 누르면 비고, 그냥 나가면 원래 값, 적으면 적은 값
+01:40 +347: /home/runner/work/fitness-app/fitness-app/app/test/set_cell_test.dart: kg·회 칸: 누르면 비고, 그냥 나가면 원래 값, 적으면 적은 값
+01:40 +348: /home/runner/work/fitness-app/fitness-app/app/test/set_cell_test.dart: kg·회 칸: 누르면 비고, 그냥 나가면 원래 값, 적으면 적은 값
+01:41 +349: /home/runner/work/fitness-app/fitness-app/app/test/set_cell_test.dart: kg·회 칸: 누르면 비고, 그냥 나가면 원래 값, 적으면 적은 값
+01:41 +350: /home/runner/work/fitness-app/fitness-app/app/test/set_cell_test.dart: kg·회 칸: 누르면 비고, 그냥 나가면 원래 값, 적으면 적은 값
+01:41 +351: /home/runner/work/fitness-app/fitness-app/app/test/set_cell_test.dart: kg·회 칸: 누르면 비고, 그냥 나가면 원래 값, 적으면 적은 값
+01:42 +352: /home/runner/work/fitness-app/fitness-app/app/test/set_cell_test.dart: kg·회 칸: 누르면 비고, 그냥 나가면 원래 값, 적으면 적은 값
+01:42 +353: /home/runner/work/fitness-app/fitness-app/app/test/set_cell_test.dart: kg·회 칸: 누르면 비고, 그냥 나가면 원래 값, 적으면 적은 값
+01:42 +354: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 긴 코멘트도 줄바꿈까지 그대로 회원에게 가고, 목록에는 두 줄만 보인다
+01:43 +355: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 리뷰 11/08 #3 초대 코드를 만들면 알리고, 지울 수 있다
+01:43 +356: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 리뷰 11/08 #4 연결을 끊으면 그 회원의 임시 저장도 지운다
+01:44 +357: /home/runner/work/fitness-app/fitness-app/app/test/design_1104_test.dart: #1 빈 곳을 누르면 키보드(입력 칸 포커스)가 닫힌다
+01:44 +358: /home/runner/work/fitness-app/fitness-app/app/test/design_1104_test.dart: #1 빈 곳을 누르면 키보드(입력 칸 포커스)가 닫힌다
+01:44 +359: /home/runner/work/fitness-app/fitness-app/app/test/design_1104_test.dart: #1 빈 곳을 누르면 키보드(입력 칸 포커스)가 닫힌다
+01:44 +360: /home/runner/work/fitness-app/fitness-app/app/test/design_1104_test.dart: #1 빈 곳을 누르면 키보드(입력 칸 포커스)가 닫힌다
+01:44 +361: /home/runner/work/fitness-app/fitness-app/app/test/design_1104_test.dart: #1 빈 곳을 누르면 키보드(입력 칸 포커스)가 닫힌다
+01:45 +362: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 결정 d1108-1 고친 일지는 체크해야 다시 알린다
+01:45 +363: /home/runner/work/fitness-app/fitness-app/app/test/design_1104_test.dart: #2 세트를 지운 뒤 되돌리면 체크·무게가 그대로 돌아온다
+01:45 +364: /home/runner/work/fitness-app/fitness-app/app/test/design_1104_test.dart: #2 세트를 지운 뒤 되돌리면 체크·무게가 그대로 돌아온다
+01:45 +365: /home/runner/work/fitness-app/fitness-app/app/test/design_1104_test.dart: #2 세트를 지운 뒤 되돌리면 체크·무게가 그대로 돌아온다
+01:45 +366: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 디자인 리뷰 11/28 #1 일지를 고칠 때 영상이 맞는 종목 칸에 붙는다 (' 영상'이 없는 이름도)
+01:45 +367: /home/runner/work/fitness-app/fitness-app/app/test/design_1104_test.dart: #4 큰 글씨·좁은 폰에서 무료 횟수 소진 시트가 넘치지 않는다
+01:46 +368: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 리뷰 11/29 #2 같은 종목을 두 줄로 적어도 영상이 원래 줄에 붙는다
+01:46 +369: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 리뷰 11/29 #2 같은 종목을 두 줄로 적어도 영상이 원래 줄에 붙는다
+01:46 +370: /home/runner/work/fitness-app/fitness-app/app/test/design_1104_test.dart: #6 로그인 창을 못 열면 안내하고 버튼이 다시 눌린다
+01:46 +371: /home/runner/work/fitness-app/fitness-app/app/test/design_1104_test.dart: #6 로그인 창을 못 열면 안내하고 버튼이 다시 눌린다
+01:46 +372: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 결정 d1107-4 선생님 탭은 홈·운동·회원 관리·내 정보, 운동 탭은 종목 찾아보기
+01:46 +373: /home/runner/work/fitness-app/fitness-app/app/test/logbook_test.dart: 디자인 리뷰 11/20 #1 받은 일지가 없으면 안내 카드가 하나만 나온다
+01:47 +374: /home/runner/work/fitness-app/fitness-app/app/test/review_1211_test.dart: #2 뒤에 두었던 앱을 다시 열면 묻고, 지운 뒤 되돌리면 다음에 열 때 다시 묻는다
+01:48 +375: /home/runner/work/fitness-app/fitness-app/app/test/review_1211_test.dart: #2 뒤에 두었던 앱을 다시 열면 묻고, 지운 뒤 되돌리면 다음에 열 때 다시 묻는다
+01:48 +376: /home/runner/work/fitness-app/fitness-app/app/test/review_1211_test.dart: #2 뒤에 두었던 앱을 다시 열면 묻고, 지운 뒤 되돌리면 다음에 열 때 다시 묻는다
+01:48 +377: /home/runner/work/fitness-app/fitness-app/app/test/review_1211_test.dart: #2 뒤에 두었던 앱을 다시 열면 묻고, 지운 뒤 되돌리면 다음에 열 때 다시 묻는다
+01:48 +378: /home/runner/work/fitness-app/fitness-app/app/test/review_1211_test.dart: #2 뒤에 두었던 앱을 다시 열면 묻고, 지운 뒤 되돌리면 다음에 열 때 다시 묻는다
+01:48 +379: /home/runner/work/fitness-app/fitness-app/app/test/review_1211_test.dart: #2 운동 탭 이어서 하기를 눌러도 어제 운동이면 먼저 묻는다
+01:49 +380: /home/runner/work/fitness-app/fitness-app/app/test/review_1211_test.dart: #3 몸무게는 쉼표 소수점과 앞뒤 공백도 읽고, 정리한 숫자로 저장한다
+01:49 +381: /home/runner/work/fitness-app/fitness-app/app/test/review_1211_test.dart: #3 쉼표로 적어도 기록되고 몸무게 값이 깔끔하게 남는다
+01:49 +382: /home/runner/work/fitness-app/fitness-app/app/test/review_1105_test.dart: #1 되돌리기가 있는 알림 띠도 6초 뒤 저절로 사라진다
+01:50 +383: /home/runner/work/fitness-app/fitness-app/app/test/review_1105_test.dart: #1 되돌리기가 있는 알림 띠도 6초 뒤 저절로 사라진다
+01:50 +384: /home/runner/work/fitness-app/fitness-app/app/test/review_1105_test.dart: #2 돌아오다 실패하면 안내하고, 본인이 취소하면 조용히 둔다
+01:50 +385: /home/runner/work/fitness-app/fitness-app/app/test/review_1105_test.dart: #3 실제 로그인하면 내 닉네임으로 인사하고, 닉네임이 없으면 이름 없이
+01:50 +386: /home/runner/work/fitness-app/fitness-app/app/test/review_1105_test.dart: #4 로그아웃하면 다음 로그인 때 동의 화면이 다시 나온다
+01:51 +387: /home/runner/work/fitness-app/fitness-app/app/test/design_1219_test.dart: #3 못 먹는 음식 칸 이름은 칸 위에 '(선택)'까지 나오고, 화면 읽기에서도 칸 이름이 된다
+01:51 +388: /home/runner/work/fitness-app/fitness-app/app/test/design_1219_test.dart: #3 못 먹는 음식 칸 이름은 칸 위에 '(선택)'까지 나오고, 화면 읽기에서도 칸 이름이 된다
+01:51 +389: /home/runner/work/fitness-app/fitness-app/app/test/design_1219_test.dart: #3 못 먹는 음식 칸 이름은 칸 위에 '(선택)'까지 나오고, 화면 읽기에서도 칸 이름이 된다
+01:51 +390: /home/runner/work/fitness-app/fitness-app/app/test/review_1105_test.dart: 결정 dd1030-calendar-done 운동한 날의 불꽃이 숫자를 가리지 않는다
+01:52 +391: /home/runner/work/fitness-app/fitness-app/app/test/review_1105_test.dart: 결정 d1104-4 로그아웃하면 몸 정보가 지워진다
+01:52 +392: /home/runner/work/fitness-app/fitness-app/app/test/review_1105_test.dart: 결정 d1105-3 로그인 방법이 로그아웃 뒤에도 안내된다
+01:52 +393: /home/runner/work/fitness-app/fitness-app/app/test/intensity_test.dart: 하·중·상에 따라 큰 운동의 세트와 개수가 달라진다
+01:53 +394: /home/runner/work/fitness-app/fitness-app/app/test/intensity_test.dart: 작은 운동은 세트가 하나 적고, 버티기 운동은 초로 나온다
+01:53 +395: /home/runner/work/fitness-app/fitness-app/app/test/intensity_test.dart: 지금 강도 하 → 원하는 강도 상이면 첫 2주는 중으로 시작한다
+01:53 +396: /home/runner/work/fitness-app/fitness-app/app/test/intensity_test.dart: 맨몸 운동은 하면 쉬운 동작, 상이면 어려운 동작으로 바뀐다
+01:53 +397: /home/runner/work/fitness-app/fitness-app/app/test/intensity_test.dart: 세트가 많아도 고른 운동 시간 안에 끝나게 종목 수를 줄인다
+01:53 +398: /home/runner/work/fitness-app/fitness-app/app/test/decision_1227_test.dart: d1227-1 몸무게를 숨기면 홈에서도 숫자가 안 보이고, 고칠 때만 보인다
+01:53 +399: /home/runner/work/fitness-app/fitness-app/app/test/decision_1227_test.dart: d1227-1 몸무게를 숨기면 홈에서도 숫자가 안 보이고, 고칠 때만 보인다
+01:53 +400: /home/runner/work/fitness-app/fitness-app/app/test/decision_1227_test.dart: d1227-1 몸무게를 숨기면 홈에서도 숫자가 안 보이고, 고칠 때만 보인다
+01:53 +401: /home/runner/work/fitness-app/fitness-app/app/test/decision_1227_test.dart: d1227-1 몸무게를 숨기면 홈에서도 숫자가 안 보이고, 고칠 때만 보인다
+01:54 +402: /home/runner/work/fitness-app/fitness-app/app/test/decision_1227_test.dart: d1227-1 몸무게를 숨기면 홈에서도 숫자가 안 보이고, 고칠 때만 보인다
+01:54 +403: /home/runner/work/fitness-app/fitness-app/app/test/decision_1227_test.dart: d1227-1 몸무게를 숨기면 홈에서도 숫자가 안 보이고, 고칠 때만 보인다
+01:54 +404: /home/runner/work/fitness-app/fitness-app/app/test/decision_1227_test.dart: d1227-1 몸무게를 숨기면 홈에서도 숫자가 안 보이고, 고칠 때만 보인다
+01:54 +405: /home/runner/work/fitness-app/fitness-app/app/test/decision_1227_test.dart: d1227-1 몸무게를 숨기면 홈에서도 숫자가 안 보이고, 고칠 때만 보인다
+01:54 +406: /home/runner/work/fitness-app/fitness-app/app/test/stats_charts_test.dart: 지난 몸무게를 고치거나 지워도 지금 몸무게는 그대로다 (리뷰 12/25 #2)
+01:54 +407: /home/runner/work/fitness-app/fitness-app/app/test/stats_charts_test.dart: 지난 몸무게를 고치거나 지워도 지금 몸무게는 그대로다 (리뷰 12/25 #2)
+01:54 +408: /home/runner/work/fitness-app/fitness-app/app/test/stats_charts_test.dart: 지난 몸무게를 고치거나 지워도 지금 몸무게는 그대로다 (리뷰 12/25 #2)
+01:54 +409: /home/runner/work/fitness-app/fitness-app/app/test/stats_charts_test.dart: 지난 몸무게를 고치거나 지워도 지금 몸무게는 그대로다 (리뷰 12/25 #2)
+01:55 +410: /home/runner/work/fitness-app/fitness-app/app/test/stats_charts_test.dart: 가장 최근 몸무게를 지우면 앞 기록이 지금 몸무게가 된다
+01:55 +411: /home/runner/work/fitness-app/fitness-app/app/test/stats_charts_test.dart: 맨몸 운동은 무게 그래프 없이 개수만, 버티기는 초로 비교한다
+01:56 +412: /home/runner/work/fitness-app/fitness-app/app/test/widget_test.dart: 시작 화면에서 몸 정보 → 조건 → 식단·몸 상태 → 결과까지 이동한다
+01:56 +413: /home/runner/work/fitness-app/fitness-app/app/test/widget_test.dart: 시작 화면에서 몸 정보 → 조건 → 식단·몸 상태 → 결과까지 이동한다
+01:56 +414: /home/runner/work/fitness-app/fitness-app/app/test/widget_test.dart: 시작 화면에서 몸 정보 → 조건 → 식단·몸 상태 → 결과까지 이동한다
+01:56 +415: /home/runner/work/fitness-app/fitness-app/app/test/widget_test.dart: 시작 화면에서 몸 정보 → 조건 → 식단·몸 상태 → 결과까지 이동한다
+01:56 +416: /home/runner/work/fitness-app/fitness-app/app/test/widget_test.dart: 시작 화면에서 몸 정보 → 조건 → 식단·몸 상태 → 결과까지 이동한다
+01:56 +417: /home/runner/work/fitness-app/fitness-app/app/test/widget_test.dart: 시작 화면에서 몸 정보 → 조건 → 식단·몸 상태 → 결과까지 이동한다
+01:56 +418: /home/runner/work/fitness-app/fitness-app/app/test/widget_test.dart: 시작 화면에서 몸 정보 → 조건 → 식단·몸 상태 → 결과까지 이동한다
+01:56 +419: /home/runner/work/fitness-app/fitness-app/app/test/widget_test.dart: 시작 화면에서 몸 정보 → 조건 → 식단·몸 상태 → 결과까지 이동한다
+01:56 +420: /home/runner/work/fitness-app/fitness-app/app/test/widget_test.dart: 시작 화면에서 몸 정보 → 조건 → 식단·몸 상태 → 결과까지 이동한다
+01:58 +421: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: 비회원 화면 S01~S06
+01:59 +422: /home/runner/work/fitness-app/fitness-app/app/test/design_1107_test.dart: #2 글씨 1.0배에서 세트 줄 숫자가 잘리지 않고 완료 버튼은 48px
+02:00 +423: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: user: 탭 5개와 하위 화면
+02:00 +424: /home/runner/work/fitness-app/fitness-app/app/test/design_1107_test.dart: #2 글씨 1.3배에서 세트 줄 숫자가 잘리지 않고 완료 버튼은 48px
+02:01 +425: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: member: 탭 5개와 하위 화면
+02:01 +426: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: member: 탭 5개와 하위 화면
+02:01 +427: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: member: 탭 5개와 하위 화면
+02:02 +428: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: member: 탭 5개와 하위 화면
+02:02 +429: /home/runner/work/fitness-app/fitness-app/app/test/design_1107_test.dart: #2 1세트와 10세트의 숫자 칸 시작 위치가 같다
+02:02 +430: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: trainer: 탭 5개와 하위 화면
+02:03 +431: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: 리뷰 11/04 #7 시작 화면에서 로그인하다 동의를 취소하면 이전 화면으로, 다시 열면 시작 화면
+02:03 +432: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: 게스트로 시작하면 탭을 둘러보고, 저장 기능은 로그인 안내가 뜬다
+02:03 +433: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: 게스트로 시작하면 탭을 둘러보고, 저장 기능은 로그인 안내가 뜬다
+02:03 +434: /home/runner/work/fitness-app/fitness-app/app/test/spacing_rule_test.dart: 화살표·스위치·글자 버튼·체크 동그라미는 같은 오른쪽 끝선에 선다
+02:04 +435: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: 게스트: 칼로리 계산 → 식단·운동 루틴 만들기 → 로그인 → 동의 → 기간 선택
+02:04 +436: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: 리뷰 10/29 #1: 동의 화면에서 뒤로 가면 로그인이 취소되어 동의를 건너뛸 수 없다
+02:05 +437: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: 1번: 만 19세 미만은 넘어가지 못하고, 만 19세부터 넘어간다
+02:05 +438: /home/runner/work/fitness-app/fitness-app/app/test/decision_1214_test.dart: d1212-1 기록만 하면 먹은 양을 묻고, 식단표 칼로리로 오늘 먹은 칼로리에 센다
+02:05 +439: /home/runner/work/fitness-app/fitness-app/app/test/decision_1214_test.dart: d1212-1 기록만 하면 먹은 양을 묻고, 식단표 칼로리로 오늘 먹은 칼로리에 센다
+02:05 +440: /home/runner/work/fitness-app/fitness-app/app/test/decision_1214_test.dart: d1212-1 기록만 하면 먹은 양을 묻고, 식단표 칼로리로 오늘 먹은 칼로리에 센다
+02:06 +441: /home/runner/work/fitness-app/fitness-app/app/test/decision_1214_test.dart: d1212-1 기록만 하면 먹은 양을 묻고, 식단표 칼로리로 오늘 먹은 칼로리에 센다
+02:06 +442: /home/runner/work/fitness-app/fitness-app/app/test/decision_1214_test.dart: d1212-1 기록만 하면 먹은 양을 묻고, 식단표 칼로리로 오늘 먹은 칼로리에 센다
+02:06 +443: /home/runner/work/fitness-app/fitness-app/app/test/decision_1214_test.dart: d1212-1 기록만 하면 먹은 양을 묻고, 식단표 칼로리로 오늘 먹은 칼로리에 센다
+02:07 +444: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: 벤치마킹 1~5: 운동 시작 → 세트 체크와 휴식 타이머 → 대체·세트 추가 → 완료
+02:07 +445: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: 벤치마킹 1~5: 운동 시작 → 세트 체크와 휴식 타이머 → 대체·세트 추가 → 완료
+02:08 +446: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: 벤치마킹 1~5: 운동 시작 → 세트 체크와 휴식 타이머 → 대체·세트 추가 → 완료
+02:08 +447: /home/runner/work/fitness-app/fitness-app/app/test/decision_1214_test.dart: d1211-1 어제 기록으로 남기면 어제 날짜 운동으로 내 기록·최근 7일에 들어간다
+02:08 +448: /home/runner/work/fitness-app/fitness-app/app/test/screens_smoke_test.dart: 리뷰 11/03 #1·#2·#7: 지키기권·로그아웃은 한 번 묻고, PT 코드는 숫자 6자리여야 연결된다
+02:09 +449: /home/runner/work/fitness-app/fitness-app/app/test/real_account_test.dart: 처음 로그인한 회원은 연속 기록 0일, 예시 글·예시 사용 횟수가 없다
+02:10 +450: /home/runner/work/fitness-app/fitness-app/app/test/review_1220_test.dart: #1 운동을 끝내면 닫히고, 되돌리거나 완료를 취소하면 세트 기록 그대로 다시 이어 간다
+02:10 +451: /home/runner/work/fitness-app/fitness-app/app/test/review_1220_test.dart: #1 운동을 끝내면 닫히고, 되돌리거나 완료를 취소하면 세트 기록 그대로 다시 이어 간다
+02:11 +452: /home/runner/work/fitness-app/fitness-app/app/test/review_1220_test.dart: #1 운동을 끝내면 닫히고, 되돌리거나 완료를 취소하면 세트 기록 그대로 다시 이어 간다
+02:11 +453: /home/runner/work/fitness-app/fitness-app/app/test/real_account_test.dart: 로그인이 끊긴 뒤 같은 계정이면 기록이 이어지고, 다른 계정이면 지워진다
+02:11 +454: /home/runner/work/fitness-app/fitness-app/app/test/real_account_test.dart: 로그인이 끊긴 뒤 같은 계정이면 기록이 이어지고, 다른 계정이면 지워진다
+02:11 +455: /home/runner/work/fitness-app/fitness-app/app/test/real_account_test.dart: 로그인이 끊긴 뒤 같은 계정이면 기록이 이어지고, 다른 계정이면 지워진다
+02:12 +456: /home/runner/work/fitness-app/fitness-app/app/test/review_1220_test.dart: #2 루틴을 만든 적이 없으면 예시라고 알리고, 만들기는 몸 정보부터 묻는다
+02:12 +457: /home/runner/work/fitness-app/fitness-app/app/test/real_account_test.dart: 대체 음식은 접혀 있고, 누르면 모든 끼니에 보인다
+02:12 +458: /home/runner/work/fitness-app/fitness-app/app/test/review_1220_test.dart: #2 몸 정보를 적었으면 바로 기간 선택으로, 만든 뒤에는 안내가 없다
+02:12 +459: /home/runner/work/fitness-app/fitness-app/app/test/real_account_test.dart: 홈에서 끼니 동그라미를 한 번 누르면 바로 기록된다
+02:12 +460: /home/runner/work/fitness-app/fitness-app/app/test/review_1220_test.dart: #3 어제 시작해 12시를 넘겨 끝낸 운동은 어제 기록이고 오늘은 그대로다
+02:13 +461: /home/runner/work/fitness-app/fitness-app/app/test/real_account_test.dart: 식단 탭을 옆으로 밀면 다음 날 식단이 보인다
+02:13 +462: /home/runner/work/fitness-app/fitness-app/app/test/review_1220_test.dart: #3 12시 전에 체크해 두고 지나서 완료 체크를 누르면 어제 기록이다
+02:13 +463: /home/runner/work/fitness-app/fitness-app/app/test/real_account_test.dart: 로그인 창을 닫으면 보던 화면이 그대로다
+02:13 +464: /home/runner/work/fitness-app/fitness-app/app/test/review_1220_test.dart: #5 첫 주에서 시작하기 전 요일은 휴식이 아니라 시작 전이다
+02:13 +465: /home/runner/work/fitness-app/fitness-app/app/test/review_1220_test.dart: #5 첫 주에서 시작하기 전 요일은 휴식이 아니라 시작 전이다
+02:14 +466: /home/runner/work/fitness-app/fitness-app/app/test/design_1229_test.dart: #1 지난 수업을 불러오면 메모 정리 결과가 사라지고 적은 메모는 남는다
+02:16 +467: /home/runner/work/fitness-app/fitness-app/app/test/design_1229_test.dart: #1 지난 수업을 불러오면 메모 정리 결과가 사라지고 적은 메모는 남는다
+02:16 +468: /home/runner/work/fitness-app/fitness-app/app/test/design_1229_test.dart: #1 지난 수업을 불러오면 메모 정리 결과가 사라지고 적은 메모는 남는다
+02:16 +469: /home/runner/work/fitness-app/fitness-app/app/test/design_1229_test.dart: #1 지난 수업을 불러오면 메모 정리 결과가 사라지고 적은 메모는 남는다
+02:16 +470: /home/runner/work/fitness-app/fitness-app/app/test/design_1229_test.dart: #2·#4 묶은 종목은 2-1, 2-2로 세고, 고친 카드는 접을 수 있다
+02:17 +471: /home/runner/work/fitness-app/fitness-app/app/test/design_1229_test.dart: #4 짐작해서 나눈 종목은 펼쳐 보고 접으면 안내가 사라진다
+02:17 +472: /home/runner/work/fitness-app/fitness-app/app/test/design_1229_test.dart: #2·#3·#5·#7 회원 일지: 묶음은 카드 하나, 설명은 그 종목 줄 안, 모르는 종목은 안 눌린다 (글씨 1.0배)
+02:17 +473: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #1 메모의 이름이 다르면 임시 저장 뒤에도 안내가 남고, 보내기 전에 한 번 묻는다
+02:17 +474: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #1 메모의 이름이 다르면 임시 저장 뒤에도 안내가 남고, 보내기 전에 한 번 묻는다
+02:19 +475: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #1 메모의 이름이 다르면 임시 저장 뒤에도 안내가 남고, 보내기 전에 한 번 묻는다
+02:19 +476: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #1 메모의 이름이 다르면 임시 저장 뒤에도 안내가 남고, 보내기 전에 한 번 묻는다
+02:19 +477: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #1 메모의 이름이 다르면 임시 저장 뒤에도 안내가 남고, 보내기 전에 한 번 묻는다
+02:19 +478: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #1 메모의 이름이 다르면 임시 저장 뒤에도 안내가 남고, 보내기 전에 한 번 묻는다
+02:19 +479: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #1 메모의 이름이 다르면 임시 저장 뒤에도 안내가 남고, 보내기 전에 한 번 묻는다
+02:20 +480: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #2 메모를 고치고 정리하지 않았으면 보내기 전에 알린다
+02:21 +481: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #1 내 기록에서 쉬기 모드를 켜고 끌 수 있다
+02:21 +482: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #1 내 기록에서 쉬기 모드를 켜고 끌 수 있다
+02:22 +483: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #1 내 기록에서 쉬기 모드를 켜고 끌 수 있다
+02:22 +484: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #3 30일보다 오래된 일지를 고칠 때도 달력이 열린다
+02:22 +485: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #1 몸무게를 저장하면 홈에 바로 표시되고, 식단을 기록하면 오늘 동그라미가 켜진다
+02:22 +486: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #1 몸무게를 저장하면 홈에 바로 표시되고, 식단을 기록하면 오늘 동그라미가 켜진다
+02:22 +487: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #5 무게 없이 '한쪽'을 눌러도 보낸 일지와 다시 고칠 때 남는다
+02:23 +488: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #5 무게 없이 '한쪽'을 눌러도 보낸 일지와 다시 고칠 때 남는다
+02:23 +489: /home/runner/work/fitness-app/fitness-app/app/test/review_1229_test.dart: #5 무게 없이 '한쪽'을 눌러도 보낸 일지와 다시 고칠 때 남는다
+02:23 +490: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #3 처음 쓰는 사람의 몸 정보는 빈칸이고, 비우고 다음을 누르면 알려 준다
+02:23 +491: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #3 처음 쓰는 사람의 몸 정보는 빈칸이고, 비우고 다음을 누르면 알려 준다
+02:23 +492: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #3 처음 쓰는 사람의 몸 정보는 빈칸이고, 비우고 다음을 누르면 알려 준다
+02:23 +493: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #3 처음 쓰는 사람의 몸 정보는 빈칸이고, 비우고 다음을 누르면 알려 준다
+02:24 +494: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #3 예전 버전이 저장한 예시 값은 비우고, 직접 적은 값은 남긴다
+02:24 +495: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #4 아픈 부위를 넣어 루틴이 바뀌어도 다른 운동이 체크되지 않는다
+02:24 +496: /home/runner/work/fitness-app/fitness-app/app/test/review_1226_test.dart: #4 예전에 번호로 저장한 체크도 이름으로 읽는다
+02:25 +497: /home/runner/work/fitness-app/fitness-app/app/test/review_1205_test.dart: #1 먹었어요 고른 끼니와 양은 새로고침 뒤에도 남고, 날짜가 바뀌면 비운다
+02:25 +498: /home/runner/work/fitness-app/fitness-app/app/test/review_1205_test.dart: #2 오늘 칸은 실제 요일이고, 홈 오늘 루틴·식단·칼로리도 그 요일에서 가져온다
+02:25 +499: /home/runner/work/fitness-app/fitness-app/app/test/review_1205_test.dart: #3 보낸 지 7일이 지난 미션은 제목에서 이번 주를 뺀다
+02:25 +500: All tests passed!
