@@ -85,12 +85,21 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
         actionLabel: old ? '되돌리기' : null, onAction: old ? () => before.forEach((m, r) => _put(m, at, r)) : null);
   }
 
+  /// 짠 뒤에 설정을 바꿨으면 그대로 쓸지 한 번 묻는다 (리뷰 12/30 #1)
+  Future<bool> _checkChanged(String m, PtRoutine r, String action) async {
+    final note = changedNote(r.basis, _input(m).basis);
+    if (note.isEmpty) return true;
+    return confirmDialog(context, title: '바꾸기 전 설정으로 짠 루틴이에요', body: '$note.', keepLabel: '다시 볼게요', okLabel: '그래도 $action');
+  }
+
   Future<void> _copy(String m, PtRoutine r) async {
+    if (!await _checkChanged(m, r, '복사하기')) return;
     await Clipboard.setData(ClipboardData(text: kakaoRoutineText(m, r)));
     if (mounted) toast(context, '$m 회원님 루틴을 복사했어요. 카톡에 붙여 넣으세요');
   }
 
-  void _send(String m, PtRoutine r) {
+  Future<void> _send(String m, PtRoutine r) async {
+    if (!await _checkChanged(m, r, '보내기') || !mounted) return;
     demo.update(() => (demo.sentRoutines[m] ??= {})[r.week] = r);
     toast(context, '$m 회원님께 개인운동 루틴을 보냈어요');
   }
@@ -247,8 +256,10 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> {
 
   Widget _result(String m, PtRoutine r) {
     final sent = demo.sentRoutines[m]?[r.week];
+    final changed = changedNote(r.basis, _input(m).basis);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const H2('짠 루틴'),
+      if (changed.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: AppSpace.s), child: WarningBox(changed, top: 0, caution: true, detail: '아래는 바꾸기 전 설정으로 짠 루틴이에요')),
       const Muted('운동을 누르면 바꾸거나 뺄 수 있어요'),
       for (final (i, d) in r.days.indexed) ...[
         RoutineDayView(d, onTap: (at) => _edit(m, r, i, at)),

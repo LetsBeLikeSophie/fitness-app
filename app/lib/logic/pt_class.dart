@@ -80,7 +80,7 @@ class ClassItem {
 LogSet _noSets(LogSet s) => LogSet(kg: s.kg, reps: s.reps, seconds: s.seconds, bar: s.bar, perSide: s.perSide, note: s.note.contains('한쪽') ? '한쪽' : '');
 
 class ClassRoutine {
-  const ClassRoutine({required this.date, required this.nth, required this.items, this.reason = '', this.checks = const []});
+  const ClassRoutine({required this.date, required this.nth, required this.items, this.reason = '', this.checks = const [], this.basis = const {}});
   final DateTime date;
 
   /// 몇 회째 수업인지
@@ -89,7 +89,10 @@ class ClassRoutine {
   final String reason;
   final List<String> checks;
 
-  ClassRoutine copyWith(List<ClassItem> items) => ClassRoutine(date: date, nth: nth, items: items, reason: reason, checks: checks);
+  /// 짤 때 쓴 설정. 그 뒤에 바뀌었는지 본다 (리뷰 12/30 #1)
+  final Map<String, String> basis;
+
+  ClassRoutine copyWith(List<ClassItem> items) => ClassRoutine(date: date, nth: nth, items: items, reason: reason, checks: checks, basis: basis);
 
   /// 종목을 바꾸거나 뺀다(null). 빼면 남은 묶음이 앞 종목에 잘못 붙지 않게 한다
   ClassRoutine replace(int at, ClassItem? item) {
@@ -211,6 +214,7 @@ class ClassInput {
   final Set<String> _weekly;
   final ClassPrefs _prefs;
   final Set<String> _pains;
+  Map<String, String> get basis => {basisPains: painsKey(_pains)};
 
   /// 이름으로 종목을 만든다. 배운 종목이면 최고 기록을 채우고, 아니면 (신규)
   ClassItem itemOf(String name, {LogSet? best}) {
@@ -243,7 +247,7 @@ class ClassInput {
         if (_pains.isNotEmpty && (x.avoidFor == null || x.avoidFor!.any(_pains.contains))) x.name,
     ];
     final news = items.where((x) => x.isNew).length;
-    return ClassRoutine(date: date, nth: nth, items: items, reason: (plan['reason'] as String? ?? '').trim(), checks: [
+    return ClassRoutine(date: date, nth: nth, items: items, reason: (plan['reason'] as String? ?? '').trim(), basis: basis, checks: [
       if (stage == ClassStage.rehab) '재활운동 회원이에요. 종목과 무게가 괜찮은지 꼭 봐 주세요',
       if (autoPart && partName != classParts.keys.first) '수업 부위는 3분할 순서로 $partName(으)로 잡았어요',
       if (items.length < 4) '운동이 ${items.length}개뿐이에요',

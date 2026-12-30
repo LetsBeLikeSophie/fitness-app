@@ -73,7 +73,15 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
     toast(context, '$made명의 수업루틴을 짰어요', actionLabel: old ? '되돌리기' : null, onAction: old ? () => before.forEach(_put) : null);
   }
 
+  /// 짠 뒤에 설정을 바꿨으면 그대로 쓸지 한 번 묻는다 (리뷰 12/30 #1)
+  Future<bool> _checkChanged(String m, ClassRoutine r, String action) async {
+    final note = changedNote(r.basis, _input(m).basis);
+    if (note.isEmpty) return true;
+    return confirmDialog(context, title: '바꾸기 전 설정으로 짠 루틴이에요', body: '$note.', keepLabel: '다시 볼게요', okLabel: '그래도 $action');
+  }
+
   Future<void> _copy(String m, ClassRoutine r) async {
+    if (!await _checkChanged(m, r, '복사하기')) return;
     await Clipboard.setData(ClipboardData(text: classText(m, r)));
     if (mounted) toast(context, '$m 회원님 수업루틴을 복사했어요');
   }
@@ -222,8 +230,11 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
     );
   }
 
-  Widget _result(String m, ClassRoutine r) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _result(String m, ClassRoutine r) {
+    final changed = changedNote(r.basis, _input(m).basis);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         H2('${r.date.month}/${r.date.day} (${dayLabels[r.date.weekday - 1]}) 수업루틴'),
+        if (changed.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: AppSpace.s), child: WarningBox(changed, top: 0, caution: true, detail: '아래는 바꾸기 전 설정으로 짠 루틴이에요')),
         const Muted('운동을 누르면 바꾸거나 뺄 수 있어요'),
         for (final (at, size) in groupsOf(r.items.length, (i) => r.items[i].linked)) ...[
           if (size > 1) Muted(superSetLabel(size), top: AppSpace.s, bottom: 0),
@@ -234,6 +245,7 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> {
         if (r.reason.isNotEmpty) ...[const H2('이렇게 짠 이유'), WordText(r.reason)],
         AppButton('글로 복사', kind: ButtonKind.soft, onPressed: () => _copy(m, r)),
       ]);
+  }
 
   Widget _row(String m, ClassRoutine r, int i) {
     final x = r.items[i];

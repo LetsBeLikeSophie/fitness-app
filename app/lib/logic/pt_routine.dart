@@ -135,6 +135,19 @@ Map<DateTime, List<String>> splitDays(List<DateTime> dates, List<WorkoutLog> log
   return {for (final (i, d) in ([...dates]..sort()).indexed) d: turns[(last + 1 + i) % turns.length]};
 }
 
+/// 짤 때 쓴 설정과 지금 설정이 달라졌으면 알리는 말. 같으면 빈 글 (리뷰 12/30 #1)
+String changedNote(Map<String, String> made, Map<String, String> now) {
+  final names = [for (final e in made.entries) if (now[e.key] != e.value) e.key];
+  if (names.isEmpty) return '';
+  return '${names.join('와 ')}${names.last == basisPains ? '가' : '이'} 바뀌었어요. 다시 짜 주세요';
+}
+
+const basisPains = '불편한 부위';
+const basisDays = '수업 요일';
+
+/// 고른 순서가 달라도 같은 값이 되게 정해진 순서로 적는다
+String painsKey(Set<String> pains) => routinePains.where(pains.contains).join('·');
+
 class RoutineDay {
   const RoutineDay(this.date, this.items, {this.aiPart = ''});
   final DateTime date;
@@ -170,7 +183,7 @@ class RoutineDay {
 }
 
 class PtRoutine {
-  const PtRoutine({required this.week, required this.days, this.notice = '', this.caution = '', this.reason = '', this.checks = const [], this.classParts = const {}});
+  const PtRoutine({required this.week, required this.days, this.notice = '', this.caution = '', this.reason = '', this.checks = const [], this.classParts = const {}, this.basis = const {}});
 
   /// 그 주 월요일
   final DateTime week;
@@ -189,13 +202,16 @@ class PtRoutine {
   /// 짤 때 짐작한 수업 날의 부위. 수업루틴이 이어서 쓴다
   final Map<DateTime, List<String>> classParts;
 
+  /// 짤 때 쓴 설정. 그 뒤에 바뀌었는지 본다
+  final Map<String, String> basis;
+
   PtRoutine copyWith({List<RoutineDay>? days, String? notice}) =>
-      PtRoutine(week: week, days: days ?? this.days, notice: notice ?? this.notice, caution: caution, reason: reason, checks: checks, classParts: classParts);
+      PtRoutine(week: week, days: days ?? this.days, notice: notice ?? this.notice, caution: caution, reason: reason, checks: checks, classParts: classParts, basis: basis);
 }
 
 /// AI를 부르기 전에 앱이 정리한 재료
 class RoutineInput {
-  RoutineInput._(this.learned, this.usable, this.combos, this.days, this.request, this.week, this.prefs, this.last, this.guess, this.classParts);
+  RoutineInput._(this.learned, this.usable, this.combos, this.days, this.request, this.week, this.prefs, this.last, this.guess, this.classParts, this.basis);
 
   /// [logs]는 최근이 앞. [last]는 지난번에 짠 루틴
   factory RoutineInput.of({required String member, required List<WorkoutLog> logs, required RoutinePrefs prefs, required DateTime week, required Set<int> classDays, required bool undecided, PtRoutine? last}) {
@@ -243,7 +259,8 @@ class RoutineInput {
       ],
     }, week, prefs, last,
         classes.isEmpty || parts.isEmpty ? '' : '수업 부위는 순서로 짐작했어요: ${[for (final d in classes) '${dayLabels[d.weekday - 1]} ${partsOf(d)}'].join(', ')}',
-        {for (final d in classes) d: ?parts[d]});
+        {for (final d in classes) d: ?parts[d]},
+        {basisPains: painsKey(prefs.pains), basisDays: undecided ? '아직 몰라요' : (classDays.toList()..sort()).join('·')});
   }
 
   /// 배운 종목 전부와, 불편한 부위를 빼고 쓸 수 있는 종목
@@ -261,6 +278,9 @@ class RoutineInput {
   /// 수업 부위를 짐작했으면 선생님께 알리는 말
   final String guess;
   final Map<DateTime, List<String>> classParts;
+
+  /// 짠 뒤에 바뀌면 다시 짜야 하는 설정
+  final Map<String, String> basis;
 
   /// 짤 수 없는 이유. 짤 수 있으면 null
   String? get blocked => learned.isEmpty
@@ -314,6 +334,7 @@ class RoutineInput {
       reason: (plan['reason'] as String? ?? '').trim(),
       checks: checks,
       classParts: classParts,
+      basis: basis,
     );
   }
 }
